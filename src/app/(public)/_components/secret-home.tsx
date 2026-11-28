@@ -140,7 +140,7 @@ export function SecretHome({ now, shopNames, deptCount, awardTitle }: { now: num
             <Link href="/history" className="hm-door tone-orange">
               <Sprite name="paint" size={44} />
               <span className="hm-door-t">サイトのあゆみ</span>
-              <span className="hm-door-s">このサイトの更新の記録（v0.1.0 から）</span>
+              <span className="hm-door-s">このサイトの更新の記録と、当日のアクセスの数字</span>
             </Link>
           </div>
         </div>
