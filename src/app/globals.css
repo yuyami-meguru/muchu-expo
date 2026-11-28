@@ -284,8 +284,8 @@ p, li, dd, blockquote { text-wrap: pretty; }
   }
 }
 
-/* 「サイト制作：AVERIX」（components/shell/made-by.tsx） */
-.mx-madeby { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 18px auto 0; text-decoration: none; min-height: 44px; opacity: 0.9; }
+/* 「サイト制作：AVERIX（エンカレ祭実行委員会）」（components/shell/made-by.tsx）。入りきらない幅では、かっこ書きを次の行へ */
+.mx-madeby { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; width: fit-content; max-width: 100%; align-items: center; gap: 8px; margin: 18px auto 0; text-decoration: none; min-height: 44px; opacity: 0.9; }
 .mx-madeby:hover { opacity: 1; }
 .mx-madeby-k { font-size: 0.75rem; font-weight: 700; }
 .mx-madeby--dark .mx-madeby-k { color: var(--footer-ink); }
@@ -297,7 +297,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
 }
 .mx-madeby-mark { height: 22px; width: auto; }
 .mx-madeby-word { height: 12px; width: auto; }
-.mx-madeby--side { margin: 6px 0 0 16px; }
+.mx-madeby--side { margin: 6px 0 0 16px; justify-content: flex-start; }
 @media (max-width: 1023px) { .mx-madeby--side { display: none; } }
 
 /* ───── 印刷（パンフの代わりに、家で刷って持ってくる人がいる）。枠（上下の帯・タブ）は shell.css、ページの中身は各ページの CSS ───── */

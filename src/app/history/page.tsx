@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { EVENT } from "@/lib/venue";
 import { versionLabel } from "@/lib/version";
+import { MADE_BY_GROUP } from "@/components/shell/made-by";
+import { DaySection } from "./day-section";
 import { RELEASES, type Release } from "./history-data";
 import "./history.css";
 
@@ -88,6 +90,9 @@ export default function HistoryPage() {
           </div>
         </dl>
       </section>
+
+      {/* v0.29.0：当日（11/28）のアクセスの数字（2026-11-29 ユーザー「他にもその時間のアクセス数とか色々」） */}
+      <DaySection />
 
       <section className="hx-sec" aria-labelledby="hx-log-h">
         <div className="hx-sec-head">
@@ -188,9 +193,12 @@ export default function HistoryPage() {
           <div>
             <dt>サイト制作</dt>
             <dd>
-              <a href="https://www.averix.jp/" target="_blank" rel="noopener noreferrer">
-                AVERIX<span className="sr-only">（別の画面で開きます）</span>
-              </a>
+              <span className="keep">
+                <a href="https://www.averix.jp/" target="_blank" rel="noopener noreferrer">
+                  AVERIX<span className="sr-only">（別の画面で開きます）</span>
+                </a>
+                （{MADE_BY_GROUP}）
+              </span>
             </dd>
           </div>
         </dl>

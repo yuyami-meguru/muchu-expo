@@ -1,6 +1,8 @@
 import { cx } from "@/components/ui/cx";
 
 export const AVERIX_URL = "https://www.averix.jp/";
+/** サイト制作の表記「AVERIX（エンカレ祭実行委員会）」のかっこの中（2026-11-29 ユーザー「作成をAVERIX（エンカレ祭実行委員会）に変更しよう」） */
+export const MADE_BY_GROUP = "エンカレ祭実行委員会";
 
 /* eslint-disable @next/next/no-img-element */
 function Pair({ white, className }: { white: boolean; className?: string }) {
@@ -15,12 +17,12 @@ function Pair({ white, className }: { white: boolean; className?: string }) {
 /* eslint-enable @next/next/no-img-element */
 
 /**
- * 「サイト制作：AVERIX」のクレジット（このサイトは AVERIX が作ったもの）。
+ * 「サイト制作：AVERIX（エンカレ祭実行委員会）」のクレジット。ロゴのあとに、かっこ書きで実行委員会の名前（せまい画面では次の行へ）。
  * tone="dark" は紺の帯の上（白いロゴ）、"auto" は画面の明るさに合わせて色つき／白を切りかえる。
  */
 export function MadeBy({ tone = "dark", className }: { tone?: "dark" | "auto"; className?: string }) {
   return (
-    <a className={cx("mx-madeby", `mx-madeby--${tone}`, className)} href={AVERIX_URL} target="_blank" rel="noopener noreferrer" aria-label="サイト制作 AVERIX（AVERIX のサイトへ）">
+    <a className={cx("mx-madeby", `mx-madeby--${tone}`, className)} href={AVERIX_URL} target="_blank" rel="noopener noreferrer" aria-label={`サイト制作 AVERIX（${MADE_BY_GROUP}）。AVERIX のサイトへ（別の画面で開きます）`}>
       <span className="mx-madeby-k" aria-hidden="true">
         サイト制作
       </span>
@@ -32,6 +34,9 @@ export function MadeBy({ tone = "dark", className }: { tone?: "dark" | "auto"; c
           <Pair white className="mx-on-dark" />
         </>
       )}
+      <span className="mx-madeby-k" aria-hidden="true">
+        （{MADE_BY_GROUP}）
+      </span>
     </a>
   );
 }

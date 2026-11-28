@@ -8,7 +8,7 @@ import { BottomTabs } from "./bottom-tabs";
 import { AppVersion } from "./app-version";
 import { TextSizeButton } from "./text-size-button";
 import { NavLink } from "./nav-link";
-import { MadeBy } from "./made-by";
+import { MADE_BY_GROUP, MadeBy } from "./made-by";
 
 /**
  * お客さん側（だれでも見られるページ）の枠。AVERIX の PublicShell をもとに、当日スマホで使いやすい形にした。
@@ -95,7 +95,7 @@ export function PublicShell({
         </a>
         <MadeBy tone="dark" />
         <p className="shell-pfoot-copy">
-          主催：{EVENT.organizer} ・ エンカレ夢中万博 実行委員会 ・ サイト制作：AVERIX ・ <AppVersion href="/history" />
+          主催：{EVENT.organizer} ・ エンカレ夢中万博 実行委員会 ・ サイト制作：AVERIX（{MADE_BY_GROUP}） ・ <AppVersion href="/history" />
         </p>
         {/* 印刷のときだけ出す 1 行（紙を見た人が、もう一度このサイトを開けるように） */}
         <p className="shell-pfoot-print">

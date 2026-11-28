@@ -57,6 +57,22 @@ const homeNow = await get("/", at("2026-11-28T15:00:00+09:00"));
 check("いちばん下の帯の版の番号から、サイトのあゆみへ行ける", homeNow.includes('href="/history"'));
 check("ひみつのホームから、サイトのあゆみへ行ける", next.includes('href="/history"') && next.includes("サイトのあゆみ"));
 
+// v0.29.0：サイトのあゆみの「当日の数字」（数は src/app/history/day-data.ts）
+check("サイトのあゆみに「当日の数字」の章がある", hist.includes("当日の数字") && hist.includes("On the day"));
+check("当日の数字：大きな数（約 82 台・約 154 台・9,735 回・26 台）", hist.includes("約</span>82<") && hist.includes("約</span>154<") && hist.includes(">9,735<") && hist.includes(">26<"));
+check("当日の数字：15 分ごとの棒グラフ（40 本）と、表で見る", hist.includes('class="hx-chart"') && (hist.match(/<li class="(?:is-open)?"><i style="height:/g) ?? []).length === 40 && hist.includes("表で見る") && hist.includes("13:45〜14:00"), `棒 ${(hist.match(/<li class="(?:is-open)?"><i style="height:/g) ?? []).length} 本`);
+check("当日の数字：本番（10:00〜14:00）の棒は 16 本", (hist.match(/<li class="is-open"><i style="height:/g) ?? []).length === 16);
+check("当日の数字：端末の種類とよく開かれたページ", hist.includes("開いた端末の種類") && hist.includes("iPhone") && hist.includes("よく開かれたページ") && hist.includes("夢中アワード"));
+check("当日の数字：使っているサービスの名前を書かない", !/Firewall|ファイアウォール/.test(hist));
+check("ひみつのホームの入口の説明に「当日のアクセスの数字」", next.includes("当日のアクセスの数字"));
+
+// v0.29.0：サイト制作の表記は「AVERIX（エンカレ祭実行委員会）」（ユーザー「作成をAVERIX（エンカレ祭実行委員会）に変更しよう」）
+check("いちばん下の 1 行が「サイト制作：AVERIX（エンカレ祭実行委員会）」", homeNow.includes("サイト制作：AVERIX（<!-- -->エンカレ祭実行委員会<!-- -->）") || homeNow.includes("サイト制作：AVERIX（エンカレ祭実行委員会）"));
+check("いちばん下の帯のロゴのあとに「（エンカレ祭実行委員会）」", homeNow.includes('aria-label="サイト制作 AVERIX（エンカレ祭実行委員会）。AVERIX のサイトへ（別の画面で開きます）"'));
+check("サイトのあゆみのクレジットも「AVERIX（エンカレ祭実行委員会）」", /AVERIX<span class="sr-only">（別の画面で開きます）<\/span><\/a>（<!-- -->エンカレ祭実行委員会<!-- -->）/.test(hist) || hist.includes("</a>（エンカレ祭実行委員会）"));
+const login = await get("/staff/login");
+check("実行委員の入口のクレジットも同じ", login.includes("サイト制作 AVERIX（エンカレ祭実行委員会）"));
+
 // パンフの QR の転送（GitHub Pages の docs/）は、メニューを消す形（?solo=1）を付けない
 for (const dir of ["2f", "3f", "survey", "award"]) {
   const html = readFileSync(new URL(`../docs/${dir}/index.html`, import.meta.url), "utf8");
