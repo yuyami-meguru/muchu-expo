@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { OPENING_COOKIE } from "@/lib/ops";
+import { makeWatercolor, type Drop } from "./secret-watercolor";
 
 /*
  * ひみつのホームを開いたときの演出「白紙のページに、新しい物語が奏でられる。」
@@ -9,8 +10,10 @@ import { OPENING_COOKIE } from "@/lib/ops";
  * （白いバンダナの掲示の「白紙のページに、新しい物語が奏でられる。」「同じ白から、それぞれの色へ。」から）
  *
  * はじめは白紙（白い紙が画面をおおう。サーバーが HTML に入れるので、開いた瞬間から白紙）。
- * 1 秒ほどで、白いバンダナの 8 色が紙のあちこちでじわじわにじんで広がり、にじんだ所から下のホームが見えてくる。
- * 色のふちからは音符が立ちのぼる。4 秒あまりで紙は消える。紙を押す・キーを押すと、すぐ消える。
+ * 1 秒あまりで、白いバンダナの 8 色のしずくが紙のまわりから順に落ち、絵の具のようにじわじわにじんで広がる
+ * （v0.30.1：ユーザー「もっとじわじわ絵の具とかが滲むような感じに作れない？」→ 絵は secret-watercolor.ts。ふちが指のようにのび、ふちは濃く、
+ * 重なると色が混ざる）。にじんだ内側から紙が溶けて、下のホームが見えてくる。色のそばから音符が立ちのぼる。8 秒あまりで紙は消える。
+ * 紙を押す・キーを押すと、すぐ消える。
  * 出すとき（page.tsx が決める）：館内の地図の QR から来たとき（?qr=）はいつも。ふつうに開いたときは、ブラウザを閉じるまでに 1 回だけ（クッキー）。
  * 動きを減らす設定の人には出さない。JavaScript が動かなくても、5 秒で消える（CSS の hs-open-fallback）。
  */
@@ -29,29 +32,22 @@ const SPOTS: [number, number][] = [
   [0.56, 0.1],
   [0.5, 0.46],
 ];
-// にじみの形（真円にしない）：中心のずれと大きさ（にじみの半径に対する割合）
-const LOBES: [number, number, number][] = [
-  [0, 0, 1],
-  [0.09, -0.06, 0.84],
-  [-0.08, 0.07, 0.88],
-];
 const NOTES = ["♪", "♫", "♪", "♬"];
 
-const BLOOM_GAP = 150; // 色が出る間（ミリ秒）
-const BLOOM_DUR = 1750; // 1 色がいっぱいに広がるまで（じわじわ）
-const PAPER_FADE: [number, number] = [2150, 2750]; // 残った白が消える
-const END = 2850;
-const PHRASE_MIN = 1400; // 文を読めるように、色が出るまでの最短（紙が出てから）
+// ユーザー「演出はゆっくりでいいからね」：しずくは 1 つずつ間をあけて落とし、ゆっくりにじませる（全部で 8 秒あまり。押せばすぐ消える）
+const DROP_GAP = 260; // しずくを落とす間（ミリ秒）
+const GROW = 4600; // 1 色がいっぱいに広がるまで（はじめは速く、だんだんゆっくり＝じわじわ）
+const PAPER_FADE: [number, number] = [5600, 6500]; // 残った紙が消える
+const PIG_FADE: [number, number] = [6000, 7000]; // 残った絵の具が消える
+const END = 7050;
+const PHRASE_MIN = 1500; // 文を読めるように、色が出るまでの最短（紙が出てから）
 
 // 同じ画面（同じ読みこみ）では 1 回だけ（戻る・進むで、もう一度出さない）
 let playedHere = false;
 
 const ease = (p: number) => 1 - (1 - p) ** 2.2;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const rgba = (hex: string, a: number) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-};
+const fadeAt = (t: number, [a, b]: [number, number]) => 1 - clamp01((t - a) / (b - a));
 
 export function SecretOpening({ fromQr }: { fromQr: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -89,12 +85,15 @@ export function SecretOpening({ fromQr }: { fromQr: boolean }) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     let W = 0;
     let H = 0;
+    let paint: ReturnType<typeof makeWatercolor> | null = null;
     const size = () => {
       W = window.innerWidth;
       H = window.innerHeight;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const drops: Drop[] = DYES.map((color, i) => ({ x: SPOTS[i][0] * W, y: SPOTS[i][1] * H, color, t0: i * DROP_GAP, seed: 11 + i * 97 }));
+      paint = makeWatercolor(W, H, drops, paper);
     };
     size();
     window.addEventListener("resize", size);
@@ -128,68 +127,23 @@ export function SecretOpening({ fromQr }: { fromQr: boolean }) {
 
     const frame = (now: number) => {
       const t = now - start;
-      const R = Math.hypot(W, H) * 0.62;
       const out = skipAt < 0 ? 1 : clamp01(1 - (now - skipAt) / 260);
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, W, H);
+      // 絵の具のにじみと、溶けていく紙
+      const t0 = performance.now();
+      paint?.render(ctx, t, GROW, Math.min(out, fadeAt(t, PAPER_FADE)), Math.min(out, fadeAt(t, PIG_FADE)));
+      // 手元（next dev）だけ、1 こまを描くのにかかった時間を残す（重さを確かめるため）
+      if (process.env.NODE_ENV !== "production") ((window as unknown as { __hsTimes?: number[] }).__hsTimes ??= []).push(performance.now() - t0);
 
-      // 紙（終わりに近づくと、残った白も消える）
-      ctx.globalAlpha = Math.min(out, 1 - clamp01((t - PAPER_FADE[0]) / (PAPER_FADE[1] - PAPER_FADE[0])));
-      ctx.fillStyle = paper;
-      ctx.fillRect(0, 0, W, H);
-
-      // にじんだ所は紙をぬいて、下のホームを見せる
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "destination-out";
-      DYES.forEach((_, i) => {
-        const p = clamp01((t - i * BLOOM_GAP) / BLOOM_DUR);
-        if (p <= 0) return;
-        const r0 = R * ease(p);
-        for (const [dx, dy, k] of LOBES) {
-          const x = SPOTS[i][0] * W + dx * r0;
-          const y = SPOTS[i][1] * H + dy * r0;
-          const r = r0 * k;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, "rgba(0,0,0,1)");
-          g.addColorStop(0.78, "rgba(0,0,0,1)");
-          g.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-
-      // にじみのふちに、その色（広がるほど薄く）
-      ctx.globalCompositeOperation = "source-over";
-      DYES.forEach((c, i) => {
-        const p = clamp01((t - i * BLOOM_GAP) / BLOOM_DUR);
-        if (p <= 0 || p >= 1) return;
-        const r = R * ease(p);
-        const x = SPOTS[i][0] * W;
-        const y = SPOTS[i][1] * H;
-        const a = 0.6 * (1 - p) ** 0.7 * out;
-        const g = ctx.createRadialGradient(x, y, r * 0.62, x, y, r);
-        g.addColorStop(0, rgba(c, 0));
-        g.addColorStop(0.72, rgba(c, a));
-        g.addColorStop(1, rgba(c, 0));
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 音符が立ちのぼる（にじみ 1 つに 2 つ）
+      // 音符が立ちのぼる（しずく 1 つに 2 つ。ゆっくり）
       DYES.forEach((c, i) => {
         for (let k = 0; k < 2; k++) {
-          const q = (t - i * BLOOM_GAP - 120 - k * 300) / 1300;
+          const q = (t - i * DROP_GAP - 350 - k * 500) / 1800;
           if (q <= 0 || q >= 1) continue;
           const size = 20 + ((i * 5 + k * 7) % 12);
-          ctx.globalAlpha = Math.sin(Math.PI * q) * out;
+          ctx.globalAlpha = Math.sin(Math.PI * q) * out * 0.9;
           ctx.fillStyle = c;
           ctx.font = `700 ${size}px "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
-          ctx.fillText(NOTES[(i + k) % NOTES.length], SPOTS[i][0] * W + (k ? 1 : -1) * (14 + ((i * 9) % 16)) * (0.4 + q), SPOTS[i][1] * H - 16 - 84 * ease(q));
+          ctx.fillText(NOTES[(i + k) % NOTES.length], SPOTS[i][0] * W + (k ? 1 : -1) * (18 + ((i * 9) % 16)) * (0.4 + q), SPOTS[i][1] * H - 20 - 90 * ease(q));
         }
       });
       ctx.globalAlpha = 1;
