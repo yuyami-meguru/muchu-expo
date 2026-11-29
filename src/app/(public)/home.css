@@ -307,10 +307,35 @@
 .hs-stats span { font-weight: 900; font-size: 0.92rem; line-height: 1.4; word-break: auto-phrase; }
 .hs-stats small { display: block; font-weight: 700; font-size: 0.78rem; color: var(--ink-2); }
 
+/* 開いたときの演出（_components/secret-opening.tsx）：白紙が画面をおおい、8 色がにじんで広がって、下のホームが見えてくる。
+   紙の白は HTML にあるので開いた瞬間から白紙。色を出すのはキャンバス（data-state="play" で紙をキャンバスにまかせる）。
+   JavaScript が動かなくても 5 秒で消える（hs-open-fallback）。動きを減らす設定・印刷では出さない */
+.hs-open {
+  --hs-paper: #fbfaf6;
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  background: var(--hs-paper); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none;
+  animation: hs-open-fallback 0.5s ease 5s forwards;
+}
+.hs-open[data-state="play"] { background: transparent; animation: none; }
+.hs-open[data-state="done"] { display: none; }
+.hs-open-cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hs-open-t {
+  position: relative; margin: 0; text-align: center; color: #1f2547;
+  font-family: var(--font-display); font-size: clamp(1.1rem, 5.2vw, 1.7rem); line-height: 1.9; letter-spacing: 0.06em;
+  opacity: 0; animation: hs-open-t-in 0.6s ease 0.1s forwards;
+}
+.hs-open-t span { display: block; }
+.hs-open[data-state="play"] .hs-open-t { opacity: 1; animation: hs-open-t-out 0.7s ease forwards; }
+@keyframes hs-open-t-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes hs-open-t-out { to { opacity: 0; filter: blur(3px); } }
+@keyframes hs-open-fallback { to { opacity: 0; visibility: hidden; } }
+@media (prefers-color-scheme: dark) { .hs-open { --hs-paper: #eeede7; } }
+@media (prefers-reduced-motion: reduce) { .hs-open { display: none; } }
+
 /* 印刷：飾り（小物・流れる帯）と押す物（表紙のボタン・送るボタン）は出さない */
 @media print {
   /* 「いまやっている」「あと N 分」は紙では古くなる（地の色も刷られず、白い字が消える）ので出さない（タイムテーブルの印刷と同じ） */
-  .hm-sprites, .hm-marquee, .hm-cta, .hm-strip, .hm-share, .hm-about-sp, .hm-survey-wrap, .hm-next-all, .hm-next-place .mx-rowplace-go, .hm-next-now, .hm-next-soon, .hs-dye-btn { display: none !important; }
+  .hm-sprites, .hm-marquee, .hm-cta, .hm-strip, .hm-share, .hm-about-sp, .hm-survey-wrap, .hm-next-all, .hm-next-place .mx-rowplace-go, .hm-next-now, .hm-next-soon, .hs-dye-btn, .hs-open { display: none !important; }
   .hm-hero { min-height: 0; padding: 0 0 12px; }
   .hm-sec { padding: 16px 0; }
   .hm-pav, .hm-next, .hm-door { break-inside: avoid; }

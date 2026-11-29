@@ -76,6 +76,39 @@ check("サイトのあゆみのクレジットも「AVERIX（エンカレ祭実�
 const login = await get("/staff/login");
 check("実行委員の入口のクレジットも同じ", login.includes("サイト制作 AVERIX（エンカレ祭実行委員会）"));
 
+// v0.30.0：館内の地図の QR はホームへ（ユーザー「館内のフロアマップのQRは全部勝手にホームに飛ぶようにしよう！」）
+//   各階の案内の紙の QR（/map?area=<階>）→ proxy.ts が /?qr=<階> へ。パンフ 2 階・3 階の QR → GitHub Pages の転送が /?qr=f2・f3 へ
+const qrScan = { "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", "sec-fetch-site": "none" };
+const mapReq = (path, headers) => fetch(BASE + path, { redirect: "manual", cache: "no-store", headers });
+const s1 = await mapReq("/map?area=f2", qrScan);
+check("各階の案内の紙の QR（カメラから /map?area=f2）は、ホーム /?qr=f2 へ", s1.status === 307 && /\/\?qr=f2$/.test(s1.headers.get("location") ?? ""), `${s1.status} ${s1.headers.get("location")}`);
+const s2 = await mapReq("/map?area=f4", { ...qrScan, "sec-fetch-site": "cross-site" });
+check("ほかのサイト（前の転送など）から来た 4 階の地図も、ホームへ", s2.status === 307 && /\/\?qr=f4$/.test(s2.headers.get("location") ?? ""), `${s2.status}`);
+const s3 = await mapReq("/map?area=f2", { ...qrScan, "sec-fetch-site": "same-origin" });
+check("サイトの中から開いた 2 階の地図は、そのまま", s3.status === 200 && (await s3.text()).includes("知育館 2階"), `${s3.status}`);
+const s4 = await mapReq("/map?area=f3", { ...qrScan, referer: `${BASE}/map` });
+check("このサイトのページから来た 3 階の地図は、そのまま", s4.status === 200, `${s4.status}`);
+// 画面の中の読みこみは fetch（Sec-Fetch-Dest: empty）。Next 自身が ?_rsc を付けに 307 を返すことはあるが、ホームへは移さない
+const s5 = await mapReq("/map?area=f2", { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors", "sec-fetch-site": "same-origin", rsc: "1" });
+check("画面の中の読みこみ（階の切りかえ）は、ホームへ移さない", !(s5.headers.get("location") ?? "").includes("qr="), `${s5.status} ${s5.headers.get("location") ?? ""}`);
+const s6 = await mapReq("/map", qrScan);
+check("外の地図（/map）は、カメラから開いてもそのまま", s6.status === 200, `${s6.status}`);
+const s7 = await mapReq("/map?area=f2", {});
+check("見分けの印が無い読みこみ（古い端末・スクリプト）は、そのまま地図", s7.status === 200, `${s7.status}`);
+for (const [dir, area] of [["2f", "f2"], ["3f", "f3"]]) {
+  const html = readFileSync(new URL(`../docs/${dir}/index.html`, import.meta.url), "utf8");
+  check(`パンフの QR の転送 docs/${dir}/ は、ホーム（/?qr=${area}）へ`, html.includes(`averix.jp/?qr=${area}"`) && !html.includes("map?area="));
+}
+
+// v0.30.0：ひみつのホームを開いたときの演出（白紙から 8 色がにじんで広がる）。はじめてのとき・QR から来たときだけ
+check("はじめて開いたひみつのホームには、白紙の演出がある", next.includes('class="hs-open"') && next.includes("白紙のページに、") && next.includes("新しい物語が奏でられる。"));
+const cookieAt = (extra) => ({ cookie: `dev-now=${at("2026-11-29T10:00:00+09:00")}; ${extra}` });
+const seenHome = await (await fetch(BASE + "/", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
+check("もう見た人（クッキー hs-opened）には、演出を出さない", seenHome.includes("ひみつのホーム") && !seenHome.includes('class="hs-open"'));
+const qrHome = await (await fetch(BASE + "/?qr=f2", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
+check("館内の地図の QR から来たとき（?qr=）は、もう見ていても出す", qrHome.includes('class="hs-open"'));
+check("当日のふだんのホームには、演出が無い", !day.includes('class="hs-open"'));
+
 // パンフの QR の転送（GitHub Pages の docs/）は、メニューを消す形（?solo=1）を付けない
 for (const dir of ["2f", "3f", "survey", "award"]) {
   const html = readFileSync(new URL(`../docs/${dir}/index.html`, import.meta.url), "utf8");

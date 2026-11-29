@@ -17,7 +17,7 @@ import { ShareButton } from "./_components/share-button";
 import { SurveyEntry } from "./_components/survey-entry";
 import { InPhase } from "./_components/in-phase";
 import { SecretHome } from "./_components/secret-home";
-import { SECRET_FROM } from "@/lib/ops";
+import { OPENING_COOKIE, SECRET_FROM } from "@/lib/ops";
 import "./home.css";
 
 // 学校のサイトにある PDF は、正しくはチラシ（パンフレットではない。2026-11-26 のユーザーの指摘）
@@ -41,13 +41,17 @@ async function homeNow() {
  * ふだんは上から：（あれば）終了のごあいさつ・アワード・ON AIR → 表紙 → 流れる帯 → いまの様子 → 入口のカード → 部門 → 万博ってなに？。
  * 当日（朝・開催中）は表紙を低くし、ボタンを［マップ］［このあと］に、表紙の下に「売り切れ・次の送迎バス」の 1 行を出す
  */
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [{ shops, depts, places, areas }, awardRaw, now] = await Promise.all([loadAll(), getSetting(AWARD_KEY), homeNow()]);
   const award = parseAward(awardRaw);
   const visible = shops.filter((s) => !s.hidden);
   if (now >= SECRET_FROM) {
     const deptCount = depts.filter((d) => visible.some((s) => s.dept === d.id)).length;
-    return <SecretHome now={now} shopNames={visible.map((s) => s.name)} deptCount={deptCount} awardTitle={award.title} />;
+    // 白紙から色が広がる演出：館内の地図の QR から来たとき（?qr=。proxy.ts・docs/2f・3f）はいつも、ふつうはブラウザを閉じるまでに 1 回
+    const [sp, jar] = await Promise.all([searchParams, cookies()]);
+    const fromQr = typeof sp.qr === "string" && sp.qr !== "";
+    const opening = fromQr ? "qr" : jar.get(OPENING_COOKIE)?.value === "1" ? undefined : "first";
+    return <SecretHome now={now} shopNames={visible.map((s) => s.name)} deptCount={deptCount} awardTitle={award.title} opening={opening} />;
   }
   // 校内ラジオを隠しているあいだは、入口のカードを出さない（radio-shop.ts）
   const radioOn = radioShown(shops);
