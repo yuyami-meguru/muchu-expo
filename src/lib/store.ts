@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Redis } from "@upstash/redis";
@@ -30,6 +30,7 @@ import { PLACE_KINDS, TONES, type Area, type Dept, type Kind, type MenuItem, typ
  *   muchu:livelog リスト（当日の動き：営業の状態・売り切れ・お知らせの切り替え。新しい順に 5000 件まで）
  *   muchu:log    リスト（変更の記録。新しい順に 500 件まで。LogEntry の JSON）
  *   muchu:survey リスト（アンケートの回答。新しい順に 20000 件まで。SurveyAnswer の JSON）
+ *   muchu:survey-removed リスト（1 件ずつ消した回答の控え。新しい順に 500 件まで。まちがえて消したときに戻せるように）
  *   muchu:set:○○ 文字の設定（muchu:set:surveyOpen＝"1"/"0" など。表示の時期 phase は v0.12.0 から「during|時刻」の形もある：ops.ts）
  *   muchu:seeded はじめのデータを入れたかどうか（部門は v0.4.0 から。muchu:seeded:dept）
  *
@@ -82,6 +83,8 @@ interface Backend {
   list(list: string, n: number): Promise<string[]>;
   /** リストを空にする */
   clear(list: string): Promise<void>;
+  /** リストから value と同じものを 1 つだけ消す（先頭から探す）。消した数（0 か 1） */
+  remove(list: string, value: string): Promise<number>;
   /** 文字の設定 */
   getStr(key: string): Promise<string | null>;
   setStr(key: string, value: string): Promise<void>;
@@ -188,6 +191,10 @@ class RedisBackend implements Backend {
   }
   async clear(list: string) {
     await this.r.del(`muchu:${list}`);
+  }
+  async remove(list: string, value: string) {
+    // LREM は中身の文字で消すので、消すまでのあいだにほかの回答が足されても、まちがった 1 件を消さない
+    return Number(await this.r.lrem(`muchu:${list}`, 1, value)) || 0;
   }
   async getStr(key: string) {
     return ((await this.r.get(`muchu:set:${key}`)) as string | null) ?? null;
@@ -310,6 +317,15 @@ class FileBackend implements Backend {
     if (d.lists) delete d.lists[list];
     this.save();
   }
+  async remove(list: string, value: string) {
+    if (!this.writable) throw new StoreNotReady();
+    const items = this.load().lists?.[list];
+    const i = items ? items.indexOf(value) : -1;
+    if (!items || i < 0) return 0;
+    items.splice(i, 1);
+    this.save();
+    return 1;
+  }
   async getStr(key: string) {
     return this.load().settings?.[key] ?? null;
   }
@@ -322,14 +338,14 @@ class FileBackend implements Backend {
 }
 
 // 開発中の作り直し（HMR）で古い形の保存先が残らないよう、形を変えたら名前の数字を上げる
-// （V11：readTables を足した。V17：flagOnce を足した。V19：表 omap（外の配置）を足した。手元の中身は .data/dev.json から読み直すので消えない）
-const g = globalThis as unknown as { __muchuBackendV19?: Backend };
+// （V11：readTables を足した。V17：flagOnce を足した。V19：表 omap（外の配置）を足した。V31：remove を足した。手元の中身は .data/dev.json から読み直すので消えない）
+const g = globalThis as unknown as { __muchuBackendV31?: Backend };
 function backend(): Backend {
-  if (!g.__muchuBackendV19) {
+  if (!g.__muchuBackendV31) {
     const env = redisEnv();
-    g.__muchuBackendV19 = env ? new RedisBackend(env.url, env.token) : new FileBackend(process.env.NODE_ENV !== "production");
+    g.__muchuBackendV31 = env ? new RedisBackend(env.url, env.token) : new FileBackend(process.env.NODE_ENV !== "production");
   }
-  return g.__muchuBackendV19;
+  return g.__muchuBackendV31;
 }
 
 /** 保存先につながっていて書き換えができるか（本番で Upstash が未設定なら false） */
@@ -1835,23 +1851,44 @@ export function blockedHere(bucket: string, limit: number) {
 
 /* ───── アンケート（お客さんの回答。名前などは聞かない） ───── */
 const SURVEY_MAX = 20000;
+const SURVEY_REMOVED_MAX = 500;
 
 export async function addSurvey(json: string) {
   guard();
   await backend().push("survey", [json], SURVEY_MAX);
 }
 
+/** 回答 1 件の印（保存した文字そのものから作る）。画面で「この回答」を指して 1 件だけ消すときに使う（v0.31.0） */
+export function surveyId(raw: string) {
+  return createHash("sha256").update(raw).digest("base64url").slice(0, 16);
+}
+
+/** 回答を新しい順に。文字で保存した回答には印（id）をつける */
 export async function listSurvey(): Promise<unknown[]> {
   const raw = await backend().list("survey", SURVEY_MAX);
   const out: unknown[] = [];
   for (const v of raw) {
     try {
-      out.push(typeof v === "string" ? JSON.parse(v) : v);
+      const a: unknown = typeof v === "string" ? JSON.parse(v) : v;
+      out.push(typeof v === "string" && a && typeof a === "object" ? { ...a, id: surveyId(v) } : a);
     } catch {
       // 壊れた 1 件は飛ばす
     }
   }
   return out;
+}
+
+/**
+ * 回答を 1 件だけ消す（v0.31.0。ためしに答えた分など）。消すのは回答まるごと（ほかの問いの答え・夢中アワードの投票も）。
+ * 先に muchu:survey-removed へ控えを残してから消す（まちがえて消したときに戻せるように）。見つからない（もう消えた）ときは false
+ */
+export async function removeSurvey(id: string) {
+  guard();
+  const raw = await backend().list("survey", SURVEY_MAX);
+  const hit = raw.find((v) => typeof v === "string" && surveyId(v) === id);
+  if (hit === undefined) return false;
+  await backend().push("survey-removed", [hit], SURVEY_REMOVED_MAX);
+  return (await backend().remove("survey", hit)) > 0;
 }
 
 export async function clearSurvey() {

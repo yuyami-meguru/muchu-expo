@@ -1,5 +1,5 @@
 // アンケートの守りを確かめる（手元の next dev に向けて実行）。 npm run check:survey
-// 回答は消さない（テストの回答は 3〜4 件残る。集計の画面の「回答を全部消す」で消せる）
+// 回答は全部は消さない（テストの回答は 3〜4 件残る。集計の画面の「回答を全部消す」で消せる。v0.31.0 の 1 件だけ消すテストの回答は消す）
 // アンケートは開催前は受け付けないので、はじめに表示の時期を「当日（開催中）」にし、最後に元の時期（ふつうは「日時で自動」）に戻す
 import { readFileSync } from "node:fs";
 
@@ -118,6 +118,29 @@ check("受付を始め直せる", (await admin.req("PUT", "/api/staff/survey", {
 
 check("お店の人は回答を消せない", (await shop.req("DELETE", "/api/staff/survey", { confirm: "消す" })).status === 403);
 check("確認の言葉がないと消せない", (await admin.req("DELETE", "/api/staff/survey", { confirm: "x" })).status === 400);
+
+// v0.31.0：回答を 1 件だけ消す（集計の画面の自由記入の［消す］。回答まるごと。控えは survey-removed に残る）
+const delMark = `1件だけ消すテスト${Date.now()}`;
+check("消すための回答を送る", (await anon.req("POST", "/api/survey", { who: "保護者", fav: [SHOP], impression: delMark })).status === 200);
+const resultsPage = (await admin.req("GET", "/staff/survey")).text;
+const delLi = [...resultsPage.matchAll(/<li[^>]*data-answer="([\w-]{16})"[^>]*>([\s\S]*?)<\/li>/g)].find((m) => m[2].includes(delMark));
+const delId = delLi?.[1];
+check("集計の画面の自由記入に、回答の印と［消す］がある", !!delId && delLi[2].includes("この回答を消す"), delId);
+check("ほかの自由記入にも［消す］がある", resultsPage.includes(`data-answer=`) && (resultsPage.match(/aria-label="この回答を消す/g) ?? []).length >= 2);
+const n0 = await rows();
+check("ログインなしでは 1 件も消せない", (await anon.req("DELETE", "/api/staff/survey", { id: delId })).status === 401);
+check("お店の人は 1 件も消せない", (await shop.req("DELETE", "/api/staff/survey", { id: delId })).status === 403);
+check("ほかのサイトからは消せない", (await admin.req("DELETE", "/api/staff/survey", { id: delId }, { origin: "https://evil.example" })).status === 403);
+check("形のちがう印は断る", (await admin.req("DELETE", "/api/staff/survey", { id: "../../muchu:key" })).status === 400);
+check("「全部消す」の言葉と印をいっしょに送っても、全部は消えない", (await admin.req("DELETE", "/api/staff/survey", { confirm: "消す", id: delId })).status === 400 && (await rows()) === n0, `${n0}`);
+check("実行委員は 1 件だけ消せる", (await admin.req("DELETE", "/api/staff/survey", { id: delId })).status === 200);
+const csvAfterDel = (await admin.req("GET", "/api/staff/survey")).text;
+const n1 = csvAfterDel.split("\r\n").length - 1;
+check("消した回答は表（CSV）から消え、ほかの回答は残る", !csvAfterDel.includes(delMark) && csvAfterDel.includes(mark) && n1 === n0 - 1, `${n0} → ${n1}`);
+check("消した回答は集計の画面からも消える", !(await admin.req("GET", "/staff/survey")).text.includes(delMark));
+check("もう消えた回答をもう一度消すと 404", (await admin.req("DELETE", "/api/staff/survey", { id: delId })).status === 404);
+const devNow = JSON.parse(readFileSync(new URL("../.data/dev.json", import.meta.url), "utf8"));
+if (devNow.lists?.survey) check("消した回答の控えが残る（手元の .data/dev.json の survey-removed）", (devNow.lists["survey-removed"] ?? []).some((v) => v.includes(delMark)));
 
 // 表示の時期を元に戻す（ふつうは「日時で自動」）
 check(`表示の時期を元（${phaseBefore}）に戻す`, (await admin.req("PUT", "/api/staff/phase", { mode: phaseBefore })).status === 200);
