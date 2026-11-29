@@ -160,18 +160,18 @@ export function DaySection() {
         </li>
         <li>
           <b>
-            {MORE.surveySends}
-            <small>回</small>
+            {MORE.surveyAnswers}
+            <small>件</small>
           </b>
           <span>
-            <span className="keep">アンケートが送られた</span>
-            <span className="keep">（この日 1 日で）</span>
+            <span className="keep">アンケートの回答</span>
+            <span className="keep">（{MORE.surveyAsOf}）</span>
           </span>
         </li>
       </ul>
 
       <p className="hx-fine">
-        数字は、この日（8:00〜24:00）にこのサイトへ届いた通信の記録から数えました。通信の回数は、ページ・画像・文字の形などを読みこんだ回数です。端末の数は、回線と機種の組み合わせから数えたおおよその数です（検索サイトなどのロボットは入れていません）。ページの回数には、開く前の先読みもふくみます。
+        数字は、この日（8:00〜24:00）にこのサイトへ届いた通信の記録から数えました（アンケートの回答の件数だけは、実行委員の集計の数です）。通信の回数は、ページ・画像・文字の形などを読みこんだ回数です。端末の数は、回線と機種の組み合わせから数えたおおよその数です（検索サイトなどのロボットは入れていません）。ページの回数には、開く前の先読みもふくみます。
       </p>
     </section>
   );
