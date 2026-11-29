@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, guarded, needAdmin, ok, readBody, sameOrigin } from "@/lib/api";
-import { clearSurvey, getSetting, listSurvey, loadAll, setSurveyOpen } from "@/lib/store";
+import { clearSurvey, getSetting, listSurvey, loadAll, removeSurvey, setSurveyOpen } from "@/lib/store";
 import { AWARD_KEY, parseAward } from "@/app/(public)/award/award-data";
 import { toCsv, type SurveyAnswer } from "@/lib/survey";
 
@@ -44,14 +44,25 @@ export async function PUT(req: NextRequest) {
   });
 }
 
-/** 回答を全部消す（ためしに答えた分を、当日の前に消す）。{confirm:"消す"} が要る */
+/**
+ * 回答を消す。
+ * - {id}：その 1 件だけ（v0.31.0。ためしに答えた分など。回答まるごと。控えはサーバーに残る）。id は集計の画面の印（store.ts の surveyId）
+ * - {confirm:"消す"}：全部（ためしに答えた分を、当日の前に消す）
+ * どちらも、ほかの欄が混ざっていたら断る（「全部消す」の言葉と印をいっしょに送っても、全部は消さない）
+ */
+const deleteBody = z.union([z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{16}$/) }).strict(), z.object({ confirm: z.literal("消す") }).strict()]);
+
 export async function DELETE(req: NextRequest) {
   return guarded(async () => {
     if (!sameOrigin(req)) return fail(403, "このサイトの画面から操作してください");
     const no = await adminOr403();
     if (no) return no;
-    const b = await readBody(req, z.object({ confirm: z.literal("消す") }));
+    const b = await readBody(req, deleteBody);
     if ("error" in b) return fail(400, "確認の言葉がちがいます");
+    if ("id" in b.data) {
+      if (!(await removeSurvey(b.data.id))) return fail(404, "その回答は見つかりませんでした（もう消えているかもしれません）。この画面を読み込み直してください");
+      return ok({ removed: 1 });
+    }
     await clearSurvey();
     return ok();
   });

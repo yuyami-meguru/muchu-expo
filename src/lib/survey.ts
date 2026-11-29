@@ -59,6 +59,8 @@ export type SurveyInput = z.infer<typeof surveyBody>;
 
 /** 保存する形（website は保存しない。device は送られたときだけ） */
 export type SurveyAnswer = Omit<SurveyInput, "website"> & { at: number; v: 1 };
+/** 読み出した回答（id は保存した文字から作る印。保存はしない。1 件だけ消すときに使う：store.ts の surveyId） */
+export type SurveyRow = SurveyAnswer & { id?: string };
 
 /** 送られた中身がちがうときの、欄の呼び名（画面の問いの名前） */
 export const SURVEY_LABELS: Record<string, string> = {
@@ -138,8 +140,11 @@ export function favCounts(answers: Pick<SurveyAnswer, "fav" | "device">[], byDev
   return out;
 }
 
-/** 集計：問いごとの数・自由記入・時間ごとの数（日本時間）。totalByDevice・favByDevice は同じ端末の回答を 1 つに数えたもの */
-export function summarize(answers: SurveyAnswer[], shopNames: Record<string, string>) {
+/**
+ * 集計：問いごとの数・自由記入・時間ごとの数（日本時間）。totalByDevice・favByDevice は同じ端末の回答を 1 つに数えたもの。
+ * 自由記入には、その回答の id もつける（集計の画面の［消す］）
+ */
+export function summarize(answers: SurveyRow[], shopNames: Record<string, string>) {
   const favIds = answers.flatMap((a) => a.fav ?? []);
   const favKeys = Object.keys(shopNames);
   const nameOf = (id: string) => shopNames[id] ?? `（消えたお店：${id}）`;
@@ -162,12 +167,12 @@ export function summarize(answers: SurveyAnswer[], shopNames: Record<string, str
     who: count(answers.map((a) => a.who).filter(Boolean), WHO),
     whoBlank: answers.filter((a) => !a.who).length,
     how: count(answers.flatMap((a) => a.how), HOW),
-    howOther: answers.filter((a) => a.howOther).map((a) => ({ at: a.at, text: a.howOther })),
+    howOther: answers.filter((a) => a.howOther).map((a) => ({ at: a.at, text: a.howOther, id: a.id })),
     transport: count(answers.flatMap((a) => a.transport), TRANSPORT),
-    transportOther: answers.filter((a) => a.transportOther).map((a) => ({ at: a.at, text: a.transportOther })),
+    transportOther: answers.filter((a) => a.transportOther).map((a) => ({ at: a.at, text: a.transportOther, id: a.id })),
     fav,
-    favText: answers.filter((a) => a.favText).map((a) => ({ at: a.at, text: a.favText })),
-    impression: answers.filter((a) => a.impression).map((a) => ({ at: a.at, text: a.impression, who: a.who })),
+    favText: answers.filter((a) => a.favText).map((a) => ({ at: a.at, text: a.favText, id: a.id })),
+    impression: answers.filter((a) => a.impression).map((a) => ({ at: a.at, text: a.impression, who: a.who, id: a.id })),
     hours: [...hours.entries()].sort((a, b) => a[0] - b[0]).map(([h, n]) => ({ label: `${h}時台`, n })),
   };
 }

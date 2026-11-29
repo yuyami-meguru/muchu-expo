@@ -11,7 +11,7 @@ import { clockNow } from "../ops-live";
 import { failMsg } from "../ops-result";
 
 /**
- * 受付のオン・オフ、表（CSV）で保存、回答を全部消す。
+ * 受付のオン・オフ、表（CSV）で保存、回答を全部消す（1 件ずつは、自由記入の［消す］：answer-delete.tsx）。
  * before（開催前）：受付をオンにしていても、お客さんは答えられない（サーバーが 11/28 の当日まで断る）ことを出す
  */
 export function SurveyTools({ open, total, ready, before }: { open: boolean; total: number; ready: boolean; before: boolean }) {
@@ -51,6 +51,7 @@ export function SurveyTools({ open, total, ready, before }: { open: boolean; tot
         </a>
         <ClearAllDialog total={total} disabled={!ready || total === 0 || busy} onConfirm={clearAll} />
       </div>
+      <p className="sr-sub">ためしに答えた回答などは、下の自由記入の［消す］で 1 件ずつ消せます（その回答まるごと）</p>
       {!ready && <p className="sr-sub">保存先（Upstash）がつながっていないので、変えられません</p>}
       <p className="sr-sub" role="status" aria-live="polite">
         {msg}

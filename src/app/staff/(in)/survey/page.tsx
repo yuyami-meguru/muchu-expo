@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { phaseOf } from "@/lib/ops";
 import { getSetting, listSurvey, loadAll, storeReady, surveyOpen } from "@/lib/store";
-import { awardCounts, summarize, type SurveyAnswer } from "@/lib/survey";
+import { awardCounts, HOW_LABEL, summarize, type SurveyRow } from "@/lib/survey";
 import { AWARD_KEY, parseAward } from "@/app/(public)/award/award-data";
 import { adminOnly } from "../_components/admin-only";
 import { loadAdminOps, serverNow } from "../_components/staff-settings";
+import { AnswerDelete } from "./answer-delete";
 import { SurveyTools } from "./survey-tools";
 import "./survey-results.css";
 
@@ -47,21 +48,43 @@ function Bars({ rows, total, label, alt }: { rows: { label: string; n: number }[
   );
 }
 
-function Texts({ items, empty }: { items: { at: number; text: string; who?: string }[]; empty: string }) {
+/**
+ * 自由記入の一覧。del（回答の id → 消す前の確認に出す中身）を渡すと、1 つずつに［消す］（その回答まるごと。v0.31.0）
+ */
+function Texts({ items, empty, del }: { items: { at: number; text: string; who?: string; id?: string }[]; empty: string; del?: Record<string, string[]> }) {
   if (!items.length) return <p className="sr-empty">{empty}</p>;
   return (
     <ul className="sr-texts">
       {items.map((x, i) => (
-        <li key={i}>
+        <li key={x.id ?? i} data-answer={x.id}>
           <span className="sr-meta">
             {fmt(x.at)}
             {x.who ? ` ・ ${x.who}` : ""}
           </span>
-          {x.text}
+          <span className="sr-text-body">{x.text}</span>
+          {x.id && del?.[x.id] && <AnswerDelete id={x.id} when={`${fmt(x.at)}${x.who ? `・${x.who}` : ""}`} lines={del[x.id]} />}
         </li>
       ))}
     </ul>
   );
+}
+
+const cut = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+/** 消す前の確認の小窓に出す、その回答の中身（答えた問いだけ） */
+function answerLines(a: SurveyRow, names: Record<string, string>): string[] {
+  const out: string[] = [];
+  if (a.who) out.push(`あなたについて：${a.who}`);
+  const how = [...(a.how ?? []).map((h) => HOW_LABEL[h] ?? h), a.howOther].filter(Boolean);
+  if (how.length) out.push(`知ったきっかけ：${cut(how.join("・"))}`);
+  const tr = [...(a.transport ?? []), a.transportOther].filter(Boolean);
+  if (tr.length) out.push(`ここまで来た方法：${cut(tr.join("・"))}`);
+  const fav = (a.fav ?? []).map((id) => names[id]).filter(Boolean);
+  if (fav.length) out.push(`印象に残ったお店・出し物：${cut(fav.join("・"))}`);
+  if (a.favText) out.push(`印象に残ったもの：${cut(a.favText)}`);
+  if (a.award?.length) out.push(`夢中アワードの投票：${a.award.length} つの賞`);
+  if (a.impression) out.push(`ご感想：${cut(a.impression)}`);
+  return out;
 }
 
 /**
@@ -71,9 +94,11 @@ function Texts({ items, empty }: { items: { at: number; text: string; who?: stri
 export default async function SurveyResultsPage() {
   await adminOnly("/staff/survey");
   const [{ shops }, raw, open, ops, awardRaw] = await Promise.all([loadAll({ fresh: true }), listSurvey(), surveyOpen(), loadAdminOps(), getSetting(AWARD_KEY)]);
-  const answers = raw as SurveyAnswer[];
+  const answers = raw as SurveyRow[];
   const names = Object.fromEntries(shops.filter((s) => !s.hidden).map((s) => [s.id, s.name]));
   const s = summarize(answers, names);
+  // 自由記入の［消す］（v0.31.0）：自由記入のある回答だけ、確認の小窓に出す中身を作っておく
+  const del = Object.fromEntries(answers.filter((a) => a.id && (a.howOther || a.transportOther || a.favText || a.impression)).map((a) => [a.id as string, answerLines(a, names)]));
   const answeredWho = s.total - s.whoBlank;
   const favAlt = Object.fromEntries(s.favByDevice.map((r) => [r.label, r.n]));
   // 夢中アワードの投票（賞ごと）：回答の数と、同じ端末の回答を 1 つに数えた数
@@ -138,7 +163,7 @@ export default async function SurveyResultsPage() {
             <p className="sr-sub">割合は回答 {s.total} 件の中で</p>
             <Bars rows={s.how} total={s.total} label="知ったきっかけ" />
             <h3>その他</h3>
-            <Texts items={s.howOther} empty="なし" />
+            <Texts items={s.howOther} empty="なし" del={del} />
           </section>
 
           <section className="sr-card">
@@ -148,7 +173,7 @@ export default async function SurveyResultsPage() {
             <p className="sr-sub">割合は回答 {s.total} 件の中で</p>
             <Bars rows={s.transport} total={s.total} label="ここまで来た方法" />
             <h3>その他</h3>
-            <Texts items={s.transportOther} empty="なし" />
+            <Texts items={s.transportOther} empty="なし" del={del} />
           </section>
 
           <section className="sr-card">
@@ -160,7 +185,7 @@ export default async function SurveyResultsPage() {
             </p>
             <Bars rows={s.fav} total={s.total} label="印象に残ったお店・出し物" alt={favAlt} />
             <h3>よかったところ・ほかに印象に残ったもの（{s.favText.length} 件）</h3>
-            <Texts items={s.favText} empty="なし" />
+            <Texts items={s.favText} empty="なし" del={del} />
           </section>
 
           {awards.length > 0 && (
@@ -195,7 +220,7 @@ export default async function SurveyResultsPage() {
             <h2>
               <span className="sr-no">{awards.length > 0 ? 6 : 5}</span>ご感想（{s.impression.length} 件・新しい順）
             </h2>
-            <Texts items={s.impression} empty="まだありません" />
+            <Texts items={s.impression} empty="まだありません" del={del} />
           </section>
 
           <section className="sr-card">
