@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
+import { SecretOpening } from "./secret-opening";
 import { Bandanas, SecretTop } from "./secret-parts";
 
 /**
@@ -10,12 +11,27 @@ import { Bandanas, SecretTop } from "./secret-parts";
  * 上から：お礼の表紙 → （発表していれば）夢中アワード・（受け付けていれば）アンケート → 白いバンダナ（押すと色が付く）→ あの日のきろく → 当日のページへ。
  * 白いバンダナは共通グッズ。掲示「白いバンダナに、こめた思い」の「同じ白から、それぞれの色へ。」につなげた
  */
-export function SecretHome({ now, shopNames, deptCount, awardTitle }: { now: number; shopNames: string[]; deptCount: number; awardTitle: string }) {
+export function SecretHome({
+  now,
+  shopNames,
+  deptCount,
+  awardTitle,
+  opening,
+}: {
+  now: number;
+  shopNames: string[];
+  deptCount: number;
+  awardTitle: string;
+  /** 開いたときの演出（白紙から色が広がる）を出すか。"qr" は館内の地図の QR から来たとき */
+  opening?: "qr" | "first";
+}) {
   // 次の日（11/29）のうちは「きのうは」、その先は「11 月 28 日は」
   const when = now < DAY_END + 86_400_000 ? "きのうは" : "11 月 28 日は";
   const hours = Math.round((CLOSE_AT - OPEN_AT) / 3_600_000);
   return (
     <>
+      {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」 */}
+      {opening && <SecretOpening fromQr={opening === "qr"} />}
       <section className="hs-hero" aria-labelledby="hs-title">
         <div className="hm-sprites" aria-hidden="true">
           <Sprite name="trophy" size={110} className="sp sp-controller" />

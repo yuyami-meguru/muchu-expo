@@ -20,6 +20,11 @@ export const DAY_END = Date.parse("2026-11-29T00:00:00+09:00");
  * 2026-11-28 夜 ユーザー「翌日開いた人だけが見れる秘密のホームに変更しよう」
  */
 export const SECRET_FROM = DAY_END;
+/**
+ * ひみつのホームを開いたときの演出（白紙から色が広がる。_components/secret-opening.tsx）を、もう見たしるしのクッキー。
+ * ふつうに開いたときは、これが無いときだけ出す（ブラウザを閉じるまで残る）。館内の地図の QR から来たとき（?qr=）はいつも出す
+ */
+export const OPENING_COOKIE = "hs-opened";
 
 /** before＝開催日より前、morning＝当日の 10:00 まで、during＝10:00〜14:00、after＝14:00 から */
 export type Phase = "before" | "morning" | "during" | "after";

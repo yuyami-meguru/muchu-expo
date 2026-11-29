@@ -1,5 +1,5 @@
 // パンフに貼る QR を docs/print/qr-<名前>.png・svg に作る。
-//   3 ページ目（知育館 2 階・3 階の見取り図）：qr-2f・qr-3f → サイトのその階の地図
+//   3 ページ目（知育館 2 階・3 階の見取り図）：qr-2f・qr-3f → サイトのその階の地図（2026-11-29 からは転送 docs/2f・3f がホームへ）
 //   4 ページ目（下の灰色の枠 2 つ）：qr-survey（左・アンケート）・qr-award（右・夢中アワード）→ サイトの /survey・/award
 // 読み取ると GitHub Pages の転送（docs/<名前>/index.html）を通って、サイトのそのページが開く。
 // 階の行き先・作りは src/lib/site.ts の PAMPHLET_URL・PAMPHLET_FLOORS と、posters/paper.ts の pamphletQr に合わせる（ポスターの画面の QR と同じもの）
