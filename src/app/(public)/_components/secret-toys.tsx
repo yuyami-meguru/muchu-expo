@@ -69,6 +69,35 @@ export function SecretToys() {
     if (shown.length > 0 && shown.every((t) => t && done.includes(t))) unlock("toys");
   };
 
+  // ひみつのことば（v0.33.0）：パソコンのキーボードで「muchu」と打つと、題字が虹色に光る
+  useEffect(() => {
+    let typed = "";
+    let off = 0;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.("input, textarea, select, [contenteditable]")) return;
+      typed = (typed + e.key.toLowerCase()).slice(-5);
+      if (typed !== "muchu") return;
+      typed = "";
+      unlock("typing");
+      const title = document.querySelector(".hs-title");
+      title?.classList.remove("is-rainbow");
+      // 付け直して、動きを始めからにする
+      void (title as HTMLElement | null)?.offsetWidth;
+      title?.classList.add("is-rainbow");
+      clearTimeout(off);
+      off = window.setTimeout(() => title?.classList.remove("is-rainbow"), 3200);
+      TOYS.forEach((x, i) => window.setTimeout(() => bump(x.id), i * 90));
+      if (getSaved().sound) [0, 4, 7, 12, 16].forEach((n, i) => playNote({ n, kind: "bell", v: 0.35 }, undefined, undefined, i * 0.09));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearTimeout(off);
+    };
+  }, [bump]);
+
   // 札を 5 回押したとき：小物がいっせいに動く
   useEffect(
     () =>

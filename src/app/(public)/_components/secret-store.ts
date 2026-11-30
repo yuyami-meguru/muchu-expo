@@ -33,9 +33,11 @@ export type Saved = {
   toys: string[];
   /** 鳴らしたバンダナ（0〜7） */
   notes: number[];
+  /** まねっこメロディの、いちばん長く続いた数（v0.33.0） */
+  copyBest: number;
 };
 
-const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [] };
+const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0 };
 
 let state: Saved = EMPTY;
 let loaded = false;
@@ -58,6 +60,7 @@ function load(): Saved {
       mikuji: Array.isArray(v.mikuji) ? v.mikuji.filter((x) => Number.isInteger(x)) : [],
       toys: Array.isArray(v.toys) ? v.toys.filter((x) => typeof x === "string") : [],
       notes: Array.isArray(v.notes) ? v.notes.filter((x) => Number.isInteger(x)) : [],
+      copyBest: Number.isInteger(v.copyBest) ? Number(v.copyBest) : 0,
     };
   } catch {
     return EMPTY;
@@ -109,7 +112,8 @@ export function useSaved(): Saved {
 
 /* ───── 合図 ───── */
 
-export type PlayMode = "one" | "seq";
+/** one：1 つ見る・seq：つづけて見る・jam：いっしょに奏でる（押すと光と音。押しても終わらない） */
+export type PlayMode = "one" | "seq" | "jam";
 export type StageEvent =
   | { type: "play"; ids: PatternId[]; mode: PlayMode }
   | { type: "toast"; title: string; sub?: string; color?: string }

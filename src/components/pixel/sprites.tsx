@@ -55,7 +55,8 @@ function draw(rows: Rows): Drawn {
   return d;
 }
 
-function Pixels({ rows, size, label, style, className }: { rows: Rows; size: number; label?: string; style?: CSSProperties; className?: string }) {
+/** 1 文字 1 マスの絵を描く（v0.33.0：ひみつのホームの空の飾りでも使うので外に出した） */
+export function Pixels({ rows, size, label, style, className }: { rows: Rows; size: number; label?: string; style?: CSSProperties; className?: string }) {
   const { w, h, paths } = draw(rows);
   return (
     <svg

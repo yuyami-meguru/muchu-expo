@@ -10,6 +10,8 @@ import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
 import { Bandanas, SecretTop } from "./secret-parts";
 import { SecretTheater } from "./secret-theater";
+import { SecretTogether } from "./secret-together";
+import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
 import { SecretBadge, SecretToys } from "./secret-toys";
 import "../secret.css";
@@ -49,6 +51,8 @@ export function SecretHome({
       <SecretToast />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
+        {/* v0.33.0：空の飾り（昼・夕方・夜・季節で変わる。secret-sky.tsx） */}
+        <SecretSky />
         {/* 小物は押すと動く（secret-toys.tsx） */}
         <SecretToys />
         <div className="hm-wrap hs-hero-in">
@@ -143,6 +147,9 @@ export function SecretHome({
           </div>
         </div>
       )}
+
+      {/* v0.33.0：みんなの数（このページで、みんなが見た演出・落としたしずく…の合計） */}
+      <SecretTogether />
 
       {/* v0.32.0：ひみつのノート（見つけたひみつ。15 こで 9 つ目の演出が開く） */}
       <SecretNotebook />

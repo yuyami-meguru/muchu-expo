@@ -17,6 +17,7 @@ import { SCALE } from "./opening/util";
 import { COLOR_NAMES, DYES, NOTE_NAMES, PAINT_COLOR_EVENT } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
 import { getSaved, primeAudio, unlock, update, useSaved } from "./secret-store";
+import { countUp } from "./secret-together";
 import "../secret-play.css";
 
 /** ひみつの白（8 色のあとの番号） */
@@ -135,6 +136,8 @@ export function SecretMikuji() {
     setRes(r);
     if (r.i !== WHITE) update((s) => (s.mikuji.includes(r.i) ? s : { ...s, mikuji: [...s.mikuji, r.i] }));
     unlock("mikuji");
+    // v0.33.0：みんなの数にも足す（secret-together.tsx）
+    countUp("mikuji");
     const now8 = DYES.every((_, i) => getSaved().mikuji.includes(i));
     if (now8) unlock("mikuji8");
     const done8 = now8 && !had8;

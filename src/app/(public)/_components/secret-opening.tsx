@@ -5,8 +5,10 @@ import { OPENING_COOKIE, OPENING_EVERY_COOKIE, OPENING_LAST_COOKIE } from "@/lib
 import { loadPattern } from "./opening/load";
 import { isPatternId, patternOf, type PatternId } from "./opening/meta";
 import type { Env, MakeScene, Scene } from "./opening/types";
-import { audioReady, makeBus, scheduleNotes, type Bus } from "./secret-sound";
-import { getSaved, markSeen, on, syncEveryCookie, unlock } from "./secret-store";
+import { SCALE } from "./opening/util";
+import { audioReady, makeBus, playNote, scheduleNotes, type Bus } from "./secret-sound";
+import { getSaved, markSeen, on, primeAudio, syncEveryCookie, unlock } from "./secret-store";
+import { countUp } from "./secret-together";
 
 /*
  * ひみつのホームの演出の舞台「白紙のページに、新しい物語が奏でられる。」
@@ -35,7 +37,11 @@ const FADE = 260; // 押したときに消える長さ
 const WATCHDOG = 6000; // これだけたっても始まらなければ、白紙を消す（読みこめない・描けないとき）
 const RESIZE_WAIT = 200; // 画面の大きさが変わってから、作り直すまで
 
-type Mode = "auto" | "one" | "seq";
+type Mode = "auto" | "one" | "seq" | "jam";
+/** いっしょに奏でるで、押した所に出る光（t0 は出た時刻） */
+type Spark = { x: number; y: number; t0: number; c: string };
+const SPARK_MS = 900;
+const JAM_GOAL = 20; // ひみつ「いっしょに奏でる」になる押した数
 type Run = {
   key: number;
   ids: PatternId[];
@@ -201,6 +207,42 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     let afterRelease: End | null = null;
     // はやさ（白紙の演出の部屋で選ぶ。開いたときの演出は、いつもふつう）
     const speed = auto ? 1 : getSaved().speed || 1;
+    // いっしょに奏でる（v0.33.0）：押した所に光が広がって、その場所の高さの音が鳴る（左ほど低い。8 色＝ドレミファソラシド）。押しても終わらない
+    const jam = run.mode === "jam";
+    const sparks: Spark[] = [];
+    let jamTaps = 0;
+    const jamHit = (x: number, y: number) => {
+      const k = Math.max(0, Math.min(7, Math.floor((x / Math.max(1, W)) * 8)));
+      sparks.push({ x, y, t0: performance.now(), c: DYES[k] });
+      if (sparks.length > 40) sparks.shift();
+      if (getSaved().sound) playNote({ n: SCALE[k] + (y < H / 2 ? 12 : 0), kind: "box", v: 0.55 });
+      if (++jamTaps >= JAM_GOAL) unlock("jam");
+    };
+    const drawSparks = (now: number) => {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const p = (now - s.t0) / SPARK_MS;
+        if (p >= 1) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const e = 1 - (1 - p) ** 3;
+        const r = 10 + e * Math.min(W, H) * 0.16;
+        ctx.save();
+        ctx.globalAlpha = (1 - p) * 0.9;
+        ctx.strokeStyle = s.c;
+        ctx.lineWidth = 4 * (1 - p) + 1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        // まん中に、4 つの角の光（ドット絵の光の形）
+        ctx.fillStyle = s.c;
+        const a = 6 + 10 * (1 - p);
+        ctx.fillRect(s.x - a / 6, s.y - a, a / 3, a * 2);
+        ctx.fillRect(s.x - a, s.y - a / 6, a * 2, a / 3);
+        ctx.restore();
+      }
+    };
 
     const setSize = () => {
       W = window.innerWidth;
@@ -286,6 +328,11 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     };
     function onPointer(e: PointerEvent) {
       if ((e.target as Element | null)?.closest(".hs-open-x")) return;
+      if (jam) {
+        primeAudio();
+        jamHit(e.clientX, e.clientY);
+        return;
+      }
       held = true;
       fadeOut("skip");
     }
@@ -301,7 +348,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     }
     function onKey(e: KeyboardEvent) {
       if (MODIFIERS.has(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "Escape") return fadeOut(run.mode === "seq" ? "stop" : "skip");
+      if (e.key === "Escape") return fadeOut(run.mode === "seq" || jam ? "stop" : "skip");
       if (e.key === "Tab") {
         // もう一度見るときは、押せるのは［とじる］だけ（白紙の下の画面へ出ない）。開いたときの演出は、Tab で終える
         if (auto) return fadeOut("skip");
@@ -309,7 +356,16 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
         closeBtn?.focus({ preventScroll: true });
         return;
       }
-      if (!(e.target as Element | null)?.closest?.(".hs-open-x")) fadeOut("skip");
+      if ((e.target as Element | null)?.closest?.(".hs-open-x")) return;
+      // いっしょに奏でる：キーを押すと、どこかに光（キーボードでも遊べる）
+      if (jam) {
+        if (e.key.length === 1 || e.key === "Enter") {
+          primeAudio();
+          jamHit(W * (0.1 + 0.8 * Math.random()), H * (0.15 + 0.7 * Math.random()));
+        }
+        return;
+      }
+      fadeOut("skip");
     }
     // タブを隠したら、音を止めて、「さいごまで」にしない（戻ったときに、もう終わっていることがある）
     function onVisibility() {
@@ -340,6 +396,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
         console.error("演出を描けませんでした", id, err);
         return fadeOut("none");
       }
+      if (sparks.length) drawSparks(now);
       // 手元（next dev）だけ、1 こまを描くのにかかった時間を残す（重さを確かめるため）
       if (process.env.NODE_ENV !== "production") ((window as unknown as { __hsTimes?: number[] }).__hsTimes ??= []).push(performance.now() - t0);
       if (run.freeze !== undefined) return;
@@ -372,6 +429,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
           return fadeOut("none");
         }
         markSeen(id);
+        countUp("plays");
         // 音（「音を出す」にした人だけ。押して始めたときか、前に押して音の用意ができているとき）
         if (getSaved().sound && audioReady() && document.visibilityState !== "hidden") {
           bus = makeBus();
@@ -406,7 +464,13 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       ref={ref}
       className={auto ? "hs-open" : "hs-open hs-open--again"}
       data-pattern={id}
-      {...(auto ? { "aria-hidden": true } : { role: "dialog", "aria-modal": true, "aria-label": `演出「${meta.name}」（押すと${run.mode === "seq" ? "次へ" : "終わります"}）` })}
+      {...(auto
+        ? { "aria-hidden": true }
+        : {
+            role: "dialog",
+            "aria-modal": true,
+            "aria-label": run.mode === "jam" ? `いっしょに奏でる「${meta.name}」（押すと光と音。［とじる］で終わります）` : `演出「${meta.name}」（押すと${run.mode === "seq" ? "次へ" : "終わります"}）`,
+          })}
       suppressHydrationWarning
     >
       <canvas className="hs-open-cv" />
@@ -423,6 +487,11 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
           <span>新しい物語が奏でられる。</span>
           {!auto && <small className="hs-open-name">{run.mode === "seq" ? `1 / ${n}　${meta.name}` : meta.name}</small>}
           {auto && run.gift && <small className="hs-open-name">{`届いた演出「${meta.name}」`}</small>}
+        </p>
+      )}
+      {run.mode === "jam" && (
+        <p className="hs-open-jam" aria-hidden="true">
+          押すと、光と音が出ます
         </p>
       )}
       {!auto && (

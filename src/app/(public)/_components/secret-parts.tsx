@@ -8,6 +8,7 @@ import { SCALE } from "./opening/util";
 import { playNote } from "./secret-sound";
 import { getSaved, primeAudio, unlock, update, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
+import { countUp } from "./secret-together";
 import { SurveyEntry } from "./survey-entry";
 
 /*
@@ -20,6 +21,12 @@ const COLOR_NAMES = ["赤", "オレンジ", "黄", "緑", "水色", "青", "紫"
 const DO_RE_MI = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ", "ド"];
 const UP = "0,1,2,3,4,5,6,7";
 const DOWN = "7,6,5,4,3,2,1,0";
+
+/** まねっこメロディ（v0.33.0）：off（していない）・show（バンダナがお手本を鳴らしている）・input（まねして押す番）・over（まちがえた） */
+type Game = { phase: "off" | "show" | "input" | "over"; seq: number[]; pos: number };
+const GAME_OFF: Game = { phase: "off", seq: [], pos: 0 };
+/** 8 枚のどれか（押したときと、タイマーの中だけで呼ぶ） */
+const randDye = () => Math.floor(Math.random() * 8);
 
 /** メロディ（i は 0〜7 のバンダナ、d は前の音からのミリ秒） */
 type Melody = { i: number; d: number }[];
@@ -62,13 +69,18 @@ export function Bandanas() {
   const [playing, setPlaying] = useState<"" | "otehon" | "song" | "gift">("");
   const [gift, setGift] = useState<Melody | null>(null);
   const [copied, setCopied] = useState(false);
+  const [game, setGame] = useState<Game>(GAME_OFF);
+  const [lit, setLit] = useState(-1);
+  // まねっこメロディのいまの状態の写し（タイマーの中から読むため）
+  const gameRef = useRef<Game>(GAME_OFF);
+  const gameTimers = useRef<number[]>([]);
   const seq = useRef<number[]>([]);
   const rec = useRef<number[][]>([]);
   const timers = useRef<number[]>([]);
   const box = useRef<HTMLDivElement>(null);
   // 染まり具合の写し（あとで鳴らすメロディの中からも、いまの状態を読むため）
   const dyedRef = useRef(dyed);
-  const { sound: soundOn } = useSaved();
+  const { sound: soundOn, copyBest } = useSaved();
   const all = dyed.every(Boolean);
 
   // 届いたメロディ（#melody=…）。開いたら、バンダナの所へ。同じページのまま # が変わったとき（リンクをもう一度押したなど）も
@@ -91,7 +103,13 @@ export function Bandanas() {
       window.removeEventListener("hashchange", read);
     };
   }, []);
-  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => clearTimeout(t));
+      gameTimers.current.forEach((t) => clearTimeout(t));
+    },
+    [],
+  );
 
   /** 1 枚を鳴らす（manual は、人が押したとき。順番のひみつ・録音は、人が押したときだけ。at は押した時刻） */
   const hit = (i: number, manual: boolean, at = 0) => {
@@ -103,6 +121,7 @@ export function Bandanas() {
     if (manual && next.every(Boolean)) unlock("dye");
     setTaps((t) => t.map((x, j) => (j === i ? x + 1 : x)));
     if (!manual) return;
+    countUp("notes");
     setSaid(`${COLOR_NAMES[i]}（${DO_RE_MI[i]}）`);
     if (sound) {
       update((s) => (s.notes.includes(i) ? s : { ...s, notes: [...s.notes, i] }));
@@ -120,18 +139,92 @@ export function Bandanas() {
     }
   };
 
-  const tap = (i: number, at: number) => {
+  /* ───── まねっこメロディ（v0.33.0）：バンダナが鳴らした順に、まねして押す。1 回ごとに 1 つずつ長くなる ───── */
+  const setG = (g: Game) => {
+    gameRef.current = g;
+    setGame(g);
+  };
+  const clearGame = () => {
+    gameTimers.current.forEach((t) => clearTimeout(t));
+    gameTimers.current = [];
+  };
+  /** お手本の 1 つ（光って鳴る。染めはしない） */
+  const flash = (i: number, ms: number) => {
+    if (getSaved().sound) playNote({ n: SCALE[i], kind: "box", v: 0.6 });
+    setLit(i);
+    setTaps((t) => t.map((x, j) => (j === i ? x + 1 : x)));
+    gameTimers.current.push(window.setTimeout(() => setLit(-1), ms));
+  };
+  /** お手本を鳴らしてから、まねする番へ（長くなるほど、少し速く） */
+  const showSeq = (seqNow: number[]) => {
+    clearGame();
+    setG({ phase: "show", seq: seqNow, pos: 0 });
+    setSaid(`おぼえてね（${seqNow.length} こ）`);
+    const iv = Math.max(320, 640 - seqNow.length * 28);
+    seqNow.forEach((i, k) => gameTimers.current.push(window.setTimeout(() => flash(i, iv * 0.6), 700 + k * iv)));
+    gameTimers.current.push(
+      window.setTimeout(
+        () => {
+          setG({ phase: "input", seq: seqNow, pos: 0 });
+          setSaid(`どうぞ！ 同じ順に ${seqNow.length} こ押してね`);
+        },
+        700 + seqNow.length * iv,
+      ),
+    );
+  };
+  const startGame = () => {
+    primeAudio();
+    stopPlay();
+    showSeq([randDye()]);
+  };
+  const stopGame = () => {
+    clearGame();
+    setLit(-1);
+    setG(GAME_OFF);
+  };
+  /** まねする番に押したとき */
+  const gameInput = (i: number) => {
+    const g = gameRef.current;
+    if (g.phase !== "input") return;
+    if (g.seq[g.pos] !== i) {
+      // まちがえた：低い音で「ブブー」
+      if (getSaved().sound) {
+        playNote({ n: -12, kind: "chip", v: 0.5 });
+        playNote({ n: -13, kind: "chip", v: 0.5 }, undefined, undefined, 0.16);
+      }
+      const got = g.seq.length - 1;
+      setG({ ...g, phase: "over" });
+      setSaid(`ざんねん！ ${got} こまで できました`);
+      if (got > getSaved().copyBest) update((s) => ({ ...s, copyBest: got }));
+      return;
+    }
+    const pos = g.pos + 1;
+    if (pos < g.seq.length) {
+      setG({ ...g, pos });
+      return;
+    }
+    // ぜんぶ合っていた：1 つ足して、次のお手本へ
+    const n = g.seq.length;
+    if (n > getSaved().copyBest) update((s) => ({ ...s, copyBest: n }));
+    if (n >= 8) unlock("copy8");
+    setG({ ...g, pos, phase: "show" });
+    setSaid(`せいかい！ ${n} こ`);
+    if (getSaved().sound) [0, 4, 7].forEach((m, k) => playNote({ n: m + 12, kind: "bell", v: 0.32 }, undefined, undefined, 0.25 + k * 0.07));
+    clearGame();
+    gameTimers.current.push(window.setTimeout(() => showSeq([...g.seq, randDye()]), 900));
+  };
+
+  /** 人が押した（ボタン・キーボード） */
+  const press = (i: number, at: number) => {
     primeAudio();
     hit(i, true, at);
+    gameInput(i);
   };
 
   // パソコン：バンダナが見えているあいだは、キーボードの 1〜8 でも鳴らせる（演出が出ているときは鳴らさない）
   const tapRef = useRef<(i: number, at: number) => void>(() => {});
   useEffect(() => {
-    tapRef.current = (i, at) => {
-      primeAudio();
-      hit(i, true, at);
-    };
+    tapRef.current = press;
   });
   useEffect(() => {
     const el = box.current;
@@ -154,11 +247,11 @@ export function Bandanas() {
     };
   }, []);
 
-  const stopPlay = () => {
+  function stopPlay() {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
     setPlaying("");
-  };
+  }
 
   /** メロディを、バンダナで鳴らす */
   const play = (m: Melody, what: "otehon" | "song" | "gift") => {
@@ -250,10 +343,10 @@ export function Bandanas() {
           <button
             key={c}
             type="button"
-            className={dyed[i] ? "hs-bd is-dyed" : "hs-bd"}
+            className={`hs-bd${dyed[i] ? " is-dyed" : ""}${lit === i ? " is-lit" : ""}`}
             style={{ "--c": c, "--i": i } as CSSProperties}
             aria-label={`${COLOR_NAMES[i]}のバンダナ（${DO_RE_MI[i]}）`}
-            onClick={(e) => tap(i, e.timeStamp)}
+            onClick={(e) => press(i, e.timeStamp)}
           >
             <Sprite name="bandana" size={72} className="hs-bandana" />
             {taps[i] > 0 && (
@@ -274,8 +367,26 @@ export function Bandanas() {
         <button type="button" className="hm-btn hm-btn--main hs-dye-btn" aria-pressed={all} onClick={dyeAll}>
           {all ? "白にもどす" : "色をつける"}
         </button>
+        <button type="button" className="hm-btn hs-copy-btn" onClick={game.phase === "off" ? startGame : stopGame} aria-pressed={game.phase !== "off"}>
+          {game.phase === "off" ? "まねっこメロディ" : "まねっこをやめる"}
+        </button>
         <SoundSwitch />
       </div>
+      {game.phase !== "off" && (
+        <div className={`hs-copy is-${game.phase}`}>
+          <p className="hs-copy-t">
+            {game.phase === "show" && "おぼえてね…"}
+            {game.phase === "input" && `どうぞ！（${game.pos} / ${game.seq.length}）`}
+            {game.phase === "over" && `ざんねん！ ${game.seq.length - 1} こまで できました`}
+          </p>
+          <p className="hs-copy-s">{`さいこう ${Math.max(copyBest, game.phase === "over" ? game.seq.length - 1 : 0)} こ`}</p>
+          {game.phase === "over" && (
+            <button type="button" className="hm-btn hm-btn--main" onClick={startGame}>
+              もう一度
+            </button>
+          )}
+        </div>
+      )}
       <details className="hs-more">
         <summary>もっと遊ぶ（おてほん・録音・メロディを送る）</summary>
         <div className="hs-more-in">
