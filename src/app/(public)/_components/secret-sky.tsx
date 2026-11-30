@@ -417,8 +417,10 @@ function layout(hero: HTMLElement, front: HTMLElement, back: HTMLElement | null,
     let width = 0;
     if (slot === "orb") {
       // お日さま・お月さま：上の空（右寄り）。夕日は、広い画面では少し低く。入らなければ、小さくして探す
-      for (const s of [W < 360 ? 46 : W < 760 ? 56 : W < 1100 ? 80 : 92, 44]) {
-        for (const y of eve && W >= 760 ? [50, 14] : [14]) {
+      // v0.35.0（見直し）：文字を大きくしたスマホで入らず、空のひみつが取れなかった → 36px と、手紙の下・いちばん下も探す
+      for (const s of [W < 360 ? 46 : W < 760 ? 56 : W < 1100 ? 80 : 92, 44, 36]) {
+        const more = [letter ? Math.round(letter.b + 12) : -1, Math.round(H - s - 10)].filter((y) => y > 0);
+        for (const y of [...(eve && W >= 760 ? [50, 14] : [14]), ...more]) {
           at = pick([...[0.68, 0.72, 0.64, 0.76, 0.6, 0.8].map((f) => mk(f * W - s / 2, y, s, s)), ...scan(y, s, s, 0.68 * W - s / 2, 4, W - 4)]);
           if (at) break;
         }

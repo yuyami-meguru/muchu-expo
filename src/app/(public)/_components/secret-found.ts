@@ -37,6 +37,7 @@ export const SECRETS = [
   { id: "sky", name: "空のひみつ", hint: "いちばん上の空（お日さま・お月さま・雪だるまなど）を押す" },
   { id: "typing", name: "ひみつのことば", hint: "パソコンのキーボードで、ある 5 文字を打つと…？", hidden: true },
   { id: "music", name: "オルゴール職人", hint: "オルゴールに 8\u00a0こ以上の音をならべて、鳴らす" },
+  { id: "rhythm", name: "リズム名人", hint: "夢中リズムで、30\u00a0コンボ" },
   { id: "match", name: "ドット絵あわせ", hint: "ドット絵あわせを、ぜんぶそろえる" },
   { id: "card", name: "白紙のカード", hint: "白紙のメッセージカードを送る（届いたカードを開いても）" },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },

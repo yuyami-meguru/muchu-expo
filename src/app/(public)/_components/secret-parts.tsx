@@ -166,7 +166,8 @@ export function Bandanas() {
       window.setTimeout(
         () => {
           setG({ phase: "input", seq: seqNow, pos: 0 });
-          setSaid(`どうぞ！ 同じ順に ${seqNow.length} こ押してね`);
+          // 読み上げの人にも分かるよう、お手本の色の順も伝える（音を出さない人・画面を見ない人も遊べるように。v0.35.0 の見直し）
+          setSaid(`どうぞ！ 同じ順に ${seqNow.length} こ押してね。お手本は ${seqNow.map((i) => COLOR_NAMES[i]).join("、")}`);
         },
         700 + seqNow.length * iv,
       ),

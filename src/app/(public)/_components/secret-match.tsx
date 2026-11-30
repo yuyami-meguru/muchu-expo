@@ -292,7 +292,13 @@ export function SecretMatch() {
       b.t0 = now();
       setSecs(0);
       stopClock();
-      b.tick = window.setInterval(() => setSecs(Math.floor((now() - b.t0) / 1000)), 250);
+      // 時計の表示は、この章が画面に見えているときだけ書きかえる（外にあるときに、カードごと描き直し続けない。v0.35.0 の見直し）
+      b.tick = window.setInterval(() => {
+        if (document.visibilityState === "hidden") return;
+        const sec = document.getElementById("hs-mt-h")?.closest("section")?.getBoundingClientRect();
+        if (sec && (sec.bottom < 0 || sec.top > window.innerHeight)) return;
+        setSecs(Math.floor((now() - b.t0) / 1000));
+      }, 250);
     }
     const face = deck[i];
     const st = g.st.map((x, k) => (k === i ? "up" : x));

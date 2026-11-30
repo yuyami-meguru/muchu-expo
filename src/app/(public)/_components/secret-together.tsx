@@ -21,7 +21,8 @@ type Counts = Record<CountKey, number>;
 const KEYS: readonly CountKey[] = ["plays", "drops", "notes", "mikuji"];
 const API = "/api/secret/count";
 /** 1 回に送れる数（窓口の上限と同じ。app/api/secret/count/route.ts） */
-const CAP: Counts = { plays: 20, drops: 300, notes: 300, mikuji: 20 };
+// 1 回に送る上限（窓口 /api/secret/count の上限と同じ。v0.35.0 で演出・みくじは 10 に）
+const CAP: Counts = { plays: 10, drops: 300, notes: 300, mikuji: 10 };
 /** ためておける数（1 回に送れる数の 5 倍まで。電波がずっと無いときに、ふくらみ続けないように） */
 const KEEP = 5;
 /** まとめて送る間（ミリ秒） */
@@ -116,8 +117,8 @@ async function flush() {
   let back = false;
   try {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d }), cache: "no-store" });
-    if (r.status === 429 || (r.status >= 500 && r.status !== 503)) back = true;
-    // 400・403・409・415・503（保存先が無い）は、送り直しても同じなので、もう送らない
+    if (r.status === 429 || r.status >= 500) back = true;
+    // 400・403・409・415 は、送り直しても同じなので、もう送らない（503 は一時的なこともあるので、間をあけて送り直す。v0.35.0）
     else if (!r.ok) stopped = true;
   } catch {
     back = true;

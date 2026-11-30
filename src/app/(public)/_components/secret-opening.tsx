@@ -8,7 +8,7 @@ import type { Env, MakeScene, Scene } from "./opening/types";
 import { SCALE } from "./opening/util";
 import { audioReady, makeBus, playNote, scheduleNotes, type Bus } from "./secret-sound";
 import { CARD_MESSAGES } from "./secret-card-data";
-import { getSaved, markSeen, on, primeAudio, recordVisit, syncEveryCookie, unlock } from "./secret-store";
+import { emit, getSaved, markSeen, on, primeAudio, recordVisit, syncEveryCookie, unlock } from "./secret-store";
 import { countUp } from "./secret-together";
 
 /*
@@ -78,7 +78,7 @@ export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean;
   // ひみつ：館内の地図の QR から来た・朝 5〜7 時に開いた（演出を出さないとき＝動きを減らす設定でも）。
   // 知らせ（secret-toast.tsx）が聞く準備をしてから送る。［開くたびに］のクッキーも書き直す（Safari は 7 日で消すため）
   const fromQr = !!auto?.fromQr;
-  const hasCard = auto?.msg !== undefined;
+  const cardMsg = auto?.msg;
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (fromQr) unlock("qr");
@@ -86,10 +86,14 @@ export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean;
       if (h >= 5 && h < 7) unlock("early");
       syncEveryCookie(OPENING_EVERY_COOKIE);
       recordVisit();
-      if (hasCard) unlock("card");
+      // 届いたメッセージカード：ことばを知らせにも出す（動きを減らす設定で白紙を出さない人・読み上げの人にも届くように）
+      if (cardMsg !== undefined && CARD_MESSAGES[cardMsg]) {
+        unlock("card");
+        emit({ type: "toast", title: `メッセージカード「${CARD_MESSAGES[cardMsg]}」`, sub: "だれかから届きました" });
+      }
     }, 0);
     return () => clearTimeout(t);
-  }, [fromQr, hasCard]);
+  }, [fromQr, cardMsg]);
 
   // ［もう一度見る］など
   useEffect(
@@ -171,8 +175,10 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       age = typeof anim?.currentTime === "number" ? anim.currentTime : 0;
       const every = hasCookie(OPENING_EVERY_COOKIE);
       // 開発中の React は効果を 2 回動かす（同じ紙で 2 回目なら、続けて動かす）
+      // 送られたリンクは「もう見た」のクッキーがあっても出す。ただし同じ読みこみの中（戻る・進む）では、もう出さない
+      // （v0.35.0 の見直し：戻るたびに、届いたカードがまた出ていた）
       const always = every || !!run.gift;
-      if (!started.current && ((playedHere && !always) || reduce || (hasCookie(OPENING_COOKIE) && !run.fromQr && !always) || age > 4400)) {
+      if (!started.current && ((playedHere && !every) || reduce || (hasCookie(OPENING_COOKIE) && !run.fromQr && !always) || age > 4400)) {
         onDone("none");
         return;
       }
@@ -221,6 +227,8 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     const sparks: Spark[] = [];
     let jamTaps = 0;
     const jamHit = (x: number, y: number) => {
+      // 演出が始まる前（文が出ているあいだ）は、光も音も出さない（光が描かれないため）
+      if (start < 0) return;
       const k = Math.max(0, Math.min(7, Math.floor((x / Math.max(1, W)) * 8)));
       sparks.push({ x, y, t0: performance.now(), c: DYES[k] });
       if (sparks.length > 40) sparks.shift();
@@ -365,15 +373,18 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
         closeBtn?.focus({ preventScroll: true });
         return;
       }
-      if ((e.target as Element | null)?.closest?.(".hs-open-x")) return;
-      // いっしょに奏でる：キーを押すと、どこかに光（キーボードでも遊べる）
+      const onClose = !!(e.target as Element | null)?.closest?.(".hs-open-x");
+      // いっしょに奏でる：キーを押すと、どこかに光（キーボードでも遊べる）。［とじる］の上の Enter・スペースは、とじる
       if (jam) {
+        if (onClose && (e.key === "Enter" || e.key === " ")) return;
         if (e.key.length === 1 || e.key === "Enter") {
+          e.preventDefault();
           primeAudio();
           jamHit(W * (0.1 + 0.8 * Math.random()), H * (0.15 + 0.7 * Math.random()));
         }
         return;
       }
+      if (onClose) return;
       fadeOut("skip");
     }
     // タブを隠したら、音を止めて、「さいごまで」にしない（戻ったときに、もう終わっていることがある）

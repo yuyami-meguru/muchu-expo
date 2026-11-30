@@ -129,7 +129,8 @@ function ResetNote() {
     }
     clearTimeout(t.current);
     setAsk(false);
-    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0 }));
+    // 来た日のスタンプも白紙に（残すと、次に開いたときにすぐ「また来たよ」が付く）
+    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [] }));
   };
   return (
     <p className="hs-nb-reset">
