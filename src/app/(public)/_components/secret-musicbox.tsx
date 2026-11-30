@@ -12,6 +12,8 @@
  * - 作った曲は、その端末のブラウザにだけ残す（localStorage の muchu-box。読めない・書けないブラウザでも遊べる。残らないだけ）
  * - 8 こ以上の音をならべて、最後の拍まで鳴らすと、ひみつ「オルゴール職人」（secret-found.ts の music）
  * - 軽くするため、拍が進むたびに React で描き直さない。列に印（data-now）を付けかえるだけで、光る・はねるは CSS（secret-musicbox.css）
+ * - v0.36.0（2026-11-30 ユーザー「6 周目も足す」）：8 こ以上ならべると［この曲で夢中リズム］が出る。押すと下の夢中リズムへ動いて、
+ *   夢中リズムが「じぶんの曲」（この曲から作った譜面）を選ぶ（合図は RHYTHM_MINE_EVENT）。夢中リズムが始まったら、鳴らしているオルゴールは止める
  */
 import {
   useEffect,
@@ -24,7 +26,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Pixels } from "@/components/pixel/sprites";
+import { Pixels, Sprite } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { audioReady, playNote } from "./secret-sound";
 import { emit, getSaved, on, primeAudio, unlock, useSaved } from "./secret-store";
@@ -140,6 +142,40 @@ function receiveGift(got: Box): boolean {
 function backToMine() {
   if (mine) setBox(mine);
   mine = null;
+}
+
+/* ───── 夢中リズム（secret-rhythm.tsx）とのつなぎ。2026-11-30 ユーザー「6 周目も足す」 ───── */
+
+/** ［この曲で夢中リズム］の合図（window に送る）。夢中リズムが「じぶんの曲」を選ぶ */
+export const RHYTHM_MINE_EVENT = "hs-rhythm-mine";
+/** 夢中リズムが始まったときの合図（window に送る）。鳴らしているオルゴールは止める（音が重ならないように） */
+export const RHYTHM_PLAY_EVENT = "hs-rhythm-play";
+/** 夢中リズムの「じぶんの曲」に要る音の数（オルゴール職人と同じ 8 こ） */
+export const MINE_AT = MUSIC_AT;
+
+/** 夢中リズムに渡す曲。code は送るリンクと同じ形（同じ曲かを見る）・ms は 1 拍のミリ秒・speed ははやさのことば・notes は音の数 */
+export type BoxForRhythm = { code: string; steps: readonly number[]; ms: number; speed: string; notes: number };
+const forRhythmOf = (b: Box): BoxForRhythm => ({ code: encodeBox(b), steps: b.steps, ms: TEMPOS[b.tempo].ms, speed: TEMPOS[b.tempo].label, notes: countNotes(b.steps) });
+let forRhythm: { box: Box; v: BoxForRhythm } | null = null;
+const SERVER_FOR_RHYTHM = forRhythmOf(EMPTY);
+
+/** いまのオルゴールの曲（曲が変わるまでは同じものを返す）。夢中リズムは、曲を選んだとき・始めたときに読む */
+export function currentBoxForRhythm(): BoxForRhythm {
+  const b = readBox();
+  if (forRhythm?.box !== b) forRhythm = { box: b, v: forRhythmOf(b) };
+  return forRhythm.v;
+}
+/** いまのオルゴールの曲を、画面の部品で読む（曲が変わると描き直す。サーバーで描くときは白紙） */
+export const useBoxForRhythm = () => useSyncExternalStore(subscribe, currentBoxForRhythm, () => SERVER_FOR_RHYTHM);
+
+/** 見出し（id）の所までなめらかに動いて、見出しに移る。アドレスに # を足さない（遊び場のメニュー secret-menu.tsx の go と同じ） */
+export function showSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  // 読み上げ・キーボードの人のため、見出しに移る（見出しは押せるものではないので、tabindex を一時的に）
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
 }
 
 /* ───── おまかせの曲 ───── */
@@ -316,9 +352,12 @@ export function SecretMusicBox() {
       if (e.type === "play") halt();
     });
     document.addEventListener("visibilitychange", onVis);
+    // 夢中リズムが始まったときも止める（2026-11-30「6 周目も足す」）
+    window.addEventListener(RHYTHM_PLAY_EVENT, halt);
     return () => {
       off();
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener(RHYTHM_PLAY_EVENT, halt);
       halt();
     };
   }, []);
@@ -496,6 +535,14 @@ export function SecretMusicBox() {
     setUndo(null);
     setSaid("自分の曲にもどしました。");
   };
+  /** ［この曲で夢中リズム］：鳴らしていたら止めて、下の夢中リズムへ。夢中リズムが「じぶんの曲」を選ぶ（2026-11-30「6 周目も足す」） */
+  const toRhythm = () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setPlaying(false);
+    window.dispatchEvent(new CustomEvent(RHYTHM_MINE_EVENT));
+    showSection("hs-rh-h");
+  };
 
   return (
     <section ref={secRef} className={playing ? "hm-sec hm-sec--alt hs-mb is-playing" : "hm-sec hm-sec--alt hs-mb"} aria-labelledby="hs-mb-h">
@@ -600,6 +647,15 @@ export function SecretMusicBox() {
             <button type="button" className="hs-mb-undo" onClick={doUndo}>
               もとにもどす
             </button>
+          )}
+          {/* 夢中リズムで、この曲を遊ぶ（8 こ以上で出る。それまでは、あといくつかを書く）。2026-11-30「6 周目も足す」 */}
+          {total >= MINE_AT ? (
+            <button type="button" className="hs-mb-rh" onClick={toRhythm}>
+              <Sprite name="note" size={18} />
+              この曲で夢中リズム
+            </button>
+          ) : (
+            <p className="hs-mb-rh-note">{`あと\u00a0${MINE_AT - total}\u00a0こならべると、夢中リズムでも遊べます`}</p>
           )}
         </div>
 

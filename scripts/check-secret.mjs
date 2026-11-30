@@ -132,14 +132,15 @@ check("白いバンダナが楽器（8 枚のボタン・ドレミファソラ�
 check("バンダナの「もっと遊ぶ」（おてほん・録音・メロディを送る）", ["もっと遊ぶ", "おてほんを聞く", "録音する", "メロディを送る"].every((x) => next.includes(x)));
 check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフィー（押すと光る）", "ギター（押すと鳴る）", "王冠（押すと回る）", "ボール（押すとはねる）", "音符（押すと歌う）", "スケボー（押すと走る）"].every((x) => next.includes(`aria-label="${x}"`)) && /<button[^>]*class="hs-badge hs-badge-btn"/.test(next));
 check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
-check("ひみつのノート：ひみつは 29 こ、15 こで 9 つ目の演出", next.includes("ひみつが 29 こ") && next.includes("あと 15 こ見つけると"));
+check("ひみつのノート：ひみつは 32 こ、15 こで 9 つ目の演出", next.includes("ひみつが 32 こ") && next.includes("あと 15 こ見つけると"));
 // v0.33.0：3 周目（ユーザー「3 周目も足す」）
 check("部屋に［いっしょに奏でる］", next.includes("いっしょに奏でる"));
 check("バンダナに［まねっこメロディ］", next.includes("まねっこメロディ"));
 check("ひみつのノートに 3 周目のひみつ（まねっこ名人・いっしょに奏でる・空のひみつ）", ["まねっこ名人", "いっしょに奏でる", "空のひみつ"].every((x) => next.includes(x)));
 // v0.34.0：4 周目（ユーザー「4 周目も足す」）
 // v0.35.0：メニューに「夢中リズム」「みんなの数」を足して 10 こ
-const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-band-h", "hs-mb-h", "hs-rh-h", "hs-paint-h", "hs-mk-h", "hs-mt-h", "hs-tg-h", "hs-nb-h"];
+// v0.36.0：みんなの数の代わりに「夢中カプセル」
+const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-band-h", "hs-mb-h", "hs-rh-h", "hs-paint-h", "hs-mk-h", "hs-cp-h", "hs-mt-h", "hs-nb-h"];
 check("遊び場のメニュー（10 の行き先）", next.includes("遊び場のメニュー") && MENU_IDS.every((x) => next.includes(`href="#${x}"`)));
 check("メニューの行き先の見出しが、ページにある", MENU_IDS.every((x) => next.includes(`id="${x}"`)), MENU_IDS.filter((x) => !next.includes(`id="${x}"`)).join("・"));
 check("白紙のメッセージカード（8 つのことば・［カードを送る］）", next.includes("白紙のメッセージカード") && next.includes("夢中をありがとう") && next.includes("カードを送る"));
@@ -150,6 +151,9 @@ check("ことばの番号がちがうカード（m=9）は、ふつうの白紙�
 check("ひみつのノートに 4 周目のひみつ（オルゴール職人・ドット絵あわせ・白紙のカード・また来たよ）", ["オルゴール職人", "ドット絵あわせ", "白紙のカード", "また来たよ"].every((x) => next.includes(x)));
 // v0.35.0：5 周目（ユーザー「5 周目も足す」）
 check("夢中リズムの章と、ひみつ「リズム名人」", next.includes("夢中リズム") && next.includes("リズム名人"));
+// v0.36.0：6 周目（ユーザー「6 周目も足す」）
+check("夢中カプセルの章と、6 周目のひみつ（自分の曲で・夢中カプセル・ずかん半分）", next.includes("夢中カプセル") && ["自分の曲で", "ずかん半分"].every((x) => next.includes(x)));
+check("ひみつのノートに称号（はじめは「白紙のたまご」）", next.includes("いまの称号") && next.includes("白紙のたまご") && next.includes("白紙の見習い"));
 check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
 // v0.32.1：演出をリンクで送る（/?hs=<演出>）・あの日から N 日
 const giftHome = await (await fetch(BASE + "/?hs=dot", { cache: "no-store", headers: cookieAt("hs-opened=1; hs-last=dot") })).text();

@@ -3,6 +3,7 @@ import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
+import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
 import { DaysChip } from "./secret-days";
@@ -127,6 +128,9 @@ export function SecretHome({
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
       <SecretMikuji />
+
+      {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
+      <SecretCapsule />
 
       {/* v0.34.0：ドット絵あわせ（絵合わせのゲーム） */}
       <SecretMatch />

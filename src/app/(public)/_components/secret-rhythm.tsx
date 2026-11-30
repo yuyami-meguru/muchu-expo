@@ -17,6 +17,10 @@
  * - 軽くするため、落ちてくる音は canvas に描く。React で描き直すのは、始める・止める・結果・10 コンボごとだけ。
  *   点数とコンボは、その文字だけを書きかえる
  * - 動きを減らす設定でも遊べる（自分で始めたときだけ動く）。はじける光・ゆれ・紙ふぶきは出さない
+ * - v0.36.0（2026-11-30 ユーザー「6 周目も足す」）：4 つ目の「じぶんの曲」。上のオルゴール（secret-musicbox.tsx）で作った曲が、そのまま譜面になる。
+ *   オルゴールに 8 こ以上ならべると選べる（それまでは押せない形で、オルゴールへ行くボタンを出す）。
+ *   曲は、選んだとき・［スタート］を押したときのオルゴールから読む（作り方は makeMine）。さいごまで遊ぶと、ひみつ「自分の曲で」（mysong）。
+ *   ベストは muchu-rhythm の mine に、どの曲の記録か（mineSong）といっしょに残し、同じ曲のときだけくらべる
  */
 import {
   useEffect,
@@ -28,17 +32,20 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Sprite } from "@/components/pixel/sprites";
+import { Pixels, Sprite } from "@/components/pixel/sprites";
 import type { NoteKind } from "./opening/types";
 import { rgba, SCALE } from "./opening/util";
+import { currentBoxForRhythm, MINE_AT, RHYTHM_MINE_EVENT, RHYTHM_PLAY_EVENT, showSection, useBoxForRhythm, type BoxForRhythm } from "./secret-musicbox";
 import { DYES } from "./secret-paint-engine";
 import { audioReady, playNote } from "./secret-sound";
 import { getSaved, on, primeAudio, unlock, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import "../secret-rhythm.css";
 
-type Level = "easy" | "normal" | "hard";
-const LEVEL_IDS: readonly Level[] = ["easy", "normal", "hard"];
+/** 3 つの曲（むずかしさ）と、じぶんの曲（オルゴールで作った曲。2026-11-30「6 周目も足す」） */
+type Level = Builtin | "mine";
+type Builtin = "easy" | "normal" | "hard";
+const LEVEL_IDS: readonly Builtin[] = ["easy", "normal", "hard"];
 
 /** 音の名前（SCALE・DYES と同じ番号。8 つ目は高いド） */
 const NAMES = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ", "ド"] as const;
@@ -51,19 +58,26 @@ const KEYS = ["D", "F", "J", "K"] as const;
 
 /* ───── 曲 ───── */
 
-type Song = {
+/** 遊ぶ曲（3 つの曲と、じぶんの曲に共通） */
+type Tune = {
   /** むずかしさの名前 */
   name: string;
   /** 曲の名前 */
   title: string;
   /** はやさのことば */
   speed: string;
-  /** 1 分間の拍の数 */
-  bpm: number;
   /** 音が、上から線まで落ちてくる時間（ミリ秒。長いほどゆっくり） */
   fall: number;
-  /** 4 つの列の音（SCALE・DYES の番号。左ほど低い） */
+  /** 4 つの列の音（SCALE・DYES の番号。左ほど低い）。じぶんの曲は、その列でいちばん多く使った音 */
   set: readonly [number, number, number, number];
+  /** じぶんの曲だけ：オルゴールの曲の形（送るリンクと同じ。同じ曲のときだけ、ベストをくらべる） */
+  code?: string;
+};
+
+/** このページのために作った 3 つの曲 */
+type Song = Tune & {
+  /** 1 分間の拍の数 */
+  bpm: number;
   /** 伴奏をマーチのように「ズン・チャ」にする */
   pah: boolean;
   bars: readonly string[];
@@ -75,7 +89,7 @@ type Song = {
  * c d e f g a b は ド レ ミ ファ ソ ラ シ、C は高いド、「-」は休み（または前の音をのばす）、「g+C」は 2 つ同時。
  * chords は伴奏の和音（1 小節に 1 つか、前半・後半の 2 つ）。伴奏は、低い音を 2 拍ごとに 1 つ鳴らすだけ
  */
-const SONGS: Record<Level, Song> = {
+const SONGS: Record<Builtin, Song> = {
   // ド・レ・ミ・ソ（赤・オレンジ・黄・水色）。4 分音符が中心。33 こ
   easy: {
     name: "かんたん",
@@ -151,10 +165,14 @@ const SONGS: Record<Level, Song> = {
   },
 };
 
-type ChartNote = { t: number; lane: number; chord: boolean };
+/**
+ * 落ちてくる音。p はその音（SCALE・DYES の番号。色と名前）、m は押したときに鳴らす音（1 << 番号 を合わせたもの。
+ * じぶんの曲で、同じ列の 2 つの音が同時のときは 2 つ。2026-11-30「6 周目も足す」）
+ */
+type ChartNote = { t: number; lane: number; chord: boolean; p: number; m: number };
 type Backing = { t: number; n: number; kind: NoteKind; v: number };
-/** 曲を、時刻（ミリ秒。1 小節目の 1 拍目が 0）の並びにしたもの。end を過ぎたら結果を出す */
-type Chart = { beat: number; notes: readonly ChartNote[]; backing: readonly Backing[]; end: number };
+/** 曲を、時刻（ミリ秒。1 小節目の 1 拍目が 0）の並びにしたもの。end を過ぎたら結果を出す。lead は［スタート］から 0 までの時間 */
+type Chart = { beat: number; notes: readonly ChartNote[]; backing: readonly Backing[]; end: number; lead: number };
 
 const LETTERS = "cdefgabC";
 /** 伴奏の低い音（ド＝C5 から何半音か。鳴るのは、その 1 オクターブ下が中心） */
@@ -170,7 +188,7 @@ function makeChart(s: Song): Chart {
       .forEach((tok, k) => {
         if (tok === "-") return;
         const lanes = tok.split("+").map((x) => s.set.indexOf(LETTERS.indexOf(x)));
-        for (const lane of lanes) if (lane >= 0) notes.push({ t: (b * 4 + k / 2) * beat, lane, chord: lanes.length > 1 });
+        for (const lane of lanes) if (lane >= 0) notes.push({ t: (b * 4 + k / 2) * beat, lane, chord: lanes.length > 1, p: s.set[lane], m: 1 << s.set[lane] });
       }),
   );
   notes.sort((a, z) => a.t - z.t || a.lane - z.lane);
@@ -192,28 +210,120 @@ function makeChart(s: Song): Chart {
   // 終わりの和音（ドミソ）
   [0, 4, 7].forEach((n) => backing.push({ t: last, n, kind: "bell", v: 0.15 }));
   backing.sort((a, z) => a.t - z.t);
-  return { beat, notes, backing, end: last + 1400 };
+  // 1 拍おいてから 3・2・1、そのあとが 1 小節目
+  return { beat, notes, backing, end: last + 1400, lead: 4 * beat };
 }
 
-const CHARTS: Record<Level, Chart> = { easy: makeChart(SONGS.easy), normal: makeChart(SONGS.normal), hard: makeChart(SONGS.hard) };
+const CHARTS: Record<Builtin, Chart> = { easy: makeChart(SONGS.easy), normal: makeChart(SONGS.normal), hard: makeChart(SONGS.hard) };
 
-/* ───── その端末だけの記録（localStorage の muchu-rhythm。{ easy: ベストスコア, … }） ───── */
+/* ───── じぶんの曲（2026-11-30 ユーザー「6 周目も足す」。上のオルゴールで作った曲で遊ぶ） ───── */
+
+/** 落ちてくる時間（ふつうと同じ） */
+const MINE_FALL = SONGS.normal.fall;
+/** オルゴールの 16 拍を、何回くり返すか（1 回だけだと短いので 2 回） */
+const MINE_LOOPS = 2;
+
+/** いちばん低い音（m は 1 << 番号 を合わせたもの。0 ではないこと） */
+function lowest(m: number) {
+  let r = 0;
+  while (!((m >> r) & 1)) r++;
+  return r;
+}
+
+/**
+ * オルゴールの曲を、譜面にする。
+ * - オルゴールの 1 拍（マス 1 列）ずつ、オルゴールのはやさ（1 拍 ゆっくり 340・ふつう 250・はやい 180 ミリ秒）で進む。16 拍を 2 回くり返して終わる
+ * - 列は音の高さで 4 つに分ける：ド・レ → 1 列目、ミ・ファ → 2、ソ・ラ → 3、シ・高いド → 4
+ * - 列の色は、その列の 2 つの音のうち、多く使ったほうの色（同じ数なら低い音）。落ちてくる音は、その音の色と名前。押すと、その音が鳴る
+ * - 同じ拍で、同じ列に 2 つ（ドとレ など）：1 つの音にする（色は列の色。押すと 2 つとも鳴る）
+ * - 同じ拍で、ちがう列：2 つ同時の音。3 列以上のときは、いちばん低い列と高い列だけ（まん中の列の音は、伴奏で小さく鳴らす）
+ * - 伴奏：4 拍ごとに、その拍に音があれば、いちばん低い音を 1 オクターブ下で小さく。3・2・1 と拍の線は、オルゴールの 2 拍を 1 拍として数える
+ */
+function makeMine(b: BoxForRhythm): { tune: Tune; chart: Chart } {
+  const n = b.steps.length;
+  const used = Array.from({ length: 8 }, (_, r) => b.steps.filter((m) => (m >> r) & 1).length);
+  const main = (l: number) => (used[l * 2 + 1] > used[l * 2] ? l * 2 + 1 : l * 2);
+  const set = [main(0), main(1), main(2), main(3)] as const;
+  const notes: ChartNote[] = [];
+  const backing: Backing[] = [];
+  for (let k = 0; k < n * MINE_LOOPS; k++) {
+    const m = b.steps[k % n] & 255;
+    if (!m) continue;
+    const t = k * b.ms;
+    const lanes = [0, 1, 2, 3].filter((l) => (m >> (l * 2)) & 3);
+    const keep = lanes.length > 2 ? [lanes[0], lanes[lanes.length - 1]] : lanes;
+    for (const l of lanes) {
+      const two = (m >> (l * 2)) & 3;
+      if (keep.includes(l)) notes.push({ t, lane: l, chord: keep.length > 1, p: two === 3 ? set[l] : l * 2 + (two >> 1), m: two << (l * 2) });
+      else for (const r of [l * 2, l * 2 + 1]) if ((m >> r) & 1) backing.push({ t, n: SCALE[r], kind: "box", v: 0.3 });
+    }
+    if (k % 4 === 0) backing.push({ t, n: SCALE[lowest(m)] - 12, kind: "pluck", v: 0.3 });
+  }
+  const beat = b.ms * 2;
+  const last = notes.length ? notes[notes.length - 1].t : 0;
+  [12, 12, 19].forEach((x, i) => backing.push({ t: (i - 3) * beat, n: x, kind: "pop", v: 0.3 }));
+  [0, 4, 7].forEach((x) => backing.push({ t: last, n: x, kind: "bell", v: 0.15 }));
+  backing.sort((a, z) => a.t - z.t);
+  return {
+    tune: { name: "じぶんの曲", title: "オルゴールで作った曲", speed: b.speed, fall: MINE_FALL, set, code: b.code },
+    // はやい曲でも、はじめの音が上から落ちてくるのが見えるように、始めるまでを少し長めに
+    chart: { beat, notes, backing, end: last + 1400, lead: Math.max(4 * beat, MINE_FALL + 400) },
+  };
+}
+
+/** 同じ曲なら、作り直さない（遊ぶ所と、画面の札で同じものを使う） */
+let mineMemo: { code: string; tune: Tune; chart: Chart } | null = null;
+function mineOf(b: BoxForRhythm) {
+  if (mineMemo?.code !== b.code) mineMemo = { code: b.code, ...makeMine(b) };
+  return mineMemo;
+}
+
+/** 曲と譜面。じぶんの曲は、オルゴールの曲から作る（box を渡さなければ、いまのオルゴールを読む） */
+function songOf(l: Level, box?: BoxForRhythm): { tune: Tune; chart: Chart } {
+  return l === "mine" ? mineOf(box ?? currentBoxForRhythm()) : { tune: SONGS[l], chart: CHARTS[l] };
+}
+
+/** オルゴールの小さな絵（木の箱と、上のねじ。箱の前は、色の音がならんだ紙） */
+const BOX_ICON = [
+  ".......kk.kk.",
+  "......kyykyyk",
+  ".......kkkkk.",
+  ".........k...",
+  "kkkkkkkkkkkkk",
+  "kttttttttttTk",
+  "kkkkkkkkkkkkk",
+  "ktwwwwwwwwwtk",
+  "ktwrwwwwpwwtk",
+  "ktwwwywwwwstk",
+  "ktwwwwwgwwwtk",
+  "kttttttttttTk",
+  "kkkkkkkkkkkkk",
+] as const;
+
+/*
+ * ───── その端末だけの記録（localStorage の muchu-rhythm。{ easy: ベストスコア, … }） ─────
+ * じぶんの曲は { mine: ベストスコア, mineSong: その曲の形 }。曲が変わったら、前の曲の記録とはくらべない（2026-11-30「6 周目も足す」）
+ */
 
 const BEST_KEY = "muchu-rhythm";
-type Best = Partial<Record<Level, number>>;
+type Best = Partial<Record<Level, number>> & { mineSong?: string };
 const NO_BEST: Best = {};
 let bestNow: Best | null = null;
 const bestSubs = new Set<() => void>();
+
+const isScore = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
 
 function readBest(): Best {
   try {
     const raw = window.localStorage.getItem(BEST_KEY);
     const v: unknown = raw ? JSON.parse(raw) : null;
     if (!v || typeof v !== "object") return NO_BEST;
+    const o = v as Record<string, unknown>;
     const out: Best = {};
-    for (const l of LEVEL_IDS) {
-      const n = (v as Record<string, unknown>)[l];
-      if (typeof n === "number" && Number.isInteger(n) && n >= 0) out[l] = n;
+    for (const l of LEVEL_IDS) if (isScore(o[l])) out[l] = o[l];
+    if (isScore(o.mine) && typeof o.mineSong === "string") {
+      out.mine = o.mine;
+      out.mineSong = o.mineSong;
     }
     return out;
   } catch {
@@ -416,7 +526,7 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
   let hitY = 0;
   let rainbow: CanvasGradient | null = null;
   let level: Level = "easy";
-  let song = SONGS.easy;
+  let song: Tune = SONGS.easy;
   let chart = CHARTS.easy;
   let notes = fresh(chart);
   let mode: "idle" | "play" | "result" = "idle";
@@ -523,11 +633,12 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     draw(performance.now());
   }
 
-  function drawNote(c: CanvasRenderingContext2D, lane: number, y: number, gray: boolean) {
+  /** 音を 1 つ描く（p はその音の番号。色と名前。3 つの曲では、列の音と同じ） */
+  function drawNote(c: CanvasRenderingContext2D, lane: number, y: number, gray: boolean, p: number) {
     const x = Math.round(lane * laneW + padX);
     const top = Math.round(y - noteH / 2);
     pxRect(c, x, top, noteW, noteH, 3);
-    c.fillStyle = gray ? col.miss : laneColor(lane);
+    c.fillStyle = gray ? col.miss : DYES[p];
     c.fill();
     c.lineWidth = 3;
     c.strokeStyle = col.edge;
@@ -540,12 +651,11 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     c.fillRect(x + 4, top + noteH - 6, noteW - 8, 3);
     // 音の名前（音が大きいときだけ。ドットの字がにじまない 16px で）
     if (noteH >= 24 && noteW >= 48) {
-      const idx = song.set[lane];
       c.font = `16px ${col.font}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillStyle = DEEP[idx] ? "#ffffff" : "#1f2547";
-      c.fillText(NAMES[idx], x + noteW / 2, top + noteH / 2 + 1);
+      c.fillStyle = DEEP[p] ? "#ffffff" : "#1f2547";
+      c.fillText(NAMES[p], x + noteW / 2, top + noteH / 2 + 1);
     }
   }
 
@@ -643,9 +753,9 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
         if (n.j === 3) {
           // ミスした音は、灰色になって下へ消える
           c.globalAlpha = Math.max(0, 0.6 * (1 - (now - n.at) / 700));
-          drawNote(c, n.lane, y, true);
+          drawNote(c, n.lane, y, true, n.p);
           c.globalAlpha = 1;
-        } else drawNote(c, n.lane, y, false);
+        } else drawNote(c, n.lane, y, false, n.p);
       }
     }
 
@@ -833,13 +943,16 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     combo++;
     if (combo > maxCombo) maxCombo = combo;
     score += POINTS[j] + 5 * Math.min(combo, 100);
-    // あなたが押した音で、曲が鳴る
-    if (getSaved().sound) playNote({ n: SCALE[song.set[n.lane]], kind: "box", v: j === 0 ? 0.6 : j === 1 ? 0.52 : 0.44 });
+    // あなたが押した音で、曲が鳴る（じぶんの曲で、同じ列の 2 つの音が同時のときは、2 つとも少し小さく）
+    if (getSaved().sound) {
+      const v = (j === 0 ? 0.6 : j === 1 ? 0.52 : 0.44) * (n.m & (n.m - 1) ? 0.8 : 1);
+      for (let r = 0; r < 8; r++) if ((n.m >> r) & 1) playNote({ n: SCALE[r], kind: "box", v });
+    }
     fx.push({ k: "word", t: now, lane: n.lane, j });
     if (!still) {
       fx.push({ k: "ring", t: now, lane: n.lane });
       const cx = (n.lane + 0.5) * laneW;
-      const lc = laneColor(n.lane);
+      const lc = DYES[n.p];
       const bits: Bit[] = [];
       for (let i = 0, m = j === 0 ? 10 : j === 1 ? 7 : 4; i < m; i++) {
         // 上向き（左上〜右上）に飛ぶ
@@ -867,9 +980,13 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     const total = notes.length;
     const acc = total ? (counts[0] + counts[1] * 0.7 + counts[2] * 0.4) / total : 0;
     const all = getBest();
-    const prev = all[level];
+    // じぶんの曲は、同じ曲（オルゴールの形が同じ）の記録とだけくらべる。ちがう曲なら、この曲の記録にかえる
+    const mine = level === "mine";
+    const prev = mine ? (all.mineSong === song.code ? all.mine : undefined) : all[level];
     const better = prev === undefined || score > prev;
-    if (better) saveBest({ ...all, [level]: score });
+    if (better) saveBest(mine ? { ...all, mine: score, mineSong: song.code } : { ...all, [level]: score });
+    // じぶんの曲を、さいごまで遊んだ：ひみつ「自分の曲で」（2026-11-30「6 周目も足す」）
+    if (mine) unlock("mysong");
     const r: Result = { level, score, counts: [counts[0], counts[1], counts[2], counts[3]], total, maxCombo, acc, prev, better };
     if (!still && acc >= 0.45) {
       // 紙ふぶき（8 色）
@@ -906,11 +1023,10 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     });
   }
 
-  /** 曲を選ぶ（遊ぶ前の形にもどす） */
+  /** 曲を選ぶ（遊ぶ前の形にもどす）。じぶんの曲は、このときのオルゴールの曲から作る */
   function pick(l: Level) {
     level = l;
-    song = SONGS[l];
-    chart = CHARTS[l];
+    ({ tune: song, chart } = songOf(l));
     notes = fresh(chart);
     missIdx = 0;
     drawFrom = 0;
@@ -955,12 +1071,13 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
       draw(performance.now());
     },
     start(l) {
-      if (!ctx || mode === "play") return;
+      // 音のない曲（白紙のオルゴール）では始めない
+      if (!ctx || mode === "play" || !songOf(l).chart.notes.length) return;
       pick(l);
       reset();
       still = reducedMotion();
-      // 1 拍おいてから 3・2・1、そのあとが 1 小節目
-      t0 = performance.now() + 4 * chart.beat;
+      // 1 拍おいてから 3・2・1、そのあとが 1 小節目（chart.lead。じぶんの曲は少し長めのことがある）
+      t0 = performance.now() + chart.lead;
       mode = "play";
       window.clearInterval(pump);
       pump = window.setInterval(schedule, 25);
@@ -1028,7 +1145,7 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
       kick();
     },
     running: () => mode === "play",
-    peek: () => ({ mode, t0, beat: chart.beat, notes: notes.map((n) => ({ t: n.t, lane: n.lane, j: n.j })), combo, maxCombo, score, counts: [...counts] }),
+    peek: () => ({ mode, level, t0, beat: chart.beat, set: [...song.set], notes: notes.map((n) => ({ t: n.t, lane: n.lane, j: n.j, p: n.p, m: n.m })), combo, maxCombo, score, counts: [...counts] }),
     destroy() {
       mode = "idle";
       window.cancelAnimationFrame(raf);
@@ -1046,12 +1163,19 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
 
 type View = { k: "idle"; why?: Why } | { k: "play" } | { k: "result"; r: Result };
 
+/** 曲を選んだときに読み上げる文 */
+const pickedText = (t: Tune) => `${t.name}「${t.title}」を選びました。`;
+
 export function SecretRhythm() {
   const best = useBest();
   const { sound } = useSaved();
+  /** 上のオルゴールのいまの曲（じぶんの曲。2026-11-30「6 周目も足す」） */
+  const box = useBoxForRhythm();
   const [level, setLevel] = useState<Level>("easy");
   const [view, setView] = useState<View>({ k: "idle" });
   const [said, setSaid] = useState("");
+  /** じぶんの曲を始めたときのオルゴールの曲（遊んでいるあいだと結果のあいだは、オルゴールが変わっても、ボタンの色と音はこの曲のまま） */
+  const [played, setPlayed] = useState<BoxForRhythm | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const scoreRef = useRef<HTMLElement>(null);
@@ -1140,10 +1264,21 @@ export function SecretRhythm() {
       if (keyLane(e) >= 0) g.hold(`k${e.code || e.key}`, -1, false);
     };
     const onBlur = () => g.releaseAll();
+    // オルゴールの［この曲で夢中リズム］：じぶんの曲を選ぶ（遊んでいたら止めてから。画面は、オルゴールの側でこの見出しまで動かす）。
+    // 2026-11-30「6 周目も足す」
+    const fromBox = () => {
+      if (currentBoxForRhythm().notes < MINE_AT) return;
+      if (g.running()) g.stop("stop");
+      setLevel("mine");
+      setView({ k: "idle" });
+      g.setLevel("mine");
+      setSaid(`${pickedText(songOf("mine").tune)}［スタート］で始まります。`);
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("keyup", onKeyUp, true);
     window.addEventListener("blur", onBlur);
+    window.addEventListener(RHYTHM_MINE_EVENT, fromBox);
 
     // 確かめる用（手元の画面だけ。本番には入れない）：落ちてくる音の時刻を読む
     const w = window as unknown as Record<string, unknown>;
@@ -1156,23 +1291,36 @@ export function SecretRhythm() {
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp, true);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener(RHYTHM_MINE_EVENT, fromBox);
       if (process.env.NODE_ENV !== "production") delete w.__muchuRhythm;
       g.destroy();
       gameRef.current = null;
     };
   }, []);
 
-  const playing = view.k === "play";
-  const song = SONGS[level];
-  const total = CHARTS[level].notes.length;
+  // じぶんの曲を選んでいるあいだに、オルゴールの曲が変わったら、遊ぶ前の絵（列の色・はじめの音）も新しい曲にする
+  useEffect(() => {
+    if (level === "mine" && view.k === "idle") gameRef.current?.setLevel("mine");
+  }, [level, view.k, box.code]);
 
-  /** 曲（むずかしさ）を選ぶ */
+  const playing = view.k === "play";
+  const { tune: song, chart } = songOf(level, view.k !== "idle" && played ? played : box);
+  const total = chart.notes.length;
+  /** じぶんの曲を遊べる（オルゴールに 8 こ以上） */
+  const mineOk = box.notes >= MINE_AT;
+  /** いまのオルゴールの曲のベスト（ちがう曲の記録は出さない） */
+  const mineBest = best.mineSong === box.code ? best.mine : undefined;
+  /** じぶんの曲を選んでいるのに、オルゴールの音が 8 こより少なくなった */
+  const mineShort = level === "mine" && !mineOk;
+
+  /** 曲（むずかしさ・じぶんの曲）を選ぶ */
   const pick = (l: Level) => {
     if (playing || l === level) return;
+    if (l === "mine" && currentBoxForRhythm().notes < MINE_AT) return;
     setLevel(l);
     setView({ k: "idle" });
     gameRef.current?.setLevel(l);
-    setSaid(`${SONGS[l].name}「${SONGS[l].title}」を選びました。`);
+    setSaid(pickedText(songOf(l).tune));
   };
 
   const start = (e: ReactMouseEvent) => {
@@ -1181,7 +1329,12 @@ export function SecretRhythm() {
     byKey.current = e.detail === 0;
     const g = gameRef.current;
     if (!g) return;
+    // じぶんの曲は、押したこのときのオルゴールの曲で始める（8 こより少なければ始めない）
+    if (level === "mine" && currentBoxForRhythm().notes < MINE_AT) return;
+    if (level === "mine") setPlayed(currentBoxForRhythm());
     g.start(level);
+    // 鳴らしているオルゴールは止める（音が重ならないように。2026-11-30「6 周目も足す」）
+    window.dispatchEvent(new CustomEvent(RHYTHM_PLAY_EVENT));
     // 遊ぶ所が、ぜんぶ見えるように
     const st = stageRef.current;
     st?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
@@ -1231,7 +1384,9 @@ export function SecretRhythm() {
   };
 
   const r = view.k === "result" ? view.r : null;
-  const next: Level | null = level === "easy" ? "normal" : level === "normal" ? "hard" : null;
+  const next: Builtin | null = level === "easy" ? "normal" : level === "normal" ? "hard" : null;
+  /** オルゴールへ（じぶんの曲を作る・かえる） */
+  const toBox = () => showSection("hs-mb-h");
 
   return (
     <section className={playing ? "hm-sec hs-rh is-playing" : "hm-sec hs-rh"} aria-labelledby="hs-rh-h">
@@ -1261,7 +1416,40 @@ export function SecretRhythm() {
                 </button>
               );
             })}
+            {/* じぶんの曲（横長の 4 つ目。オルゴールに 8 こ以上で押せる。2026-11-30「6 周目も足す」） */}
+            <button
+              type="button"
+              className="hs-rh-lv is-mine"
+              aria-pressed={level === "mine"}
+              aria-describedby={mineOk ? undefined : "hs-rh-mine-why"}
+              disabled={playing || !mineOk}
+              onClick={() => pick("mine")}
+            >
+              <span className="hs-rh-lv-i">
+                <Pixels rows={BOX_ICON} size={26} />
+              </span>
+              <span className="hs-rh-lv-t">じぶんの曲</span>
+              <span className="hs-rh-lv-s">
+                {!mineOk ? `あと ${MINE_AT - box.notes}\u00a0こ` : mineBest !== undefined ? `ベスト ${fmt(mineBest)}` : best.mine !== undefined ? "新しい曲" : "未プレイ"}
+              </span>
+              {mineOk && mineBest !== undefined && (
+                <span className="hs-rh-lv-ok">
+                  <Sprite name="crown" size={26} />
+                </span>
+              )}
+            </button>
           </div>
+          {!mineOk && (
+            <p className="hs-rh-mine-help">
+              <span id="hs-rh-mine-why">
+                <span className="keep">{"オルゴールで 8\u00a0こ以上ならべると、"}</span>
+                <span className="keep">遊べます</span>
+              </span>
+              <button type="button" className="hs-rh-tobox" onClick={toBox}>
+                オルゴールへ
+              </button>
+            </p>
+          )}
 
           <div ref={stageRef} className="hs-rh-stage" role="group" aria-label="夢中リズムの遊ぶ所" tabIndex={-1} onContextMenu={(e) => e.preventDefault()}>
             <div className="hs-rh-hud">
@@ -1286,15 +1474,15 @@ export function SecretRhythm() {
                   <div className="hs-rh-panel">
                     <div className="hs-rh-card">
                       <p className="hs-rh-title">
-                        <Sprite name="note" size={22} />
+                        {level === "mine" ? <Pixels rows={BOX_ICON} size={26} /> : <Sprite name="note" size={22} />}
                         {song.title}
                       </p>
                       <p className="hs-rh-info">
-                        {`${song.name}・音 ${total} こ・${song.speed}`}
-                        {level === "hard" && <span className="keep">・2 つ同時の音もあり</span>}
+                        {mineShort ? `${song.name}・オルゴールの音 ${box.notes}\u00a0こ（8\u00a0こ以上で遊べます）` : `${song.name}・音 ${total} こ・${song.speed}`}
+                        {!mineShort && chart.notes.some((n) => n.chord) && <span className="keep">・2 つ同時の音もあり</span>}
                       </p>
                       {view.why && <p className="hs-rh-why">{WHY[view.why]}</p>}
-                      <button ref={startRef} type="button" className="hm-btn hm-btn--main hs-rh-start" onClick={start}>
+                      <button ref={startRef} type="button" className="hm-btn hm-btn--main hs-rh-start" onClick={start} disabled={mineShort}>
                         <span aria-hidden="true">▶</span>
                         スタート
                       </button>
@@ -1362,13 +1550,19 @@ export function SecretRhythm() {
                       最大コンボ <b>{r.maxCombo}</b> / {r.total}
                     </p>
                     <div className="hs-rh-again">
-                      <button ref={againRef} type="button" className="hm-btn hm-btn--main" onClick={start}>
+                      <button ref={againRef} type="button" className="hm-btn hm-btn--main" onClick={start} disabled={mineShort}>
                         もう一度
                       </button>
-                      {next && (
-                        <button type="button" className="hm-btn" onClick={() => pick(next)}>
-                          つぎは「{SONGS[next].name}」
+                      {level === "mine" ? (
+                        <button type="button" className="hm-btn" onClick={toBox}>
+                          オルゴールで曲をかえる
                         </button>
+                      ) : (
+                        next && (
+                          <button type="button" className="hm-btn" onClick={() => pick(next)}>
+                            つぎは「{SONGS[next].name}」
+                          </button>
+                        )
                       )}
                     </div>
                   </div>

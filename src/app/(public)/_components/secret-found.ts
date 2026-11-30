@@ -38,6 +38,9 @@ export const SECRETS = [
   { id: "typing", name: "ひみつのことば", hint: "パソコンのキーボードで、ある 5 文字を打つと…？", hidden: true },
   { id: "music", name: "オルゴール職人", hint: "オルゴールに 8\u00a0こ以上の音をならべて、鳴らす" },
   { id: "rhythm", name: "リズム名人", hint: "夢中リズムで、30\u00a0コンボ" },
+  { id: "mysong", name: "自分の曲で", hint: "オルゴールで作った曲で、夢中リズムをさいごまで" },
+  { id: "capsule", name: "夢中カプセル", hint: "夢中カプセルを引く" },
+  { id: "zukan", name: "ずかん半分", hint: "夢中カプセルのずかんを、半分そろえる" },
   { id: "match", name: "ドット絵あわせ", hint: "ドット絵あわせを、ぜんぶそろえる" },
   { id: "card", name: "白紙のカード", hint: "白紙のメッセージカードを送る（届いたカードを開いても）" },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
@@ -46,6 +49,27 @@ export const SECRETS = [
 ] as const satisfies readonly SecretDef[];
 
 export type SecretId = (typeof SECRETS)[number]["id"];
+
+/**
+ * 称号（v0.36.0。2026-11-30 ユーザー「6 周目も足す」）：見つけたひみつの数で変わる。from こ以上でその称号
+ * （全部見つけた人だけが「夢中万博マスター」。15 こは 9 つ目の演出が開く数と同じ）
+ */
+export const TITLES: { from: number; name: string }[] = [
+  { from: 0, name: "白紙のたまご" },
+  { from: 1, name: "白紙の見習い" },
+  { from: 5, name: "色さがしの旅人" },
+  { from: 10, name: "夢中の探検家" },
+  { from: 15, name: "にじいろの名人" },
+  { from: 22, name: "ひみつの達人" },
+];
+/** n こ見つけた人の称号と、次の称号（全部見つけたら「夢中万博マスター」・次は無し） */
+export function titleOf(n: number, total: number): { name: string; next?: { name: string; need: number } } {
+  if (n >= total) return { name: "夢中万博マスター" };
+  let i = 0;
+  for (let k = 0; k < TITLES.length; k++) if (n >= TITLES[k].from) i = k;
+  const nx = TITLES[i + 1];
+  return { name: TITLES[i].name, next: nx ? { name: nx.name, need: nx.from - n } : { name: "夢中万博マスター", need: total - n } };
+}
 
 /** いくつ見つけると、9 つ目の演出が開くか */
 export const UNLOCK_AT = 15;
