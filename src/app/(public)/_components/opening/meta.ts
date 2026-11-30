@@ -1,0 +1,49 @@
+/*
+ * 開いたときの演出の一覧（名前・ひとこと・色）。サーバー（page.tsx：はじめに出す演出を選ぶ）と画面の両方から読む。
+ * 絵を描く中身は opening/<id>.ts（load.ts が、使うときに読みこむ）。
+ * 2026-11-30 ユーザー「演出を何回も見れるようにしたいのといろんなパターンを用意したい」→ 白いバンダナの 8 色に 1 つずつ、8 つの演出。
+ * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
+ */
+
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato"] as const;
+export type PatternId = (typeof PATTERN_IDS)[number];
+
+export type PatternMeta = {
+  id: PatternId;
+  name: string;
+  /** カードのひとこと */
+  hint: string;
+  /** カードの色（バンダナの 8 色のどれか） */
+  color: string;
+  /** ひみつの演出（ノートを全部うめるまで出さない。ふつうの「おまかせ」「はじめに出す演出」にも入れない） */
+  secret?: boolean;
+};
+
+export const PATTERNS: readonly PatternMeta[] = [
+  { id: "nijimi", name: "にじみ", hint: "絵の具のしずくが、紙にじわじわにじむ", color: "#7fd0f5" },
+  { id: "sumi", name: "すみながし", hint: "水にうかべた色が、輪になって流れる", color: "#8e7cf0" },
+  { id: "shibori", name: "しぼり染め", hint: "白い布が、うずまきの色に染まる", color: "#e2453c" },
+  { id: "fubuki", name: "紙ふぶき", hint: "白紙がやぶれて、色とりどりに舞う", color: "#f7d03a" },
+  { id: "dot", name: "ドット", hint: "白いマスが、1 つずつ色に変わる", color: "#5fbe85" },
+  { id: "gosen", name: "五線譜", hint: "白紙に音符がならんで、色が鳴る", color: "#3b5cc4" },
+  { id: "page", name: "ページ", hint: "白紙のページを、めくってみる", color: "#f39a2b" },
+  { id: "shabon", name: "しゃぼん玉", hint: "しゃぼん玉が、白紙をはじいて消える", color: "#ee82b4" },
+  { id: "arigato", name: "ありがとう", hint: "ひみつを全部見つけた人だけの演出", color: "#1f2547", secret: true },
+];
+
+/** ふつうに選べる 8 つ（ひみつの演出を除く） */
+export const PUBLIC_PATTERNS = PATTERNS.filter((p) => !p.secret);
+export const isPatternId = (v: unknown): v is PatternId => typeof v === "string" && (PATTERN_IDS as readonly string[]).includes(v);
+export const patternOf = (id: PatternId) => PATTERNS.find((p) => p.id === id) ?? PATTERNS[0];
+
+/** はじめて開いた人に出す演出（いちばんはじめに作った、絵の具のにじみ） */
+export const FIRST_PATTERN: PatternId = "nijimi";
+
+/**
+ * おまかせで 1 つ選ぶ（前と同じものは選ばない）。r は 0〜1 の乱数
+ */
+export function pickPattern(last: string | undefined, r: number, pool: readonly PatternMeta[] = PUBLIC_PATTERNS): PatternId {
+  const list = pool.filter((p) => p.id !== last);
+  const from = list.length ? list : pool;
+  return from[Math.min(from.length - 1, Math.floor(r * from.length))].id;
+}

@@ -25,6 +25,10 @@ export const SECRET_FROM = DAY_END;
  * ふつうに開いたときは、これが無いときだけ出す（ブラウザを閉じるまで残る）。館内の地図の QR から来たとき（?qr=）はいつも出す
  */
 export const OPENING_COOKIE = "hs-opened";
+/** v0.32.0：前に見た演出の名前（_components/opening/meta.ts の id）。次に開いたときは、ちがう演出を出す（1 年残る） */
+export const OPENING_LAST_COOKIE = "hs-last";
+/** v0.32.0：［開くたびに演出を見る］にした人（1 年残る）。ホームを開くたびに演出を出す */
+export const OPENING_EVERY_COOKIE = "hs-every";
 
 /** before＝開催日より前、morning＝当日の 10:00 まで、during＝10:00〜14:00、after＝14:00 から */
 export type Phase = "before" | "morning" | "during" | "after";

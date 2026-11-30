@@ -32,7 +32,8 @@ const data = JSON.parse(readFileSync(new URL("../.data/dev.json", import.meta.ur
 const shops = Object.values(data.shop ?? {})
   .map((v) => (typeof v === "string" ? JSON.parse(v) : v))
   .filter((s) => !s.hidden);
-check("きろくのお店・出し物の数が、表に出しているお店の数", shops.length > 0 && next.includes(`<b>${shops.length}</b>`), `${shops.length} 件`);
+// v0.32.0：数は 0 から数え上がる（CountUp）が、HTML には初めから本当の数が入っている
+check("きろくのお店・出し物の数が、表に出しているお店の数", shops.length > 0 && new RegExp(`<b[^>]*>${shops.length}</b>`).test(next), `${shops.length} 件`);
 
 // その先の日は「11 月 28 日は」
 const later = await get("/", at("2026-12-05T10:00:00+09:00"));
@@ -109,6 +110,30 @@ check("もう見た人（クッキー hs-opened）には、演出を出さない
 const qrHome = await (await fetch(BASE + "/?qr=f2", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
 check("館内の地図の QR から来たとき（?qr=）は、もう見ていても出す", qrHome.includes('class="hs-open"'));
 check("当日のふだんのホームには、演出が無い", !day.includes('class="hs-open"'));
+
+// v0.32.0：演出を何回でも・8 つの演出（ユーザー「演出を何回も見れるようにしたいのといろんなパターンを用意したい」）
+const pat = (html) => /class="hs-open"[^>]*data-pattern="([a-z]+)"/.exec(html)?.[1] ?? /data-pattern="([a-z]+)"[^>]*class="hs-open"/.exec(html)?.[1] ?? "";
+check("はじめての人の演出は「にじみ」", pat(next) === "nijimi", pat(next));
+const others = [];
+for (let k = 0; k < 6; k++) {
+  const h = await (await fetch(BASE + "/", { cache: "no-store", headers: cookieAt("hs-last=nijimi") })).text();
+  others.push(pat(h));
+}
+check("前に「にじみ」を見た人には、ちがう演出をおまかせで", others.every((x) => x && x !== "nijimi" && x !== "arigato"), others.join("・"));
+check("おまかせは、毎回同じではない（6 回で 2 種類以上）", new Set(others).size >= 2, `${new Set(others).size} 種類`);
+const every = await (await fetch(BASE + "/", { cache: "no-store", headers: cookieAt("hs-opened=1; hs-every=1; hs-last=sumi") })).text();
+check("［開くたびに演出を見る］の人には、もう見ていても出す", every.includes('class="hs-open"') && pat(every) !== "sumi", pat(every));
+const NAMES = ["にじみ", "すみながし", "しぼり染め", "紙ふぶき", "ドット", "五線譜", "ページ", "しゃぼん玉"];
+check("白紙の演出の部屋に、8 つの演出のカード", next.includes("白紙の演出") && NAMES.every((x) => next.includes(`class="hs-pat-name">${x}<`)), NAMES.filter((x) => !next.includes(`class="hs-pat-name">${x}<`)).join("・"));
+check("部屋に［おまかせで見る］［8 つつづけて見る］［音を出す］［開くたびに演出を見る］", ["おまかせで見る", "8 つつづけて見る", "音を出す", "このページを開くたびに、演出を見る"].every((x) => next.includes(x)));
+check("9 つ目の演出は、はじめは閉じている（ひみつのノートで開く）", next.includes("9 つ目の演出") && !next.includes('class="hs-pat-name">ありがとう<'));
+const BD = ["赤のバンダナ（ド）", "オレンジのバンダナ（レ）", "黄のバンダナ（ミ）", "緑のバンダナ（ファ）", "水色のバンダナ（ソ）", "青のバンダナ（ラ）", "紫のバンダナ（シ）", "ピンクのバンダナ（ド）"];
+check("白いバンダナが楽器（8 枚のボタン・ドレミファソラシド）", BD.every((x) => next.includes(`aria-label="${x}"`)));
+check("バンダナの「もっと遊ぶ」（おてほん・録音・メロディを送る）", ["もっと遊ぶ", "おてほんを聞く", "録音する", "メロディを送る"].every((x) => next.includes(x)));
+check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフィー（押すと光る）", "ギター（押すと鳴る）", "王冠（押すと回る）", "ボール（押すとはねる）", "音符（押すと歌う）", "スケボー（押すと走る）"].every((x) => next.includes(`aria-label="${x}"`)) && /<button[^>]*class="hs-badge hs-badge-btn"/.test(next));
+check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
+check("ひみつのノート：ひみつは 20 こ、15 こで 9 つ目の演出", next.includes("ひみつが 20 こ") && next.includes("あと 15 こ見つけると"));
+check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
 
 // パンフの QR の転送（GitHub Pages の docs/）は、メニューを消す形（?solo=1）を付けない
 for (const dir of ["2f", "3f", "survey", "award"]) {

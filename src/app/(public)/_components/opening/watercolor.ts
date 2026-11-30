@@ -1,5 +1,5 @@
 /*
- * 白紙に絵の具がにじむ絵（ひみつのホームを開いたときの演出。secret-opening.tsx から使う）。
+ * 白紙に絵の具がにじむ絵（演出「にじみ」nijimi.ts から使う）。
  * 2026-11-29 ユーザー「もっとじわじわ絵の具とかが滲むような感じに作れない？」
  *
  * 画面を 4〜6px のます目に分け、ます目ごとに「絵の具のふちが、もう届いたか」を数えて、小さな絵を作ってから画面の大きさに広げる
@@ -8,6 +8,7 @@
  * - 色：ふちの近くは濃く（水彩の「ふちの濃いたまり」）、内側へ行くほど薄くなり、紙が溶けて下のホームが見えてくる
  * - 重なった所は、色をかけ合わせる（黄＋青が緑っぽくなる、絵の具の混ざり方）。紙と絵の具には細かいざらつき
  */
+import { fbm, grainOver, hexRgb, rng, smooth } from "./util";
 
 export type Drop = {
   /** しずくを落とす場所（px） */
@@ -32,41 +33,6 @@ const REV_LO = 0.09; // ここから内側で、紙が溶けはじめる（R に
 const REV_HI = 0.3; // ここで紙がすっかり溶ける（R に対する割合）
 const TINT = 0.62; // 紙が溶けたあとに、下のホームに残る色の濃さ（濃すぎると字が読みにくい）
 const DROP_R = 12; // 落ちた瞬間のしずくの大きさ（px）
-
-const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-const hexRgb = (hex: string): [number, number, number] => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
-
-// 決まった乱数（同じ種なら同じ形）
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-// 場所ごとのむら（なめらかな 0〜1 の値）
-function hash(x: number, y: number) {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function noise(x: number, y: number) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const u = smooth(x - xi);
-  const v = smooth(y - yi);
-  const a = hash(xi, yi);
-  const b = hash(xi + 1, yi);
-  const c = hash(xi, yi + 1);
-  const d = hash(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-const fbm = (x: number, y: number) => noise(x, y) * 0.5 + noise(x * 2.03 + 17.1, y * 2.03 + 5.3) * 0.3 + noise(x * 4.1 + 3.7, y * 4.1 + 29.9) * 0.2;
 
 export function makeWatercolor(W: number, H: number, drops: Drop[], paperHex: string) {
   const S = Math.max(4, Math.ceil(Math.max(W, H) / 240));
@@ -110,21 +76,6 @@ export function makeWatercolor(W: number, H: number, drops: Drop[], paperHex: st
   off.height = gh;
   const octx = off.getContext("2d");
   const img = octx?.createImageData(gw, gh);
-
-  // 紙のざらつき（96px の小さな模様をくり返す）
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 96;
-  const tctx = tile.getContext("2d");
-  if (tctx) {
-    const tImg = tctx.createImageData(96, 96);
-    const r = rng(7);
-    for (let j = 0; j < tImg.data.length; j += 4) {
-      const v = r() < 0.5 ? 0 : 255;
-      tImg.data[j] = tImg.data[j + 1] = tImg.data[j + 2] = v;
-      tImg.data[j + 3] = Math.round(r() * 16);
-    }
-    tctx.putImageData(tImg, 0, 0);
-  }
   const rad = new Float32Array(n);
 
   /**
@@ -196,13 +147,7 @@ export function makeWatercolor(W: number, H: number, drops: Drop[], paperHex: st
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(off, 0, 0, gw * S, gh * S);
     // 紙と絵の具にざらつき（描いた所だけ）
-    const pat = ctx.createPattern(tile, "repeat");
-    if (pat) {
-      ctx.globalCompositeOperation = "source-atop";
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "source-over";
-    }
+    grainOver(ctx, W, H);
   }
 
   return { render };

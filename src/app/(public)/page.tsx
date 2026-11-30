@@ -17,7 +17,8 @@ import { ShareButton } from "./_components/share-button";
 import { SurveyEntry } from "./_components/survey-entry";
 import { InPhase } from "./_components/in-phase";
 import { SecretHome } from "./_components/secret-home";
-import { OPENING_COOKIE, SECRET_FROM } from "@/lib/ops";
+import { OPENING_COOKIE, OPENING_EVERY_COOKIE, OPENING_LAST_COOKIE, SECRET_FROM } from "@/lib/ops";
+import { FIRST_PATTERN, isPatternId, pickPattern, type PatternId } from "./_components/opening/meta";
 import "./home.css";
 
 // 学校のサイトにある PDF は、正しくはチラシ（パンフレットではない。2026-11-26 のユーザーの指摘）
@@ -37,6 +38,19 @@ async function homeNow() {
 }
 
 /**
+ * ひみつのホームを開いたときに、演出を出すか・どれを出すか（v0.32.0）。
+ * 館内の地図の QR から来たとき（?qr=）・［開くたびに演出を見る］の人（hs-every）はいつも、ふつうはブラウザを閉じるまでに 1 回（hs-opened）。
+ * はじめての人は「にじみ」、前に見たことがある人（hs-last）は、前とちがう演出をおまかせで
+ */
+function chooseOpening(qr: unknown, jar: Awaited<ReturnType<typeof cookies>>): { id: PatternId; fromQr: boolean } | undefined {
+  const fromQr = typeof qr === "string" && qr !== "";
+  const every = jar.get(OPENING_EVERY_COOKIE)?.value === "1";
+  if (!fromQr && !every && jar.get(OPENING_COOKIE)?.value === "1") return undefined;
+  const last = jar.get(OPENING_LAST_COOKIE)?.value;
+  return { id: isPatternId(last) ? pickPattern(last, Math.random()) : FIRST_PATTERN, fromQr };
+}
+
+/**
  * ホーム。開催日の次の日（11/29）の 0:00 からは、ひみつのホーム（_components/secret-home.tsx）に替わる。
  * ふだんは上から：（あれば）終了のごあいさつ・アワード・ON AIR → 表紙 → 流れる帯 → いまの様子 → 入口のカード → 部門 → 万博ってなに？。
  * 当日（朝・開催中）は表紙を低くし、ボタンを［マップ］［このあと］に、表紙の下に「売り切れ・次の送迎バス」の 1 行を出す
@@ -49,8 +63,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     const deptCount = depts.filter((d) => visible.some((s) => s.dept === d.id)).length;
     // 白紙から色が広がる演出：館内の地図の QR から来たとき（?qr=。proxy.ts・docs/2f・3f）はいつも、ふつうはブラウザを閉じるまでに 1 回
     const [sp, jar] = await Promise.all([searchParams, cookies()]);
-    const fromQr = typeof sp.qr === "string" && sp.qr !== "";
-    const opening = fromQr ? "qr" : jar.get(OPENING_COOKIE)?.value === "1" ? undefined : "first";
+    const opening = chooseOpening(sp.qr, jar);
     return <SecretHome now={now} shopNames={visible.map((s) => s.name)} deptCount={deptCount} awardTitle={award.title} opening={opening} />;
   }
   // 校内ラジオを隠しているあいだは、入口のカードを出さない（radio-shop.ts）

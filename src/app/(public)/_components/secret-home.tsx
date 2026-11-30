@@ -2,14 +2,25 @@ import Link from "next/link";
 import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
-import { SecretOpening } from "./secret-opening";
+import type { PatternId } from "./opening/meta";
+import { CountUp } from "./secret-count";
+import { SecretMikuji } from "./secret-mikuji";
+import { SecretNotebook } from "./secret-notebook";
+import { SecretStage } from "./secret-opening";
+import { SecretPaint } from "./secret-paint";
 import { Bandanas, SecretTop } from "./secret-parts";
+import { SecretTheater } from "./secret-theater";
+import { SecretToast } from "./secret-toast";
+import { SecretBadge, SecretToys } from "./secret-toys";
+import "../secret.css";
 
 /**
  * ひみつのホーム。開催日の次の日（11/29）の 0:00 から、ホームをこれに替える（page.tsx。ops.ts の SECRET_FROM）。
  * 2026-11-28 夜 ユーザー「翌日開いた人だけが見れる秘密のホームに変更しよう」。
  * 上から：お礼の表紙 → （発表していれば）夢中アワード・（受け付けていれば）アンケート → 白いバンダナ（押すと色が付く）→ あの日のきろく → 当日のページへ。
  * 白いバンダナは共通グッズ。掲示「白いバンダナに、こめた思い」の「同じ白から、それぞれの色へ。」につなげた
+ * v0.32.0（2026-11-30 ユーザー「演出を何回も見れるようにしたいのといろんなパターンを用意したい」「終わった後でもずっと面白さを求めて限界まで面白さやギミックの追加をお願いします！！」）：
+ * 表紙の小物と札を押せる → 白紙の演出（8 つ＋ひみつの 1 つ）→ 白いバンダナの楽器 → 白紙のキャンバス → 夢中いろみくじ → あの日のきろく → ひみつのノート → 当日のページ
  */
 export function SecretHome({
   now,
@@ -22,30 +33,22 @@ export function SecretHome({
   shopNames: string[];
   deptCount: number;
   awardTitle: string;
-  /** 開いたときの演出（白紙から色が広がる）を出すか。"qr" は館内の地図の QR から来たとき */
-  opening?: "qr" | "first";
+  /** 開いたときに出す演出（出さないときは無し）。fromQr は館内の地図の QR から来たとき */
+  opening?: { id: PatternId; fromQr: boolean };
 }) {
   // 次の日（11/29）のうちは「きのうは」、その先は「11 月 28 日は」
   const when = now < DAY_END + 86_400_000 ? "きのうは" : "11 月 28 日は";
   const hours = Math.round((CLOSE_AT - OPEN_AT) / 3_600_000);
   return (
     <>
-      {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」 */}
-      {opening && <SecretOpening fromQr={opening === "qr"} />}
+      {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
+      <SecretStage auto={opening} />
+      <SecretToast />
       <section className="hs-hero" aria-labelledby="hs-title">
-        <div className="hm-sprites" aria-hidden="true">
-          <Sprite name="trophy" size={110} className="sp sp-controller" />
-          <Sprite name="guitar" size={150} className="sp sp-guitar" />
-          <Sprite name="crown" size={64} className="sp sp-cube" />
-          <Sprite name="ball" size={110} className="sp sp-ball" />
-          <Sprite name="note" size={40} className="sp sp-note" />
-          <Sprite name="skate" size={150} className="sp sp-skate" />
-        </div>
+        {/* 小物は押すと動く（secret-toys.tsx） */}
+        <SecretToys />
         <div className="hm-wrap hs-hero-in">
-          <p className="hs-badge">
-            <Sprite name="sparkle" size={20} />
-            ひみつのホーム
-          </p>
+          <SecretBadge />
           <h1 id="hs-title" className="px-title hs-title">
             <span className="t1">エンカレ夢中万博</span>
             <span className="t2">ありがとう！</span>
@@ -66,6 +69,9 @@ export function SecretHome({
       </section>
 
       <SecretTop awardTitle={awardTitle} />
+
+      {/* v0.32.0：白紙の演出の部屋（8 つの演出を、選んで・つづけて・何回でも） */}
+      <SecretTheater />
 
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
@@ -90,6 +96,10 @@ export function SecretHome({
         </div>
       </section>
 
+      {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
+      <SecretPaint />
+      <SecretMikuji />
+
       {/* あの日のきろく */}
       <section className="hm-sec hm-sec--alt" aria-labelledby="hs-rec-h">
         <div className="hm-wrap">
@@ -98,15 +108,15 @@ export function SecretHome({
           </h2>
           <ul className="hs-stats">
             <li>
-              <b>{shopNames.length}</b>
+              <CountUp to={shopNames.length} />
               <span>お店・出し物</span>
             </li>
             <li>
-              <b>{deptCount}</b>
+              <CountUp to={deptCount} />
               <span>部門</span>
             </li>
             <li>
-              <b>{hours}</b>
+              <CountUp to={hours} />
               <span>
                 時間<small>{EVENT.hours}</small>
               </span>
@@ -128,6 +138,9 @@ export function SecretHome({
           </div>
         </div>
       )}
+
+      {/* v0.32.0：ひみつのノート（見つけたひみつ。15 こで 9 つ目の演出が開く） */}
+      <SecretNotebook />
 
       {/* 当日のページ（そのまま見られる） */}
       <section className="hm-sec hm-sec--alt" aria-labelledby="hs-pages-h">

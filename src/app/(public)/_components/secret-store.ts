@@ -1,0 +1,175 @@
+"use client";
+
+/*
+ * ひみつのホームの「その端末だけの記録」と、部品どうしの合図。
+ * - 記録（音を出すか・見た演出・見つけたひみつ・落としたしずくの数…）は、ブラウザの localStorage にだけ残す
+ *   （サーバーには送らない。読めない・書けないブラウザでも、遊べる。記録が残らないだけ）
+ * - 合図：［もう一度見る］→ 舞台（secret-opening.tsx）、ひみつを見つけた → 知らせ（secret-toast.tsx）
+ */
+import { useSyncExternalStore } from "react";
+import { PUBLIC_PATTERNS, type PatternId } from "./opening/meta";
+import { SECRETS, UNLOCK_AT, type SecretId } from "./secret-found";
+import { playNote, unlockAudio } from "./secret-sound";
+
+const KEY = "muchu-secret";
+
+export type Saved = {
+  v: 1;
+  /** 音を出す */
+  sound: boolean;
+  /** 開くたびに演出を見る（サーバーにはクッキー hs-every で伝える） */
+  every: boolean;
+  /** 演出のはやさ（0.6 ゆっくり・1 ふつう・1.6 はやい） */
+  speed: number;
+  /** 演出ごとの見た回数 */
+  seen: Partial<Record<PatternId, number>>;
+  /** 見つけたひみつ（見つけた時刻） */
+  found: Partial<Record<SecretId, number>>;
+  /** 白紙のキャンバスに落としたしずくの数 */
+  drops: number;
+  /** みくじで出た色（0〜7） */
+  mikuji: number[];
+  /** 押した小物 */
+  toys: string[];
+  /** 鳴らしたバンダナ（0〜7） */
+  notes: number[];
+};
+
+const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [] };
+
+let state: Saved = EMPTY;
+let loaded = false;
+const subs = new Set<() => void>();
+
+function load(): Saved {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return EMPTY;
+    const v = JSON.parse(raw) as Partial<Saved>;
+    if (!v || typeof v !== "object") return EMPTY;
+    return {
+      ...EMPTY,
+      sound: v.sound === true,
+      every: v.every === true,
+      speed: v.speed === 0.6 || v.speed === 1.6 ? v.speed : 1,
+      seen: v.seen && typeof v.seen === "object" ? v.seen : {},
+      found: v.found && typeof v.found === "object" ? v.found : {},
+      drops: Number.isFinite(v.drops) ? Number(v.drops) : 0,
+      mikuji: Array.isArray(v.mikuji) ? v.mikuji.filter((x) => Number.isInteger(x)) : [],
+      toys: Array.isArray(v.toys) ? v.toys.filter((x) => typeof x === "string") : [],
+      notes: Array.isArray(v.notes) ? v.notes.filter((x) => Number.isInteger(x)) : [],
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+
+function current(): Saved {
+  if (!loaded && typeof window !== "undefined") {
+    loaded = true;
+    state = load();
+  }
+  return state;
+}
+
+/** いまの記録（画面の部品の中では useSaved を使う） */
+export const getSaved = current;
+
+/** 記録を変える（fn は新しい記録を返す） */
+export function update(fn: (s: Saved) => Saved) {
+  state = fn(current());
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* 残せないブラウザ（プライベートなど）でも、この画面のあいだは使える */
+  }
+  for (const f of subs) f();
+}
+
+function subscribe(f: () => void) {
+  subs.add(f);
+  // ほかのタブで変わったとき
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY) {
+      state = load();
+      f();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    subs.delete(f);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** 記録を読む（サーバーで描くときと、画面が動き出す前は、空の記録） */
+export function useSaved(): Saved {
+  return useSyncExternalStore(subscribe, current, () => EMPTY);
+}
+
+/* ───── 合図 ───── */
+
+export type PlayMode = "one" | "seq";
+export type StageEvent =
+  | { type: "play"; ids: PatternId[]; mode: PlayMode }
+  | { type: "toast"; title: string; sub?: string; color?: string }
+  | { type: "found"; id: SecretId };
+
+const listeners = new Set<(e: StageEvent) => void>();
+export function on(f: (e: StageEvent) => void) {
+  listeners.add(f);
+  return () => {
+    listeners.delete(f);
+  };
+}
+export function emit(e: StageEvent) {
+  for (const f of listeners) f(e);
+}
+
+/** 音を出す設定にしているなら、押したこのときに音の用意をする（押した中で呼ぶこと） */
+export function primeAudio() {
+  if (current().sound) unlockAudio();
+}
+
+/** 演出を流す（押したボタンから呼ぶ） */
+export function requestPlay(ids: PatternId[], mode: PlayMode = "one") {
+  primeAudio();
+  emit({ type: "play", ids, mode });
+}
+
+/** 音を出す・出さないを切りかえる（押した中で呼ぶ） */
+export function setSound(on: boolean) {
+  if (on && unlockAudio()) playNote({ n: 12, kind: "bell", v: 0.4 });
+  update((s) => ({ ...s, sound: on }));
+}
+
+/** ［開くたびに演出を見る］を切りかえる（サーバーは、クッキー hs-every を見て演出を出す） */
+export function setEvery(on: boolean, cookieName: string) {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = on ? `${cookieName}=1; path=/; max-age=31536000; SameSite=Lax${secure}` : `${cookieName}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  update((s) => ({ ...s, every: on }));
+}
+
+/** ひみつを見つけた（はじめてのときだけ知らせる） */
+export function unlock(id: SecretId) {
+  const s = current();
+  if (s.found[id]) return;
+  const found = { ...s.found, [id]: Date.now() };
+  update((x) => ({ ...x, found }));
+  const def = SECRETS.find((x) => x.id === id);
+  const n = Object.keys(found).length;
+  emit({ type: "found", id });
+  emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}` });
+}
+
+/** いくつ見つけたか */
+export const foundCount = (s: Saved) => SECRETS.filter((x) => s.found[x.id]).length;
+export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
+
+/** 演出を見た（始まったとき） */
+export function markSeen(id: PatternId) {
+  update((s) => ({ ...s, seen: { ...s.seen, [id]: (s.seen[id] ?? 0) + 1 } }));
+  unlock("first");
+  const s = current();
+  if (PUBLIC_PATTERNS.every((p) => (s.seen[p.id] ?? 0) > 0)) unlock("all8");
+}

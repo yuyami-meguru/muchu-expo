@@ -1,0 +1,30 @@
+/*
+ * 演出の中身（絵を描くプログラム）を、使うときに読みこむ（はじめのページを軽くするため、演出ごとに分けてある）
+ */
+import type { PatternId } from "./meta";
+import type { MakeScene } from "./types";
+
+const LOADERS: Record<PatternId, () => Promise<{ make: MakeScene }>> = {
+  nijimi: () => import("./nijimi"),
+  sumi: () => import("./sumi"),
+  shibori: () => import("./shibori"),
+  fubuki: () => import("./fubuki"),
+  dot: () => import("./dot"),
+  gosen: () => import("./gosen"),
+  page: () => import("./page"),
+  shabon: () => import("./shabon"),
+  arigato: () => import("./arigato"),
+};
+
+const cache = new Map<PatternId, Promise<MakeScene>>();
+
+/** 演出の作り方を読みこむ（2 回目からは読みこみ済みのものを返す。失敗したら次にもう一度読む） */
+export function loadPattern(id: PatternId): Promise<MakeScene> {
+  let p = cache.get(id);
+  if (!p) {
+    p = LOADERS[id]().then((m) => m.make);
+    p.catch(() => cache.delete(id));
+    cache.set(id, p);
+  }
+  return p;
+}
