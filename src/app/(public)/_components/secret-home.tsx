@@ -3,8 +3,12 @@ import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
+import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
+import { SecretMatch } from "./secret-match";
+import { SecretMenu } from "./secret-menu";
 import { SecretMikuji } from "./secret-mikuji";
+import { SecretMusicBox } from "./secret-musicbox";
 import { SecretNotebook } from "./secret-notebook";
 import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
@@ -36,7 +40,7 @@ export function SecretHome({
   deptCount: number;
   awardTitle: string;
   /** 開いたときに出す演出（出さないときは無し）。fromQr は館内の地図の QR から来たとき、gift は送られたリンク（?hs=）から来たとき */
-  opening?: { id: PatternId; fromQr: boolean; gift?: boolean };
+  opening?: { id: PatternId; fromQr: boolean; gift?: boolean; msg?: number };
 }) {
   // 次の日（11/29）のうちは「きのうは」、その先は「11 月 28 日は」
   const when = now < DAY_END + 86_400_000 ? "きのうは" : "11 月 28 日は";
@@ -79,8 +83,14 @@ export function SecretHome({
 
       <SecretTop awardTitle={awardTitle} />
 
+      {/* v0.34.0：遊び場のメニュー（それぞれの所へ飛ぶ） */}
+      <SecretMenu />
+
       {/* v0.32.0：白紙の演出の部屋（8 つの演出を、選んで・つづけて・何回でも） */}
       <SecretTheater />
+
+      {/* v0.34.0：白紙のメッセージカード（ことばと演出を選んで、リンクで送る） */}
+      <SecretCard />
 
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
@@ -105,12 +115,18 @@ export function SecretHome({
         </div>
       </section>
 
+      {/* v0.34.0：オルゴールをつくる（8 色のマスで曲を作る） */}
+      <SecretMusicBox />
+
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
       <SecretMikuji />
 
+      {/* v0.34.0：ドット絵あわせ（絵合わせのゲーム） */}
+      <SecretMatch />
+
       {/* あの日のきろく */}
-      <section className="hm-sec hm-sec--alt" aria-labelledby="hs-rec-h">
+      <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
         <div className="hm-wrap">
           <h2 id="hs-rec-h" className="hm-h2 px-title">
             あの日のきろく
