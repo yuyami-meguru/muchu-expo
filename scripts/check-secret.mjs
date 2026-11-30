@@ -134,6 +134,14 @@ check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフ
 check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
 check("ひみつのノート：ひみつは 20 こ、15 こで 9 つ目の演出", next.includes("ひみつが 20 こ") && next.includes("あと 15 こ見つけると"));
 check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
+// v0.32.1：演出をリンクで送る（/?hs=<演出>）・あの日から N 日
+const giftHome = await (await fetch(BASE + "/?hs=dot", { cache: "no-store", headers: cookieAt("hs-opened=1; hs-last=dot") })).text();
+check("送られたリンク（/?hs=dot）は、もう見ていても、その演出を出す", pat(giftHome) === "dot" && giftHome.includes("届いた演出「ドット」"), pat(giftHome));
+const giftSecret = await (await fetch(BASE + "/?hs=arigato", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
+check("ひみつの 9 つ目（arigato）はリンクで送れない", !giftSecret.includes('class="hs-open"'));
+check("演出のカードに［送る］（8 つ）", NAMES.every((x) => next.includes(`aria-label="「${x}」をリンクで送る"`)));
+check("表紙に「あの日から 1 日」（11/29）", next.includes("あの日から 1 日"));
+check("11/30 は「あの日から 2 日」、12/5 は「あの日から 1 週間」", (await get("/", at("2026-11-30T09:00:00+09:00"))).includes("あの日から 2 日") && later.includes("あの日から 1 週間"));
 
 // パンフの QR の転送（GitHub Pages の docs/）は、メニューを消す形（?solo=1）を付けない
 for (const dir of ["2f", "3f", "survey", "award"]) {

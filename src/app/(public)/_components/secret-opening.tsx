@@ -37,6 +37,8 @@ type Run = {
   i: number;
   mode: Mode;
   fromQr?: boolean;
+  /** 送られたリンク（/?hs=<演出>）から来た */
+  gift?: boolean;
   /** つづけてのとき、とちゅうで飛ばしていないか（白紙のマラソン） */
   clean: boolean;
   /** 手元（next dev）で確かめるときだけ：この時刻で絵を止める */
@@ -49,8 +51,8 @@ let playedHere = false;
 
 const hasCookie = (name: string) => new RegExp(`(?:^|;\\s*)${name}=1`).test(document.cookie);
 
-export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean } }) {
-  const [run, setRun] = useState<Run | null>(() => (auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, clean: true } : null));
+export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean; gift?: boolean } }) {
+  const [run, setRun] = useState<Run | null>(() => (auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, gift: auto.gift, clean: true } : null));
 
   // ひみつ：館内の地図の QR から来た・朝 5〜7 時に開いた（演出を出さないとき＝動きを減らす設定でも）
   const fromQr = !!auto?.fromQr;
@@ -126,7 +128,8 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       age = typeof anim?.currentTime === "number" ? anim.currentTime : 0;
       const every = hasCookie(OPENING_EVERY_COOKIE);
       // 開発中の React は効果を 2 回動かす（同じ紙で 2 回目なら、続けて動かす）
-      if (!started.current && ((playedHere && !every) || reduce || (hasCookie(OPENING_COOKIE) && !run.fromQr && !every) || age > 4400)) {
+      const always = every || !!run.gift;
+      if (!started.current && ((playedHere && !always) || reduce || (hasCookie(OPENING_COOKIE) && !run.fromQr && !always) || age > 4400)) {
         onDone("none");
         return;
       }
@@ -135,10 +138,11 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     playedHere = true;
     const secure = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${OPENING_COOKIE}=1; path=/; SameSite=Lax${secure}`;
-    // ?qr= はアドレスから消す（読みこみ直しや共有で、QR の印が残らないように）
+    // ?qr=・?hs= はアドレスから消す（読みこみ直しや共有で、QR・送られたリンクの印が残らないように）
     const url = new URL(location.href);
-    if (url.searchParams.has("qr")) {
+    if (url.searchParams.has("qr") || url.searchParams.has("hs")) {
       url.searchParams.delete("qr");
+      url.searchParams.delete("hs");
       history.replaceState(history.state, "", url.pathname + url.search + url.hash);
     }
     // 押したボタンに、あとで戻す（キーボードで使う人のため）
@@ -317,6 +321,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
           <span>白紙のページに、</span>
           <span>新しい物語が奏でられる。</span>
           {!auto && <small className="hs-open-name">{run.mode === "seq" ? `1 / ${n}　${meta.name}` : meta.name}</small>}
+          {auto && run.gift && <small className="hs-open-name">{`届いた演出「${meta.name}」`}</small>}
         </p>
       )}
       {!auto && (

@@ -160,6 +160,8 @@ export function unlock(id: SecretId) {
   const n = Object.keys(found).length;
   emit({ type: "found", id });
   emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}` });
+  // 全部見つけたとき
+  if (SECRETS.every((x) => found[x.id])) emit({ type: "toast", title: "ひみつのノート、コンプリート！", sub: `${SECRETS.length} こ、ぜんぶ見つけました。ありがとう！` });
 }
 
 /** いくつ見つけたか */
