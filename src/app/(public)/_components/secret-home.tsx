@@ -9,6 +9,7 @@ import { CountUp } from "./secret-count";
 import { DaysChip } from "./secret-days";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
+import { SecretMission } from "./secret-mission";
 import { SecretMikuji } from "./secret-mikuji";
 import { SecretMusicBox } from "./secret-musicbox";
 import { SecretRhythm } from "./secret-rhythm";
@@ -89,6 +90,9 @@ export function SecretHome({
 
       {/* v0.34.0：遊び場のメニュー（それぞれの所へ飛ぶ） */}
       <SecretMenu />
+
+      {/* v0.37.0：きょうのおねがい（毎日 3 つ。ぜんぶかなえると、夢中カプセルが +1 回） */}
+      <SecretMission />
 
       {/* v0.32.0：白紙の演出の部屋（8 つの演出を、選んで・つづけて・何回でも） */}
       <SecretTheater />

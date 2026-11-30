@@ -21,7 +21,7 @@ import { Pixels } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { DYES } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
-import { getSaved, primeAudio, unlock } from "./secret-store";
+import { getSaved, primeAudio, track, unlock } from "./secret-store";
 import "../secret-sky.css";
 
 /* ───── ドット絵（1 文字 = 1 マス。色の文字は components/pixel/sprites.tsx の PAL） ───── */
@@ -553,6 +553,7 @@ function Sky({ scene }: { scene: Scene }) {
     }
     ring("sun", 0);
     unlock("sky");
+    track("sky");
   };
   const tapMoon = () => {
     primeAudio();
@@ -562,6 +563,7 @@ function Sky({ scene }: { scene: Scene }) {
     bump("moon");
     ring("moon", next);
     unlock("sky");
+    track("sky");
   };
   const tapMan = () => {
     primeAudio();
@@ -571,12 +573,14 @@ function Sky({ scene }: { scene: Scene }) {
     bump("man");
     ring("man", next);
     unlock("sky");
+    track("sky");
   };
   const tapTree = () => {
     primeAudio();
     bump("tree");
     ring("tree", song.current++);
     unlock("sky");
+    track("sky");
   };
   const tapFlag = () => {
     primeAudio();
@@ -584,6 +588,7 @@ function Sky({ scene }: { scene: Scene }) {
     bump("burst");
     ring("flag", 0);
     unlock("sky");
+    track("sky");
   };
 
   const sunLabel = scene.hatsuhi ? "初日の出（押すと光る）" : eve ? "夕日（押すと光る）" : "お日さま（押すと光る）";

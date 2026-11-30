@@ -38,7 +38,7 @@ import { rgba, SCALE } from "./opening/util";
 import { currentBoxForRhythm, MINE_AT, RHYTHM_MINE_EVENT, RHYTHM_PLAY_EVENT, showSection, useBoxForRhythm, type BoxForRhythm } from "./secret-musicbox";
 import { DYES } from "./secret-paint-engine";
 import { audioReady, playNote } from "./secret-sound";
-import { getSaved, on, primeAudio, unlock, useSaved } from "./secret-store";
+import { getSaved, on, primeAudio, track, unlock, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import "../secret-rhythm.css";
 
@@ -987,6 +987,8 @@ function createGame(cv: HTMLCanvasElement, el: { score: HTMLElement; combo: HTML
     if (better) saveBest(mine ? { ...all, mine: score, mineSong: song.code } : { ...all, [level]: score });
     // じぶんの曲を、さいごまで遊んだ：ひみつ「自分の曲で」（2026-11-30「6 周目も足す」）
     if (mine) unlock("mysong");
+    // きょうのおねがい「夢中リズムを 1 曲さいごまで」（v0.37.0）
+    track("rhythm");
     const r: Result = { level, score, counts: [counts[0], counts[1], counts[2], counts[3]], total, maxCombo, acc, prev, better };
     if (!still && acc >= 0.45) {
       // 紙ふぶき（8 色）

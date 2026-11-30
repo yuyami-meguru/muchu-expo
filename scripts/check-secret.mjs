@@ -132,7 +132,7 @@ check("白いバンダナが楽器（8 枚のボタン・ドレミファソラ�
 check("バンダナの「もっと遊ぶ」（おてほん・録音・メロディを送る）", ["もっと遊ぶ", "おてほんを聞く", "録音する", "メロディを送る"].every((x) => next.includes(x)));
 check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフィー（押すと光る）", "ギター（押すと鳴る）", "王冠（押すと回る）", "ボール（押すとはねる）", "音符（押すと歌う）", "スケボー（押すと走る）"].every((x) => next.includes(`aria-label="${x}"`)) && /<button[^>]*class="hs-badge hs-badge-btn"/.test(next));
 check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
-check("ひみつのノート：ひみつは 32 こ、15 こで 9 つ目の演出", next.includes("ひみつが 32 こ") && next.includes("あと 15 こ見つけると"));
+check("ひみつのノート：ひみつは 33 こ、15 こで 9 つ目の演出", next.includes("ひみつが 33 こ") && next.includes("あと 15 こ見つけると"));
 // v0.33.0：3 周目（ユーザー「3 周目も足す」）
 check("部屋に［いっしょに奏でる］", next.includes("いっしょに奏でる"));
 check("バンダナに［まねっこメロディ］", next.includes("まねっこメロディ"));
@@ -153,6 +153,11 @@ check("ひみつのノートに 4 周目のひみつ（オルゴール職人・�
 check("夢中リズムの章と、ひみつ「リズム名人」", next.includes("夢中リズム") && next.includes("リズム名人"));
 // v0.36.0：6 周目（ユーザー「6 周目も足す」）
 check("夢中カプセルの章と、6 周目のひみつ（自分の曲で・夢中カプセル・ずかん半分）", next.includes("夢中カプセル") && ["自分の曲で", "ずかん半分"].every((x) => next.includes(x)));
+// v0.37.0：7 周目（ユーザー「7 周目も足す」）
+check("きょうのおねがいの章（メニューのすぐ下。日づけで決まる中身は、画面で読む）", next.includes('id="hs-ms-h"') && next.includes("毎日 3 つの") && next.indexOf('id="hs-ms-h"') > next.indexOf("遊び場のメニュー") && next.indexOf('id="hs-ms-h"') < next.indexOf('id="hs-th-h"') && next.includes("hs-ms-card is-wait"));
+check("ひみつのノートに「きょうのおねがい」、夢中カプセルに +1 回のこと", next.includes("きょうのおねがいを、3 つともかなえる") && next.includes("かなえた日は 4 回"));
+check("ひみつのノートに、認定証の予告（ぜんぶ 33 こで『夢中万博マスター』。はじめは あと 33 こ）", next.includes("ひみつの認定証") && next.includes("夢中万博マスター』の") && next.includes("あと <b>33</b> こ"));
+check("右下の［メニュー］は、はじめは出さない（inert）", /<button[^>]*class="hs-fab"[^>]*inert=""/.test(next) || /<button[^>]*inert=""[^>]*class="hs-fab"/.test(next));
 check("ひみつのノートに称号（はじめは「白紙のたまご」）", next.includes("いまの称号") && next.includes("白紙のたまご") && next.includes("白紙の見習い"));
 check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
 // v0.32.1：演出をリンクで送る（/?hs=<演出>）・あの日から N 日

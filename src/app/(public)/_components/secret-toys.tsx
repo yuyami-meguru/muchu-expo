@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Sprite, type SpriteName } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { playNote } from "./secret-sound";
-import { emit, getSaved, on, primeAudio, unlock, update } from "./secret-store";
+import { emit, getSaved, on, primeAudio, track, unlock, update } from "./secret-store";
 
 /*
  * ひみつのホームの表紙の小物（トロフィー・ギター・王冠・ボール・音符・スケボー）と「ひみつのホーム」の札を、押して遊べるように。
@@ -63,6 +63,7 @@ export function SecretToys() {
     primeAudio();
     sound(id);
     update((s) => (s.toys.includes(id) ? s : { ...s, toys: [...s.toys, id] }));
+    track("toys");
     // 見えている小物（スマホでは 4 つ）を、ぜんぶ押したら
     const shown = [...(box.current?.querySelectorAll<HTMLElement>("[data-toy]") ?? [])].filter((b) => getComputedStyle(b).display !== "none").map((b) => b.dataset.toy);
     const done = getSaved().toys;

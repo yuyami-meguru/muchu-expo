@@ -8,7 +8,7 @@ import type { Env, MakeScene, Scene } from "./opening/types";
 import { SCALE } from "./opening/util";
 import { audioReady, makeBus, playNote, scheduleNotes, type Bus } from "./secret-sound";
 import { CARD_MESSAGES } from "./secret-card-data";
-import { emit, getSaved, markSeen, on, primeAudio, recordVisit, syncEveryCookie, unlock } from "./secret-store";
+import { emit, getSaved, markSeen, on, primeAudio, recordVisit, syncEveryCookie, track, unlock } from "./secret-store";
 import { countUp } from "./secret-together";
 
 /*
@@ -234,6 +234,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       if (sparks.length > 40) sparks.shift();
       if (getSaved().sound) playNote({ n: SCALE[k] + (y < H / 2 ? 12 : 0), kind: "box", v: 0.55 });
       if (++jamTaps >= JAM_GOAL) unlock("jam");
+      track("jam");
     };
     const drawSparks = (now: number) => {
       for (let i = sparks.length - 1; i >= 0; i--) {

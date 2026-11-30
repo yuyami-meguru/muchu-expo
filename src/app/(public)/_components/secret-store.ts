@@ -37,9 +37,11 @@ export type Saved = {
   copyBest: number;
   /** このページに来た日（その端末の日づけ YYYY-MM-DD。新しい 60 日ぶん。v0.34.0 の毎日のスタンプ） */
   days: string[];
+  /** きょうのおねがい（v0.37.0）：その日の進み（day がちがえば、きょうは 0 から） */
+  mission: { day: string; prog: Partial<Record<MissionKind, number>>; done: boolean };
 };
 
-const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [] };
+const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [], mission: { day: "", prog: {}, done: false } };
 
 let state: Saved = EMPTY;
 let loaded = false;
@@ -64,6 +66,10 @@ function load(): Saved {
       notes: Array.isArray(v.notes) ? v.notes.filter((x) => Number.isInteger(x)) : [],
       copyBest: Number.isInteger(v.copyBest) ? Number(v.copyBest) : 0,
       days: Array.isArray(v.days) ? v.days.filter((x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60) : [],
+      mission:
+        v.mission && typeof v.mission === "object" && typeof v.mission.day === "string"
+          ? { day: v.mission.day, prog: v.mission.prog && typeof v.mission.prog === "object" ? v.mission.prog : {}, done: v.mission.done === true }
+          : { day: "", prog: {}, done: false },
     };
   } catch {
     return EMPTY;
@@ -120,7 +126,9 @@ export type PlayMode = "one" | "seq" | "jam";
 export type StageEvent =
   | { type: "play"; ids: PatternId[]; mode: PlayMode; msg?: number }
   | { type: "toast"; title: string; sub?: string; color?: string }
-  | { type: "found"; id: SecretId };
+  | { type: "found"; id: SecretId }
+  /** きょうのおねがいを、ぜんぶかなえた（夢中カプセルが +1 回） */
+  | { type: "mission" };
 
 const listeners = new Set<(e: StageEvent) => void>();
 export function on(f: (e: StageEvent) => void) {
@@ -201,8 +209,79 @@ export function unlock(id: SecretId) {
 export const foundCount = (s: Saved) => SECRETS.filter((x) => s.found[x.id]).length;
 export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
 
+/* ───── きょうのおねがい（v0.37.0。2026-11-30 ユーザー「7 周目も足す」） ─────
+ * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
+ * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
+ */
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys";
+export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string }[] = [
+  { kind: "mikuji", need: 1, text: "夢中いろみくじを引く", href: "#hs-mk-h" },
+  { kind: "capsule", need: 1, text: "夢中カプセルを引く", href: "#hs-cp-h" },
+  { kind: "notes", need: 8, text: "白いバンダナを 8\u00a0回鳴らす", href: "#hs-band-h" },
+  { kind: "drops", need: 10, text: "キャンバスに 10\u00a0しずく落とす", href: "#hs-paint-h" },
+  { kind: "plays", need: 2, text: "白紙の演出を 2\u00a0つ見る", href: "#hs-th-h" },
+  { kind: "rhythm", need: 1, text: "夢中リズムを 1\u00a0曲さいごまで", href: "#hs-rh-h" },
+  { kind: "match", need: 1, text: "ドット絵あわせを 1\u00a0回クリア", href: "#hs-mt-h" },
+  { kind: "box", need: 1, text: "オルゴールで曲を鳴らす", href: "#hs-mb-h" },
+  { kind: "copy", need: 3, text: "まねっこメロディで 3\u00a0回せいかい", href: "#hs-band-h" },
+  { kind: "jam", need: 10, text: "いっしょに奏でるで 10\u00a0回押す", href: "#hs-th-h" },
+  { kind: "sky", need: 1, text: "いちばん上の空の飾りを押す", href: "#hs-title" },
+  { kind: "toys", need: 3, text: "いちばん上の小物を 3\u00a0回押す", href: "#hs-title" },
+];
+/** その日のおねがい 3 つ（日づけから決まる。重いゲーム 2 つ＝夢中リズム・ドット絵あわせ は、1 日に 1 つまで） */
+export function missionsOf(day: string) {
+  let h = 2166136261;
+  for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 16777619);
+  const r = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const left = [...MISSION_DEFS];
+  const out: typeof MISSION_DEFS = [];
+  while (out.length < 3 && left.length) {
+    const m = left.splice(Math.floor(r() * left.length), 1)[0];
+    if ((m.kind === "rhythm" || m.kind === "match") && out.some((x) => x.kind === "rhythm" || x.kind === "match")) continue;
+    out.push(m);
+  }
+  return out;
+}
+/** きょうのおねがいを、ぜんぶかなえたか（夢中カプセルの +1 回に使う） */
+export const missionBonus = () => {
+  const m = current().mission;
+  return m.day === todayKey() && m.done;
+};
+/** 遊びが「1 つした」を知らせる（きょうのおねがいに入っていなければ、なにもしない） */
+export function track(kind: MissionKind, n = 1) {
+  if (typeof window === "undefined" || n <= 0) return;
+  const day = todayKey();
+  const defs = missionsOf(day);
+  const def = defs.find((d) => d.kind === kind);
+  if (!def) return;
+  const was = current().mission;
+  const m = was.day === day ? was : { day, prog: {}, done: false };
+  const have = m.prog[kind] ?? 0;
+  // かなえたおねがいは、もう数えない（いっしょに奏でるなどで、押すたびに記録を書かないように）
+  if (m.done || have >= def.need) return;
+  const prog = { ...m.prog, [kind]: Math.min(def.need, have + n) };
+  const done = defs.every((d) => (prog[d.kind] ?? 0) >= d.need);
+  update((s) => ({ ...s, mission: { day, prog, done } }));
+  if (!done) {
+    // 1 つかなえたとき（おねがいの札は、ページの上のほう。遊んでいる所で知らせる）
+    if ((prog[kind] ?? 0) >= def.need) {
+      const k = defs.filter((d) => (prog[d.kind] ?? 0) >= d.need).length;
+      emit({ type: "toast", title: `きょうのおねがい、1 つかなえました（${k} / ${defs.length}）`, sub: def.text, color: "#f7d03a" });
+    }
+    return;
+  }
+  emit({ type: "mission" });
+  emit({ type: "toast", title: "きょうのおねがい、ぜんぶかなえました！", sub: "夢中カプセルが、きょうはもう 1 回引けます", color: "#f7d03a" });
+  unlock("mission");
+}
+
 /** 演出を見た（始まったとき） */
 export function markSeen(id: PatternId) {
+  track("plays");
   update((s) => ({ ...s, seen: { ...s.seen, [id]: (s.seen[id] ?? 0) + 1 } }));
   unlock("first");
   const s = current();

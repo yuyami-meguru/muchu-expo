@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Sprite } from "@/components/pixel/sprites";
+import { SecretCert } from "./secret-cert";
 import { SECRETS, SECRET_TOTAL, titleOf, UNLOCK_AT } from "./secret-found";
 import { foundCount, todayKey, update, useSaved } from "./secret-store";
 
@@ -67,6 +68,8 @@ export function SecretNotebook() {
             );
           })}
         </ol>
+        {/* v0.37.0：ぜんぶ見つけた人の認定証（secret-cert.tsx） */}
+        <SecretCert />
         <ResetNote />
       </div>
     </section>
@@ -143,7 +146,7 @@ function ResetNote() {
     clearTimeout(t.current);
     setAsk(false);
     // 来た日のスタンプも白紙に（残すと、次に開いたときにすぐ「また来たよ」が付く）
-    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [] }));
+    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [], mission: { day: "", prog: {}, done: false } }));
   };
   return (
     <p className="hs-nb-reset">
