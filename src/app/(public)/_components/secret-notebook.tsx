@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Sprite } from "@/components/pixel/sprites";
 import { SECRETS, SECRET_TOTAL, UNLOCK_AT } from "./secret-found";
-import { foundCount, update, useSaved } from "./secret-store";
+import { foundCount, todayKey, update, useSaved } from "./secret-store";
 
 /*
  * ひみつのノート：ひみつのホームにかくれている「ひみつ」の一覧と、見つけた数。
@@ -43,6 +43,7 @@ export function SecretNotebook() {
             <b>{n}</b> / {SECRET_TOTAL}
           </p>
         </div>
+        <VisitStamps days={saved.days} />
         <p className={open9 ? "hs-nb-next is-open" : "hs-nb-next"}>
           {open9 ? "9 つ目の演出が開きました！ 白紙の演出の、いちばん下にあります。" : `あと ${UNLOCK_AT - n} こ見つけると、9 つ目の演出が開きます。`}
         </p>
@@ -68,6 +69,49 @@ export function SecretNotebook() {
         <ResetNote />
       </div>
     </section>
+  );
+}
+
+const DYES = ["#e2453c", "#f39a2b", "#f7d03a", "#5fbe85", "#7fd0f5", "#3b5cc4", "#8e7cf0", "#ee82b4"];
+
+/**
+ * 毎日のスタンプ（v0.34.0）：このページに来た日に、スタンプ（色のついたバンダナ）。きょうから 14 日前まで。
+ * ちがう日に 3 回来ると、ひみつ「また来たよ」（secret-store.ts の recordVisit）
+ */
+const noop = () => () => {};
+/** 画面（ブラウザ）で動いているか。サーバーで描くときは false（日づけはその端末の時計で数えるため、サーバーでは出さない） */
+const useIsClient = () => useSyncExternalStore(noop, () => true, () => false);
+const daysBack = (k: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - k);
+  return d;
+};
+
+function VisitStamps({ days }: { days: string[] }) {
+  const client = useIsClient();
+  if (!client) return <div className="hs-stamps" aria-hidden="true" />;
+  const list = Array.from({ length: 14 }, (_, k) => {
+    const d = daysBack(13 - k);
+    return { key: todayKey(d), label: `${d.getMonth() + 1}/${d.getDate()}`, isToday: k === 13 };
+  });
+  return (
+    <div className="hs-stamps">
+      <p className="hs-stamps-t">
+        来た日のスタンプ<span>{`（これまでに ${days.length} 日）`}</span>
+      </p>
+      <ol className="hs-stamps-list">
+        {list.map((x, k) => {
+          const got = days.includes(x.key);
+          return (
+            <li key={x.key} className={`${got ? "is-got" : ""}${x.isToday ? " is-today" : ""}`}>
+              <Sprite name="bandana" size={26} style={{ color: got ? DYES[k % 8] : "#ffffff" }} />
+              <span>{x.label}</span>
+              <span className="sr-only">{got ? "来た" : "来ていない"}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

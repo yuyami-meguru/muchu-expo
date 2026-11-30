@@ -7,7 +7,8 @@ import { isPatternId, patternOf, type PatternId } from "./opening/meta";
 import type { Env, MakeScene, Scene } from "./opening/types";
 import { SCALE } from "./opening/util";
 import { audioReady, makeBus, playNote, scheduleNotes, type Bus } from "./secret-sound";
-import { getSaved, markSeen, on, primeAudio, syncEveryCookie, unlock } from "./secret-store";
+import { CARD_MESSAGES } from "./secret-card-data";
+import { getSaved, markSeen, on, primeAudio, recordVisit, syncEveryCookie, unlock } from "./secret-store";
 import { countUp } from "./secret-together";
 
 /*
@@ -50,6 +51,8 @@ type Run = {
   fromQr?: boolean;
   /** 送られたリンク（/?hs=<演出>）から来た */
   gift?: boolean;
+  /** 白紙のメッセージカードのことば（secret-card-data.ts の番号。白紙に、いつもの文の代わりに出す） */
+  msg?: number;
   /** つづけてのとき、とちゅうで飛ばしていないか（白紙のマラソン） */
   clean: boolean;
   /** 手元（next dev）で確かめるときだけ：この時刻で絵を止める */
@@ -67,28 +70,33 @@ const hasCookie = (name: string) => new RegExp(`(?:^|;\\s*)${name}=1`).test(docu
 /** 押したものとして数えないキー（Shift・⌘ などだけ。アプリの切りかえやスクショの操作） */
 const MODIFIERS = new Set(["Shift", "Meta", "Control", "Alt", "AltGraph", "CapsLock", "Fn", "OS", "Hyper", "Super"]);
 
-export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean; gift?: boolean } }) {
-  const [run, setRun] = useState<Run | null>(() => (auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, gift: auto.gift, clean: true } : null));
+export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean; gift?: boolean; msg?: number } }) {
+  const [run, setRun] = useState<Run | null>(() =>
+    auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, gift: auto.gift, msg: auto.msg, clean: true } : null,
+  );
 
   // ひみつ：館内の地図の QR から来た・朝 5〜7 時に開いた（演出を出さないとき＝動きを減らす設定でも）。
   // 知らせ（secret-toast.tsx）が聞く準備をしてから送る。［開くたびに］のクッキーも書き直す（Safari は 7 日で消すため）
   const fromQr = !!auto?.fromQr;
+  const hasCard = auto?.msg !== undefined;
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (fromQr) unlock("qr");
       const h = new Date().getHours();
       if (h >= 5 && h < 7) unlock("early");
       syncEveryCookie(OPENING_EVERY_COOKIE);
+      recordVisit();
+      if (hasCard) unlock("card");
     }, 0);
     return () => clearTimeout(t);
-  }, [fromQr]);
+  }, [fromQr, hasCard]);
 
   // ［もう一度見る］など
   useEffect(
     () =>
       on((e) => {
         if (e.type !== "play" || !e.ids.length) return;
-        setRun({ key: ++playNo, ids: e.ids, i: 0, mode: e.mode, clean: true });
+        setRun({ key: ++playNo, ids: e.ids, i: 0, mode: e.mode, clean: true, msg: e.msg });
       }),
     [],
   );
@@ -139,11 +147,12 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // ?qr=・?hs= はアドレスから消す（読みこみ直しや共有で、QR・送られたリンクの印が残らないように。演出を出さないときも）
+    // ?qr=・?hs=・?m= はアドレスから消す（読みこみ直しや共有で、QR・送られたリンクの印が残らないように。演出を出さないときも）
     const url = new URL(location.href);
-    if (url.searchParams.has("qr") || url.searchParams.has("hs")) {
+    if (url.searchParams.has("qr") || url.searchParams.has("hs") || url.searchParams.has("m")) {
       url.searchParams.delete("qr");
       url.searchParams.delete("hs");
+      url.searchParams.delete("m");
       history.replaceState(history.state, "", url.pathname + url.search + url.hash);
     }
     const cv = el.querySelector("canvas");
@@ -449,7 +458,9 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       () => fadeOut("none"),
     );
     document.cookie = `${OPENING_LAST_COOKIE}=${id}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-    const wait = run.freeze !== undefined ? 0 : auto ? Math.max(0, PHRASE_AUTO - age) : run.mode === "seq" && run.i > 0 ? PHRASE_NEXT : PHRASE_ONE;
+    // メッセージカードは、ことばを読めるように長めに見せる
+    const msgWait = run.msg !== undefined ? 1100 : 0;
+    const wait = run.freeze !== undefined ? 0 : (auto ? Math.max(0, PHRASE_AUTO - age) : run.mode === "seq" && run.i > 0 ? PHRASE_NEXT : PHRASE_ONE) + msgWait;
     timer = window.setTimeout(() => {
       phraseOk = true;
       tryBegin();
@@ -480,6 +491,11 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
             {run.i + 1} / {n}
           </span>
           <span>{meta.name}</span>
+        </p>
+      ) : run.msg !== undefined && CARD_MESSAGES[run.msg] ? (
+        <p className="hs-open-t hs-open-t--card">
+          <small className="hs-open-name">{auto ? "メッセージカードが届きました" : "メッセージカード（ためしに見ています）"}</small>
+          <span className="hs-open-msg">{CARD_MESSAGES[run.msg]}</span>
         </p>
       ) : (
         <p className="hs-open-t">

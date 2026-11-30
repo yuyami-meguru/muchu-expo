@@ -35,9 +35,11 @@ export type Saved = {
   notes: number[];
   /** まねっこメロディの、いちばん長く続いた数（v0.33.0） */
   copyBest: number;
+  /** このページに来た日（その端末の日づけ YYYY-MM-DD。新しい 60 日ぶん。v0.34.0 の毎日のスタンプ） */
+  days: string[];
 };
 
-const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0 };
+const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [] };
 
 let state: Saved = EMPTY;
 let loaded = false;
@@ -61,6 +63,7 @@ function load(): Saved {
       toys: Array.isArray(v.toys) ? v.toys.filter((x) => typeof x === "string") : [],
       notes: Array.isArray(v.notes) ? v.notes.filter((x) => Number.isInteger(x)) : [],
       copyBest: Number.isInteger(v.copyBest) ? Number(v.copyBest) : 0,
+      days: Array.isArray(v.days) ? v.days.filter((x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60) : [],
     };
   } catch {
     return EMPTY;
@@ -115,7 +118,7 @@ export function useSaved(): Saved {
 /** one：1 つ見る・seq：つづけて見る・jam：いっしょに奏でる（押すと光と音。押しても終わらない） */
 export type PlayMode = "one" | "seq" | "jam";
 export type StageEvent =
-  | { type: "play"; ids: PatternId[]; mode: PlayMode }
+  | { type: "play"; ids: PatternId[]; mode: PlayMode; msg?: number }
   | { type: "toast"; title: string; sub?: string; color?: string }
   | { type: "found"; id: SecretId };
 
@@ -136,9 +139,22 @@ export function primeAudio() {
 }
 
 /** 演出を流す（押したボタンから呼ぶ） */
-export function requestPlay(ids: PatternId[], mode: PlayMode = "one") {
+export function requestPlay(ids: PatternId[], mode: PlayMode = "one", msg?: number) {
   primeAudio();
-  emit({ type: "play", ids, mode });
+  emit({ type: "play", ids, mode, msg });
+}
+
+/** その端末の今日の日づけ（YYYY-MM-DD） */
+export function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** 来た日を記録する（1 日 1 回。ちがう日に 3 回来たら、ひみつ「また来たよ」）。v0.34.0 */
+export function recordVisit() {
+  const day = todayKey();
+  const s = current();
+  if (!s.days.includes(day)) update((x) => ({ ...x, days: [...x.days, day].slice(-60) }));
+  if (current().days.length >= 3) unlock("days3");
 }
 
 /** 音を出す・出さないを切りかえる（押した中で呼ぶ） */
