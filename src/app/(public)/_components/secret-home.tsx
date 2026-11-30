@@ -5,10 +5,12 @@ import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
 import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
+import { DaysChip } from "./secret-days";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
 import { SecretMikuji } from "./secret-mikuji";
 import { SecretMusicBox } from "./secret-musicbox";
+import { SecretRhythm } from "./secret-rhythm";
 import { SecretNotebook } from "./secret-notebook";
 import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
@@ -72,7 +74,8 @@ export function SecretHome({
               土<span className="sr-only">曜日</span>
             </span>
             <span className="hs-when-t">ぶじに終わりました</span>
-            <span className="hs-days">{daysText}</span>
+            {/* 押すと、終わってからの時間が秒まで動く（secret-days.tsx） */}
+            <DaysChip text={daysText} closeAt={CLOSE_AT} />
           </p>
           <div className="hs-letter">
             <p className="hs-letter-t">{when}、エンカレ夢中万博に来てくださり、ありがとうございました。</p>
@@ -117,6 +120,9 @@ export function SecretHome({
 
       {/* v0.34.0：オルゴールをつくる（8 色のマスで曲を作る） */}
       <SecretMusicBox />
+
+      {/* v0.35.0：夢中リズム（落ちてくる音に合わせて押す） */}
+      <SecretRhythm />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />

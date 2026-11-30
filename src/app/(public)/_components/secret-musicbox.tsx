@@ -26,7 +26,7 @@ import {
 } from "react";
 import { Pixels } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
-import { playNote } from "./secret-sound";
+import { audioReady, playNote } from "./secret-sound";
 import { emit, getSaved, on, primeAudio, unlock, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import "../secret-musicbox.css";
@@ -84,6 +84,8 @@ let box: Box = EMPTY;
 let loaded = false;
 /** 届いた曲を開く前の、自分の曲（［自分の曲にもどす］で使う） */
 let mine: Box | null = null;
+/** 届いた曲の知らせ（ページを行き来しても消えないよう、部品の外にも持つ。v0.35.0 の見直し） */
+let giftInfo: { notes: number; back: boolean } | null = null;
 const subs = new Set<() => void>();
 
 function readBox(): Box {
@@ -217,7 +219,8 @@ function runBox(grid: HTMLElement, onLoop: () => void) {
       const s = step;
       const at = next;
       const mask = box.steps[s];
-      if (mask && getSaved().sound) {
+      // 音が止まっているとき（iPhone で電話が来た など）は、予約しない（戻ったときに一度に鳴らないように。v0.35.0 の見直し）
+      if (mask && getSaved().sound && audioReady()) {
         const delay = Math.max(0, (at - performance.now()) / 1000);
         const v = bits(mask) > 2 ? 0.4 : 0.55;
         for (let r = 0; r < ROWS; r++) if ((mask >> r) & 1) playNote({ n: SCALE[r], kind: "box", v }, undefined, undefined, delay);
@@ -276,7 +279,11 @@ export function SecretMusicBox() {
   const { sound } = useSaved();
   const [playing, setPlaying] = useState(false);
   /** 届いた曲（notes は音の数、back は［自分の曲にもどす］を出すか） */
-  const [gift, setGift] = useState<{ notes: number; back: boolean } | null>(null);
+  const [gift, setGiftState] = useState<{ notes: number; back: boolean } | null>(() => giftInfo);
+  const setGift = (g: { notes: number; back: boolean } | null) => {
+    giftInfo = g;
+    setGiftState(g);
+  };
   /** ［もとにもどす］で返す曲（白紙にもどした・おまかせにした、その前） */
   const [undo, setUndo] = useState<Box | null>(null);
   /** キーボードで動いているマス（拍 × 8 ＋ 音）。はじめは左上（1 拍目の高いド） */

@@ -185,7 +185,8 @@ export function unlock(id: SecretId) {
   const found = { ...s.found, [id]: Date.now() };
   update((x) => ({ ...x, found }));
   const def = SECRETS.find((x) => x.id === id);
-  const n = Object.keys(found).length;
+  // 数えるのは、いまのノートにあるひみつだけ（前の版の知らない印は数えない。foundCount と同じ）
+  const n = SECRETS.filter((x) => found[x.id]).length;
   emit({ type: "found", id });
   emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}` });
   // 全部見つけたとき

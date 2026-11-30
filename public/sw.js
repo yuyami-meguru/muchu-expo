@@ -183,7 +183,10 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate" && PUBLIC_PAGE.test(url.pathname)) {
     const key = pageKey(url);
     const plain = new URL(url.pathname, self.location.origin).toString();
-    event.respondWith(networkFirst(req, key, key === plain ? null : plain, OFFLINE_URL, 4000));
+    // v0.35.0：1 回だけのリンク（届いた演出・メッセージカード ?hs=&m=、館内の地図の QR ?qr=）の答えは、保存しない
+    // （「/」として保存すると、電波が弱いときやオフラインでふつうに開いたときにも、カードがまた出てしまう）
+    const once = ["hs", "m", "qr"].some((k) => url.searchParams.has(k));
+    event.respondWith(networkFirst(req, key, key === plain ? null : plain, OFFLINE_URL, 4000, once));
     return;
   }
   if (req.mode === "navigate") {
@@ -218,8 +221,9 @@ async function saved(cacheName, key, alt) {
  * 通信を先に。waitMs 待っても返事がない・サーバーの不具合（5xx）のときは、前に保存したものがあればそれを出す。
  * 保存したものが無ければ、通信の返事を待つ（それも失敗したら fallbackUrl）
  */
-async function networkFirst(req, key, alt, fallbackUrl, waitMs) {
+async function networkFirst(req, key, alt, fallbackUrl, waitMs, noStore = false) {
   const net = fetch(req).then(async (res) => {
+    if (noStore) return res;
     const c = await caches.open(PAGES).catch(() => null);
     if (c) await store(c, key, res);
     return res;
