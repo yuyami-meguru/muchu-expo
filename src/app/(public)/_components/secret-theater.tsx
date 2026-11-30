@@ -97,6 +97,18 @@ export function SecretTheater() {
           <button type="button" className="hm-btn" onClick={() => requestPlay(PUBLIC_PATTERNS.map((p) => p.id), "seq")}>
             8 つつづけて見る
           </button>
+          {/* v0.33.0：いっしょに奏でる（演出を見ながら押すと、押した所に光と音） */}
+          <button
+            type="button"
+            className="hm-btn hs-jam-btn"
+            onClick={() => {
+              const id = pickPattern(lastPick, Math.random(), open9 ? PATTERNS : PUBLIC_PATTERNS);
+              lastPick = id;
+              requestPlay([id], "jam");
+            }}
+          >
+            いっしょに奏でる
+          </button>
           <SoundSwitch />
         </div>
         <div className="hs-speed" role="group" aria-label="演出のはやさ">

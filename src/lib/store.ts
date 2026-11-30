@@ -31,6 +31,7 @@ import { PLACE_KINDS, TONES, type Area, type Dept, type Kind, type MenuItem, typ
  *   muchu:log    リスト（変更の記録。新しい順に 500 件まで。LogEntry の JSON）
  *   muchu:survey リスト（アンケートの回答。新しい順に 20000 件まで。SurveyAnswer の JSON）
  *   muchu:survey-removed リスト（1 件ずつ消した回答の控え。新しい順に 500 件まで。まちがえて消したときに戻せるように）
+ *   muchu:secret-count ハッシュ（v0.33.0 みんなの数。plays・drops・notes・mikuji → ひみつのホームで、みんながした数の合計。数だけで、だれがしたかは残さない）
  *   muchu:set:○○ 文字の設定（muchu:set:surveyOpen＝"1"/"0" など。表示の時期 phase は v0.12.0 から「during|時刻」の形もある：ops.ts）
  *   muchu:seeded はじめのデータを入れたかどうか（部門は v0.4.0 から。muchu:seeded:dept）
  *
@@ -65,6 +66,8 @@ interface Backend {
   /** ハッシュに書く（いくつ書いても 1 回でまとめて書く＝途中でほかの人の書き込みが混ざらない） */
   hset(table: string, values: Record<string, string>): Promise<void>;
   hdel(table: string, ids: string[]): Promise<void>;
+  /** ハッシュの欄の数を足す（v0.33.0。いくつ足しても 1 回の通信。Upstash の回数は足す欄の数だけ） */
+  hincr(table: string, values: Record<string, number>): Promise<void>;
   hgetall(table: string): Promise<Record<string, string>>;
   /** ハッシュの 1 件だけ読む（全部読むより安い） */
   hget(table: string, id: string): Promise<string | null>;
@@ -143,6 +146,14 @@ class RedisBackend implements Backend {
   async hdel(table: string, ids: string[]) {
     if (!ids.length) return;
     await this.r.hdel(`muchu:${table}`, ...ids);
+  }
+  async hincr(table: string, values: Record<string, number>) {
+    const add = Object.entries(values).filter(([, n]) => Number.isSafeInteger(n) && n !== 0);
+    if (!add.length) return;
+    // 欄ごとの HINCRBY を 1 回の通信にまとめる（HINCRBY は Redis の中で足すので、何人が同時に足しても数がずれない）
+    const p = this.r.pipeline();
+    for (const [k, n] of add) p.hincrby(`muchu:${table}`, k, n);
+    await p.exec();
   }
   async hgetall(table: string) {
     return toTable(await this.r.hgetall(`muchu:${table}`));
@@ -264,6 +275,15 @@ class FileBackend implements Backend {
     for (const id of ids) delete t[id];
     this.save();
   }
+  async hincr(table: string, values: Record<string, number>) {
+    if (!this.writable) throw new StoreNotReady();
+    const t = this.table(table);
+    for (const [k, n] of Object.entries(values)) {
+      if (!Number.isSafeInteger(n) || n === 0) continue;
+      t[k] = String((Number.parseInt(t[k] ?? "", 10) || 0) + n);
+    }
+    this.save();
+  }
   async hgetall(table: string) {
     return { ...this.table(table) };
   }
@@ -338,14 +358,14 @@ class FileBackend implements Backend {
 }
 
 // 開発中の作り直し（HMR）で古い形の保存先が残らないよう、形を変えたら名前の数字を上げる
-// （V11：readTables を足した。V17：flagOnce を足した。V19：表 omap（外の配置）を足した。V31：remove を足した。手元の中身は .data/dev.json から読み直すので消えない）
-const g = globalThis as unknown as { __muchuBackendV31?: Backend };
+// （V11：readTables を足した。V17：flagOnce を足した。V19：表 omap（外の配置）を足した。V31：remove を足した。V33：hincr を足した。手元の中身は .data/dev.json から読み直すので消えない）
+const g = globalThis as unknown as { __muchuBackendV33?: Backend };
 function backend(): Backend {
-  if (!g.__muchuBackendV31) {
+  if (!g.__muchuBackendV33) {
     const env = redisEnv();
-    g.__muchuBackendV31 = env ? new RedisBackend(env.url, env.token) : new FileBackend(process.env.NODE_ENV !== "production");
+    g.__muchuBackendV33 = env ? new RedisBackend(env.url, env.token) : new FileBackend(process.env.NODE_ENV !== "production");
   }
-  return g.__muchuBackendV31;
+  return g.__muchuBackendV33;
 }
 
 /** 保存先につながっていて書き換えができるか（本番で Upstash が未設定なら false） */
@@ -2021,6 +2041,37 @@ export async function removeHash(name: string, ids: string[]) {
   const m = mem();
   m.hashes.delete(name);
   m.hashGen++;
+}
+
+/* ───── みんなの数（v0.33.0。ひみつのホームで、みんなが見た演出・落としたしずく・鳴らしたバンダナ・引いたみくじの合計） ─────
+ * 2026-11-30 ユーザー「3 周目も足す」。ハッシュ muchu:secret-count（欄 → 数の文字）。数だけで、だれがしたかは残さない。
+ * 窓口は app/api/secret/count/route.ts、画面は (public)/_components/secret-together.tsx
+ */
+export const SECRET_COUNT_KEYS = ["plays", "drops", "notes", "mikuji"] as const;
+export type SecretCountKey = (typeof SECRET_COUNT_KEYS)[number];
+export type SecretCounts = Record<SecretCountKey, number>;
+const SECRET_COUNT_TABLE = "secret-count";
+
+/** みんなの数に足す（0 の欄は足さない。Upstash の回数は、足す欄の数だけ（1〜4 回）を 1 回の通信で） */
+export async function addSecretCounts(delta: Partial<SecretCounts>) {
+  guard();
+  const values: Record<string, number> = {};
+  for (const k of SECRET_COUNT_KEYS) {
+    const n = delta[k];
+    if (typeof n === "number" && Number.isSafeInteger(n) && n > 0) values[k] = n;
+  }
+  if (Object.keys(values).length) await backend().hincr(SECRET_COUNT_TABLE, values);
+}
+
+/** みんなの数を読む（HGETALL 1 回）。無い欄・数でない値は 0 */
+export async function readSecretCounts(): Promise<SecretCounts> {
+  const t = await backend().hgetall(SECRET_COUNT_TABLE);
+  const out: SecretCounts = { plays: 0, drops: 0, notes: 0, mikuji: 0 };
+  for (const k of SECRET_COUNT_KEYS) {
+    const n = Number.parseInt(t[k] ?? "", 10);
+    if (Number.isSafeInteger(n) && n > 0) out[k] = n;
+  }
+  return out;
 }
 
 /* ───── 当日の動き（営業の状態・売り切れ・お知らせの切り替え。振り返りと来年の仕込みの参考に） ───── */

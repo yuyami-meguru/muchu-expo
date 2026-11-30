@@ -85,7 +85,7 @@ function ResetNote() {
     }
     clearTimeout(t.current);
     setAsk(false);
-    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [] }));
+    update((s) => ({ ...s, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0 }));
   };
   return (
     <p className="hs-nb-reset">

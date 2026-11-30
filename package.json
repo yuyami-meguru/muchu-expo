@@ -1,6 +1,6 @@
 {
   "name": "muchu-expo",
-  "version": "0.32.2",
+  "version": "0.33.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3470",
@@ -15,7 +15,8 @@
     "check:radio": "node scripts/check-radio.mjs",
     "check:live": "node scripts/check-live.mjs",
     "check:map": "node scripts/check-map.mjs",
-    "check:secret": "node scripts/check-secret.mjs"
+    "check:secret": "node scripts/check-secret.mjs",
+    "check:together": "node scripts/check-together.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.35.0",

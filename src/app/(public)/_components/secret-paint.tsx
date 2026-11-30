@@ -16,6 +16,7 @@ import { SCALE } from "./opening/util";
 import { COLOR_NAMES, createPaint, DYES, NOTE_NAMES, PAINT_COLOR_EVENT, type PaintEngine, type RainDrop } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
 import { emit, getSaved, primeAudio, unlock, update, useSaved } from "./secret-store";
+import { countUp } from "./secret-together";
 import "../secret-play.css";
 
 const CAPTION = "エンカレ夢中万博 2026.11.28";
@@ -35,6 +36,8 @@ const MILESTONES = [
 /** 落としたしずくの数を記録に足す（30 で、ひみつ「白紙の画家」。100・300・1000 で知らせ） */
 function saveDrops(n: number) {
   if (n <= 0) return;
+  // v0.33.0：みんなの数にも足す（secret-together.tsx）
+  countUp("drops", n);
   const before = getSaved().drops;
   update((s) => ({ ...s, drops: s.drops + n }));
   const after = before + n;

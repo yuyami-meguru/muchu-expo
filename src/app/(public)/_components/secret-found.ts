@@ -32,6 +32,10 @@ export const SECRETS = [
   { id: "mikuji8", name: "8 色そろった", hint: "みくじで、8\u00a0色ぜんぶを出す" },
   { id: "toys", name: "小物あそび", hint: "いちばん上の小物を、ぜんぶ押す" },
   { id: "badge", name: "ひみつのひみつ", hint: "いちばん上の札を、何回も押すと…？", hidden: true },
+  { id: "copy8", name: "まねっこ名人", hint: "まねっこメロディで、8\u00a0こまで続ける" },
+  { id: "jam", name: "いっしょに奏でる", hint: "［いっしょに奏でる］で、演出に合わせて 20\u00a0回押す" },
+  { id: "sky", name: "空のひみつ", hint: "いちばん上の空（お日さま・お月さま・雪だるまなど）を押す" },
+  { id: "typing", name: "ひみつのことば", hint: "パソコンのキーボードで、ある 5 文字を打つと…？", hidden: true },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
 ] as const satisfies readonly SecretDef[];
