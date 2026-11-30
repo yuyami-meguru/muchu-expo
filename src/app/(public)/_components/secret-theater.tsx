@@ -6,7 +6,7 @@ import { loadPattern } from "./opening/load";
 import { PATTERNS, PUBLIC_PATTERNS, pickPattern, type PatternMeta } from "./opening/meta";
 import type { Env } from "./opening/types";
 import { SECRET_TOTAL, UNLOCK_AT } from "./secret-found";
-import { foundCount, ninthOpen, requestPlay, setEvery, setSound, update, useSaved } from "./secret-store";
+import { emit, foundCount, ninthOpen, requestPlay, setEvery, setSound, update, useSaved } from "./secret-store";
 
 /*
  * 白紙の演出の部屋（ひみつのホーム）。開いたときの演出を、何回でも・選んで・つづけて見られる。
@@ -30,6 +30,29 @@ const SPEEDS: [number, string][] = [
 ];
 const DYES = ["#e2453c", "#f39a2b", "#f7d03a", "#5fbe85", "#7fd0f5", "#3b5cc4", "#8e7cf0", "#ee82b4"] as const;
 let lastPick: string | undefined;
+
+/**
+ * 演出をリンクで送る（v0.32.1）。リンク（/?hs=<演出>）を開いた人は、ホームを開いたときに、その演出から始まる。
+ * スマホなどは「共有」から、できなければリンクを写す
+ */
+async function sendPattern(p: PatternMeta) {
+  const url = `${location.origin}/?hs=${p.id}`;
+  const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+  if (nav.share) {
+    try {
+      await nav.share({ title: `白紙の演出「${p.name}」`, text: "エンカレ夢中万博のひみつのホームの演出です。開くと、この演出から始まります", url });
+      return;
+    } catch (e) {
+      if ((e as { name?: string })?.name === "AbortError") return; // 送るのをやめたとき
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    emit({ type: "toast", title: `「${p.name}」のリンクをコピーしました`, sub: "開くと、この演出から始まります" });
+  } catch {
+    window.prompt("このリンクを送ってください", url);
+  }
+}
 
 /** 音を出す・出さない（白いバンダナの所でも使う） */
 export function SoundSwitch({ className = "" }: { className?: string }) {
@@ -90,6 +113,11 @@ export function SecretTheater() {
           {list.map((p) => (
             <li key={p.id}>
               <PatternCard p={p} seen={saved.seen[p.id] ?? 0} />
+              {!p.secret && (
+                <button type="button" className="hs-pat-send" aria-label={`「${p.name}」をリンクで送る`} onClick={() => void sendPattern(p)}>
+                  送る
+                </button>
+              )}
             </li>
           ))}
           {!open9 && (

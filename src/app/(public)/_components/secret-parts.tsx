@@ -115,6 +115,35 @@ export function Bandanas() {
     hit(i, true, at);
   };
 
+  // パソコン：バンダナが見えているあいだは、キーボードの 1〜8 でも鳴らせる（演出が出ているときは鳴らさない）
+  const tapRef = useRef<(i: number, at: number) => void>(() => {});
+  useEffect(() => {
+    tapRef.current = (i, at) => {
+      primeAudio();
+      hit(i, true, at);
+    };
+  });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let shown = false;
+    const io = new IntersectionObserver((es) => {
+      shown = es.some((e) => e.isIntersecting);
+    });
+    io.observe(el);
+    const onKey = (e: KeyboardEvent) => {
+      if (!shown || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !/^[1-8]$/.test(e.key)) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.("input, textarea, select, [contenteditable]") || document.querySelector(".hs-open")) return;
+      tapRef.current(Number(e.key) - 1, e.timeStamp);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   const stopPlay = () => {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
@@ -228,6 +257,7 @@ export function Bandanas() {
         <span className="keep">1 枚ずつ押すと、</span>
         <span className="keep">その色に染まって</span>
         <span className="keep">音が鳴ります（ドレミファソラシド）。</span>
+        <span className="keep hs-dye-keys">キーボードの 1〜8 でも鳴らせます。</span>
       </p>
       <div className="hs-dye-bar">
         <button type="button" className="hm-btn hm-btn--main hs-dye-btn" aria-pressed={all} onClick={dyeAll}>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sprite } from "@/components/pixel/sprites";
-import { CLOSE_AT, DAY_END, OPEN_AT } from "@/lib/ops";
+import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
 import { CountUp } from "./secret-count";
@@ -33,12 +33,15 @@ export function SecretHome({
   shopNames: string[];
   deptCount: number;
   awardTitle: string;
-  /** 開いたときに出す演出（出さないときは無し）。fromQr は館内の地図の QR から来たとき */
-  opening?: { id: PatternId; fromQr: boolean };
+  /** 開いたときに出す演出（出さないときは無し）。fromQr は館内の地図の QR から来たとき、gift は送られたリンク（?hs=）から来たとき */
+  opening?: { id: PatternId; fromQr: boolean; gift?: boolean };
 }) {
   // 次の日（11/29）のうちは「きのうは」、その先は「11 月 28 日は」
   const when = now < DAY_END + 86_400_000 ? "きのうは" : "11 月 28 日は";
   const hours = Math.round((CLOSE_AT - OPEN_AT) / 3_600_000);
+  // v0.32.1：あの日（11/28）から何日たったか（日本時間の日づけで数える）
+  const days = Math.max(1, Math.floor((now - DAY_START) / 86_400_000));
+  const daysText = days === 7 ? "あの日から 1 週間" : days === 30 ? "あの日から 1 か月" : days === 365 ? "あの日から 1 年" : `あの日から ${days} 日`;
   return (
     <>
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
@@ -60,6 +63,7 @@ export function SecretHome({
               土<span className="sr-only">曜日</span>
             </span>
             <span className="hs-when-t">ぶじに終わりました</span>
+            <span className="hs-days">{daysText}</span>
           </p>
           <div className="hs-letter">
             <p className="hs-letter-t">{when}、エンカレ夢中万博に来てくださり、ありがとうございました。</p>
