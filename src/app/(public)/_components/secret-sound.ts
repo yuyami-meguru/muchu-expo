@@ -57,7 +57,8 @@ export function unlockAudio(): boolean {
       const ch = noiseBuf.getChannelData(0);
       for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
     }
-    if (ac.state === "suspended") void ac.resume();
+    // 止まっている（suspended）ときと、iPhone でほかのアプリから戻ったとき（interrupted）は、また動かす
+    if (ac.state !== "running" && ac.state !== "closed") void ac.resume();
     // iPhone：押したときに無音を 1 回鳴らすと、そのあと鳴らせるようになる
     const s = ac.createBufferSource();
     s.buffer = ac.createBuffer(1, 1, 22050);

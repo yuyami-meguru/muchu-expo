@@ -127,6 +127,9 @@ export const make: MakeScene = (W, H, env) => {
       c.imageSmoothingEnabled = true;
       c.imageSmoothingQuality = "high";
       c.drawImage(small, -1.5 * S, -1.5 * S, gw * S, gh * S);
+      // 下ごしらえの絵は、もう使わないのでメモリを返す
+      small.width = 0;
+      small.height = 0;
     }
     // 絵の具のしぶき（小さな点）
     const dotR = Math.max(0.6, mn / 420);
@@ -335,6 +338,11 @@ export const make: MakeScene = (W, H, env) => {
     notes,
     // カードの見本：白紙のページが半分ほどめくれて、下の水彩のページが見えているところ
     preview: TURN1[0] + (TURN1[1] - TURN1[0]) * 0.58,
+    // 終わったら、水彩のページの大きな絵のメモリを返す（v0.32.2）
+    dispose() {
+      page2.width = 0;
+      page2.height = 0;
+    },
     render(ctx, t) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;

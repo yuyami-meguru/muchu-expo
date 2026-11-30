@@ -483,6 +483,20 @@ export const make: MakeScene = (W, H, env) => {
     end: END,
     notes,
     preview: DYED - 300,
+    // 終わったら、画面と同じ大きさの絵（布の飾り・染めた布）のメモリを返す（v0.32.2）
+    dispose() {
+      for (const c of [deco, cache, shadow]) {
+        if (c) {
+          c.width = 0;
+          c.height = 0;
+        }
+      }
+      deco = null;
+      cache = null;
+      shadow = null;
+      decoDpr = 0;
+      cacheDpr = 0;
+    },
     render(ctx, t) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;

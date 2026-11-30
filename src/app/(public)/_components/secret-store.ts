@@ -141,6 +141,7 @@ export function requestPlay(ids: PatternId[], mode: PlayMode = "one") {
 export function setSound(on: boolean) {
   if (on && unlockAudio()) playNote({ n: 12, kind: "bell", v: 0.4 });
   update((s) => ({ ...s, sound: on }));
+  if (on) emit({ type: "toast", title: "音を出します", sub: "スマホが消音（マナーモード）のときは、鳴らないことがあります" });
 }
 
 /** ［開くたびに演出を見る］を切りかえる（サーバーは、クッキー hs-every を見て演出を出す） */
@@ -148,6 +149,13 @@ export function setEvery(on: boolean, cookieName: string) {
   const secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = on ? `${cookieName}=1; path=/; max-age=31536000; SameSite=Lax${secure}` : `${cookieName}=; path=/; max-age=0; SameSite=Lax${secure}`;
   update((s) => ({ ...s, every: on }));
+}
+
+/** ［開くたびに］にしている人のクッキーを書き直す（Safari は、ページが書いたクッキーを 7 日で消すため。開くたびに呼ぶ） */
+export function syncEveryCookie(cookieName: string) {
+  if (!current().every) return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${cookieName}=1; path=/; max-age=31536000; SameSite=Lax${secure}`;
 }
 
 /** ひみつを見つけた（はじめてのときだけ知らせる） */
