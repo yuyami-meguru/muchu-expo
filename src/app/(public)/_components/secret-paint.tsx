@@ -15,7 +15,7 @@ import { Sprite } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { COLOR_NAMES, createPaint, DYES, NOTE_NAMES, PAINT_COLOR_EVENT, type PaintEngine, type RainDrop } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
-import { emit, getSaved, primeAudio, unlock, update, useSaved } from "./secret-store";
+import { emit, getSaved, primeAudio, track, unlock, update, useSaved } from "./secret-store";
 import { countUp } from "./secret-together";
 import "../secret-play.css";
 
@@ -38,6 +38,7 @@ function saveDrops(n: number) {
   if (n <= 0) return;
   // v0.33.0：みんなの数にも足す（secret-together.tsx）
   countUp("drops", n);
+  track("drops", n);
   const before = getSaved().drops;
   update((s) => ({ ...s, drops: s.drops + n }));
   const after = before + n;

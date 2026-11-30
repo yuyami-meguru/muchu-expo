@@ -1,0 +1,154 @@
+"use client";
+
+import { useSyncExternalStore, type CSSProperties } from "react";
+import { Sprite, type SpriteName } from "@/components/pixel/sprites";
+import { jumpTo } from "./secret-menu";
+import { missionsOf, todayKey, useSaved, type MissionKind } from "./secret-store";
+import "../secret-mission.css";
+
+/*
+ * きょうのおねがい（v0.37.0）。2026-11-30 ユーザー「7 周目も足す」
+ * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。数えるのは、それぞれの遊び（secret-store.ts の track）。
+ * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回
+ */
+
+const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
+  mikuji: { sprite: "crown", color: "#f7d03a" },
+  capsule: { sprite: "cube", color: "#7fd0f5" },
+  notes: { sprite: "bandana", color: "#e2453c" },
+  drops: { sprite: "paint", color: "#f39a2b" },
+  plays: { sprite: "sparkle", color: "#7fd0f5" },
+  rhythm: { sprite: "note", color: "#8e7cf0" },
+  match: { sprite: "controller", color: "#5fbe85" },
+  box: { sprite: "guitar", color: "#3b5cc4" },
+  copy: { sprite: "bandana", color: "#ee82b4" },
+  jam: { sprite: "note", color: "#ee82b4" },
+  sky: { sprite: "sparkle", color: "#f39a2b" },
+  toys: { sprite: "ball", color: "#5fbe85" },
+};
+
+/* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */
+function subscribeDay(cb: () => void) {
+  let t = 0;
+  const arm = () => {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+    t = window.setTimeout(() => {
+      cb();
+      arm();
+    }, next.getTime() - now.getTime());
+  };
+  arm();
+  const vis = () => {
+    if (document.visibilityState === "visible") cb();
+  };
+  document.addEventListener("visibilitychange", vis);
+  return () => {
+    window.clearTimeout(t);
+    document.removeEventListener("visibilitychange", vis);
+  };
+}
+const today = () => todayKey();
+/** サーバーで描くときは ""（日づけはその端末の時計で決めるので、サーバーでは出さない） */
+const useDay = () => useSyncExternalStore(subscribeDay, today, () => "");
+
+const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+/** "2026-12-01" → "12/1（火）" */
+function dayLabel(day: string) {
+  const [y, m, d] = day.split("-").map(Number);
+  return `${m}/${d}（${WEEK[new Date(y, m - 1, d).getDay()]}）`;
+}
+
+export function SecretMission() {
+  const day = useDay();
+  return (
+    <section className="hm-sec hs-ms" aria-labelledby="hs-ms-h">
+      <div className="hm-wrap">
+        <h2 id="hs-ms-h" className="hm-h2 px-title">
+          きょうのおねがい
+        </h2>
+        <p className="hm-lead">
+          <span className="keep">毎日 3 つの、</span>
+          <span className="keep">小さなおねがい。</span>{" "}
+          <span className="keep">ぜんぶかなえると、</span>
+          <span className="keep">夢中カプセルが</span>
+          <span className="keep">その日だけ もう 1 回引けます。</span>
+        </p>
+        {day ? <MissionCard day={day} /> : <div className="hs-ms-card is-wait" aria-hidden="true" />}
+      </div>
+    </section>
+  );
+}
+
+function MissionCard({ day }: { day: string }) {
+  const saved = useSaved();
+  const defs = missionsOf(day);
+  const m = saved.mission.day === day ? saved.mission : null;
+  const progOf = (k: MissionKind, need: number) => Math.min(need, m?.prog[k] ?? 0);
+  const okCount = defs.filter((d) => progOf(d.kind, d.need) >= d.need).length;
+  const all = okCount === defs.length;
+
+  return (
+    <div className={all ? "hs-ms-card is-all" : "hs-ms-card"}>
+      <div className="hs-ms-top">
+        <p className="hs-ms-day">{`${dayLabel(day)}のおねがい`}</p>
+        <p className="hs-ms-count">
+          <span className="sr-only">達成</span>
+          <b>{okCount}</b> / {defs.length}
+        </p>
+      </div>
+      <ol className="hs-ms-list">
+        {defs.map((d) => {
+          const n = progOf(d.kind, d.need);
+          const ok = n >= d.need;
+          const look = LOOK[d.kind];
+          return (
+            <li key={d.kind} className={ok ? "is-ok" : n > 0 ? "is-going" : undefined} style={{ "--c": look.color } as CSSProperties}>
+              <span className="hs-ms-icon" aria-hidden="true">
+                <Sprite name={look.sprite} size={34} style={look.sprite === "bandana" ? { color: look.color } : undefined} />
+              </span>
+              <span className="hs-ms-body">
+                <span className="hs-ms-text">{d.text}</span>
+                {d.need > 1 && !ok && (
+                  <span className="hs-ms-bar" aria-hidden="true">
+                    <i style={{ width: `${(n / d.need) * 100}%` }} />
+                  </span>
+                )}
+                <span className="hs-ms-state">{ok ? "達成" : n === 0 ? "未取組" : `${n} / ${d.need}`}</span>
+              </span>
+              {ok ? (
+                <span className="hs-ms-stamp" aria-hidden="true">
+                  <Sprite name="crown" size={22} />
+                </span>
+              ) : (
+                <a className="hs-ms-go" href={d.href} onClick={(e) => jumpTo(e, d.href)}>
+                  行ってみる<span className="sr-only">{`（${d.text}）`}</span>
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {all ? (
+        <div className="hs-ms-done">
+          <Sprite name="trophy" size={40} />
+          <p>
+            <b>ぜんぶかなえました！</b>
+            <span className="keep">夢中カプセルが、</span>
+            <span className="keep">きょうはもう 1 回引けます。</span>
+          </p>
+          <a className="hm-btn hm-btn--main" href="#hs-cp-h" onClick={(e) => jumpTo(e, "#hs-cp-h")}>
+            夢中カプセルへ
+          </a>
+        </div>
+      ) : (
+        <p className="hs-ms-note">
+          <span className="keep">ごほうびは、</span>
+          <span className="keep">夢中カプセル +1 回。</span>{" "}
+          <span className="keep">おねがいは、</span>
+          <span className="keep">毎日 0 時にかわります。</span>
+        </p>
+      )}
+    </div>
+  );
+}

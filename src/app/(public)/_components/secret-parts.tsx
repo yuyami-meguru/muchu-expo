@@ -6,7 +6,7 @@ import { Sprite } from "@/components/pixel/sprites";
 import { AwardBanner } from "./award-banner";
 import { SCALE } from "./opening/util";
 import { playNote } from "./secret-sound";
-import { getSaved, primeAudio, unlock, update, useSaved } from "./secret-store";
+import { getSaved, primeAudio, track, unlock, update, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import { countUp } from "./secret-together";
 import { SurveyEntry } from "./survey-entry";
@@ -122,6 +122,7 @@ export function Bandanas() {
     setTaps((t) => t.map((x, j) => (j === i ? x + 1 : x)));
     if (!manual) return;
     countUp("notes");
+    track("notes");
     setSaid(`${COLOR_NAMES[i]}（${DO_RE_MI[i]}）`);
     if (sound) {
       update((s) => (s.notes.includes(i) ? s : { ...s, notes: [...s.notes, i] }));
@@ -208,6 +209,7 @@ export function Bandanas() {
     const n = g.seq.length;
     if (n > getSaved().copyBest) update((s) => ({ ...s, copyBest: n }));
     if (n >= 8) unlock("copy8");
+    track("copy");
     setG({ ...g, pos, phase: "show" });
     setSaid(`せいかい！ ${n} こ`);
     if (getSaved().sound) [0, 4, 7].forEach((m, k) => playNote({ n: m + 12, kind: "bell", v: 0.32 }, undefined, undefined, 0.25 + k * 0.07));

@@ -29,7 +29,7 @@ import {
 import { Pixels, Sprite } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { audioReady, playNote } from "./secret-sound";
-import { emit, getSaved, on, primeAudio, unlock, useSaved } from "./secret-store";
+import { emit, getSaved, on, primeAudio, track, unlock, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import "../secret-musicbox.css";
 
@@ -413,6 +413,8 @@ export function SecretMusicBox() {
       if (giftPlay.current && loops === 1) unlock("gift");
     });
     setPlaying(true);
+    // きょうのおねがい「オルゴールで曲を鳴らす」（v0.37.0）：音が 1 つもないときは数えない
+    if (countNotes(readBox().steps) > 0) track("box");
     setSaid(`オルゴールを鳴らしています（${countNotes(readBox().steps)} この音）。`);
   };
 

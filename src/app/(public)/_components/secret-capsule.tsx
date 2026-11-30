@@ -17,9 +17,10 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Pixels, SPRITES } from "@/components/pixel/sprites";
+import { jumpTo } from "./secret-menu";
 import { DYES } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
-import { emit, getSaved, primeAudio, todayKey, unlock } from "./secret-store";
+import { emit, getSaved, missionBonus, on, primeAudio, todayKey, track, unlock } from "./secret-store";
 import "../secret-capsule.css";
 
 type Rows = readonly string[];
@@ -413,13 +414,14 @@ function Phrases({ text }: { text: string }) {
 /* ───── その端末だけの記録（localStorage の muchu-capsule） ───── */
 
 const STORE_KEY = "muchu-capsule";
-/** 1 日に引ける回数 */
+/** 1 日に引ける回数（v0.37.0：きょうのおねがいを 3 つともかなえた日は、+1 回） */
 const LIMIT = 3;
+const limitToday = () => LIMIT + (missionBonus() ? 1 : 0);
 type Cap = { day: string; n: number; own: Readonly<Record<string, number>>; dye: number; total: number };
-/** 画面に出す形（ready は、ブラウザで記録を読んだあと。サーバーで描くときは false＝日づけで変わる所を出さない） */
-type View = { ready: boolean; today: string; left: number; cap: Cap };
+/** 画面に出す形（ready は、ブラウザで記録を読んだあと。サーバーで描くときは false＝日づけで変わる所を出さない）。limit はきょう引ける回数 */
+type View = { ready: boolean; today: string; left: number; limit: number; cap: Cap };
 const EMPTY: Cap = { day: "", n: 0, own: {}, dye: -1, total: 0 };
-const SERVER_VIEW: View = { ready: false, today: "", left: LIMIT, cap: EMPTY };
+const SERVER_VIEW: View = { ready: false, today: "", left: LIMIT, limit: LIMIT, cap: EMPTY };
 
 let cap: Cap | null = null;
 let view: View | null = null;
@@ -441,7 +443,7 @@ function readCap(): Cap {
     const dye = int(o.dye);
     return {
       day: typeof o.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.day) ? o.day : "",
-      n: Math.min(LIMIT, Math.max(0, int(o.n) ?? 0)),
+      n: Math.min(LIMIT + 1, Math.max(0, int(o.n) ?? 0)),
       own,
       dye: dye !== null && dye >= 0 && dye < 8 ? dye : -1,
       total: Math.max(0, int(o.total) ?? 0),
@@ -453,7 +455,8 @@ function readCap(): Cap {
 
 function makeView(c: Cap): View {
   const today = todayKey();
-  return { ready: true, today, left: c.day === today ? Math.max(0, LIMIT - c.n) : LIMIT, cap: c };
+  const limit = limitToday();
+  return { ready: true, today, left: c.day === today ? Math.max(0, limit - c.n) : limit, limit, cap: c };
 }
 
 function getView(): View {
@@ -483,6 +486,17 @@ function subscribeCap(f: () => void) {
   subs.add(f);
   // ほかのタブで引いたとき
   const onStorage = (e: StorageEvent) => {
+    // ほかのタブで、きょうのおねがいをかなえた（v0.37.0）：ひみつの記録の読み直し（secret-store.ts）が終わってから、回数を数え直す
+    if (e.key === "muchu-secret") {
+      window.setTimeout(() => {
+        if (!view) return;
+        const next = makeView(cap ?? readCap());
+        if (next.limit === view.limit && next.left === view.left) return;
+        view = next;
+        notify();
+      }, 0);
+      return;
+    }
     if (e.key !== STORE_KEY) return;
     cap = readCap();
     view = makeView(cap);
@@ -494,11 +508,18 @@ function subscribeCap(f: () => void) {
     view = makeView(cap ?? readCap());
     notify();
   };
+  // きょうのおねがいを、ぜんぶかなえた（v0.37.0）：その場で +1 回
+  const off = on((e) => {
+    if (e.type !== "mission") return;
+    view = makeView(cap ?? readCap());
+    notify();
+  });
   const tick = window.setInterval(check, 30_000);
   window.addEventListener("storage", onStorage);
   document.addEventListener("visibilitychange", check);
   return () => {
     subs.delete(f);
+    off();
     window.clearInterval(tick);
     window.removeEventListener("storage", onStorage);
     document.removeEventListener("visibilitychange", check);
@@ -551,7 +572,8 @@ function takePull(lastColor: number): Pull | null {
   const today = todayKey();
   const c = cap ?? readCap();
   const used = c.day === today ? c.n : 0;
-  if (used >= LIMIT) return null;
+  const limit = limitToday();
+  if (used >= limit) return null;
   const i = drawItem(c.own);
   const it = ITEMS[i];
   // 続けて同じ色のカプセルは出さない
@@ -561,7 +583,7 @@ function takePull(lastColor: number): Pull | null {
   const ownedBefore = ITEMS.filter((x) => c.own[x.id]).length;
   const next: Cap = { day: today, n: used + 1, own: { ...c.own, [it.id]: had + 1 }, dye: it.id === "dyed" ? color : c.dye, total: c.total + 1 };
   saveCap(next);
-  return { i, color, fresh: had === 0, count: had + 1, no: next.total, ownedBefore, ownedAfter: ownedBefore + (had === 0 ? 1 : 0), left: LIMIT - next.n, dyeBefore: c.dye };
+  return { i, color, fresh: had === 0, count: had + 1, no: next.total, ownedBefore, ownedAfter: ownedBefore + (had === 0 ? 1 : 0), left: limit - next.n, dyeBefore: c.dye };
 }
 
 /* ───── 機械のドット絵（72×60 のマス。木のカウンターの上に、ガラスの丸い頭・赤い胴・ハンドル・取り出し口・受け皿） ───── */
@@ -835,6 +857,13 @@ export function SecretCapsule() {
     if (new URLSearchParams(window.location.search).get("hsCapsule") === "reset") resetToday();
   }, []);
 
+  // きょうのおねがい「夢中カプセルを引く」（v0.37.0）：きょう、もう引いていたら（おねがいができる前・ほかのタブで）、かなえたことにする。
+  // 3 回とも引いたあとに、このおねがいが出ても、かなえられなくならないように
+  const pulledToday = v.ready && v.cap.day === v.today && v.cap.n > 0;
+  useEffect(() => {
+    if (pulledToday) track("capsule");
+  }, [pulledToday, v.today]);
+
   const later = (ms: number, f: () => void) => {
     timers.current.push(window.setTimeout(f, ms));
   };
@@ -860,7 +889,7 @@ export function SecretCapsule() {
     }
     setSaid(
       `${p.no} 回目のカプセル。${IRO[p.color]}のカプセルから、${it.name}が出ました。${RANKS[it.rank].name}。${p.fresh ? "はじめて！" : `もう持っている（${p.count} こめ）。`}${descOf(it, it.id === "dyed" ? p.color : -1)} ずかんは ${p.ownedAfter} / ${TOTAL}。${
-        p.left > 0 ? `きょうは あと ${p.left} 回。` : "きょうは、おしまい。また明日（あしたの 0 時から）。"
+        getView().left > 0 ? `きょうは あと ${getView().left} 回。` : "きょうは、おしまい。また明日（あしたの 0 時から）。"
       }${complete ? "ずかん、コンプリート！" : ""}`,
     );
   };
@@ -872,11 +901,14 @@ export function SecretCapsule() {
     const p = takePull(lastColor.current);
     if (!p) {
       setNope((x) => x + 1);
-      setSaid("きょうの 3 回は、おしまいです。また明日（あしたの 0 時から）引けます。");
+      const v0 = getView();
+      setSaid(`きょうの ${v0.limit} 回は、おしまいです。また明日（あしたの 0 時から）引けます。${v0.limit === LIMIT ? "きょうのおねがいを 3 つかなえると、もう 1 回引けます。" : ""}`);
       if (sound) playNote({ n: -12, kind: "pop", v: 0.22 });
       return;
     }
     lastColor.current = p.color;
+    // きょうのおねがい「夢中カプセルを引く」（v0.37.0）
+    track("capsule");
     setRes(p);
     setSaid("");
     if (reducedMotion()) {
@@ -944,7 +976,9 @@ export function SecretCapsule() {
         </h2>
         <p className="hm-lead">
           <span className="keep">1 日 3 回、</span>
-          <span className="keep">カプセルが引けます。</span>{" "}
+          <span className="keep">カプセルが引けます</span>
+          <span className="keep">（きょうのおねがいを</span>
+          <span className="keep">かなえた日は 4 回）。</span>{" "}
           <span className="keep">あの日のドット絵を集めて、</span>
           <span className="keep">ずかんをうめよう。</span>
         </p>
@@ -1080,12 +1114,22 @@ export function SecretCapsule() {
                 </span>
                 {v.ready && (
                   <span className="hs-cp-pips" aria-hidden="true">
-                    {[0, 2, 5].map((c, k) => (
-                      <i key={c} className={k < v.left ? "is-on" : undefined} style={{ "--c": DYES[c] } as CSSProperties} />
+                    {/* 引いた分は左から消える（おねがいで ふえた 1 回＝右はしの金のふちが、最後まで残る） */}
+                    {[0, 2, 5, 3].slice(0, v.limit).map((c, k) => (
+                      <i key={c} className={[k >= v.limit - v.left ? "is-on" : "", k === LIMIT ? "is-bonus" : ""].filter(Boolean).join(" ") || undefined} style={{ "--c": DYES[c] } as CSSProperties} />
                     ))}
                   </span>
                 )}
               </p>
+              {out && v.limit === LIMIT && (
+                <p className="hs-cp-more">
+                  <a href="#hs-ms-h" onClick={(e) => jumpTo(e, "#hs-ms-h")}>
+                    きょうのおねがい
+                  </a>
+                  <span className="keep">を 3 つかなえると、</span>
+                  <span className="keep">もう 1 回引けます</span>
+                </p>
+              )}
             </div>
           </div>
         </div>

@@ -18,7 +18,7 @@ import { Sprite, type SpriteName } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { DYES } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
-import { getSaved, primeAudio, unlock } from "./secret-store";
+import { getSaved, primeAudio, track, unlock } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
 import "../secret-match.css";
 
@@ -262,6 +262,7 @@ export function SecretMatch() {
     setG((cur) => (cur.round !== round ? cur : { ...cur, clear: { moves, secs: time, prev, better, perfect } }));
     if (better) saveBest({ ...all, [level]: { moves, secs: time } });
     unlock("match");
+    track("match");
     if (sound) {
       // ドミソド → 高いドの和音（鐘）。新記録なら、さらに上で 2 つ
       [0, 4, 7, 12].forEach((x, k) => playNote({ n: x, kind: "box", v: 0.42 }, undefined, undefined, 0.28 + k * 0.11));

@@ -41,6 +41,7 @@ export const SECRETS = [
   { id: "mysong", name: "自分の曲で", hint: "オルゴールで作った曲で、夢中リズムをさいごまで" },
   { id: "capsule", name: "夢中カプセル", hint: "夢中カプセルを引く" },
   { id: "zukan", name: "ずかん半分", hint: "夢中カプセルのずかんを、半分そろえる" },
+  { id: "mission", name: "きょうのおねがい", hint: "きょうのおねがいを、3 つともかなえる" },
   { id: "match", name: "ドット絵あわせ", hint: "ドット絵あわせを、ぜんぶそろえる" },
   { id: "card", name: "白紙のカード", hint: "白紙のメッセージカードを送る（届いたカードを開いても）" },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
