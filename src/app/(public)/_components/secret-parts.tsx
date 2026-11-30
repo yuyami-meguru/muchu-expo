@@ -35,10 +35,11 @@ const OTEHON: Melody = [
 const encodeMelody = (m: Melody) => m.map((x) => `${x.i}-${Math.min(99, Math.round(x.d / 50))}`).join(".");
 function decodeMelody(text: string): Melody | null {
   const out: Melody = [];
-  for (const part of text.split(".").slice(0, MAX_NOTES)) {
+  // 形のちがう区切り（末尾の「.」など）は飛ばす（1 つこわれていても、残りは聞けるように）
+  for (const part of text.split(".")) {
     const m = /^([0-7])-(\d{1,2})$/.exec(part);
-    if (!m) return null;
-    out.push({ i: Number(m[1]), d: Number(m[2]) * 50 });
+    if (m) out.push({ i: Number(m[1]), d: Number(m[2]) * 50 });
+    if (out.length >= MAX_NOTES) break;
   }
   return out.length >= 2 ? out : null;
 }
@@ -70,16 +71,25 @@ export function Bandanas() {
   const { sound: soundOn } = useSaved();
   const all = dyed.every(Boolean);
 
-  // 届いたメロディ（#melody=…）。開いたら、バンダナの所へ
+  // 届いたメロディ（#melody=…）。開いたら、バンダナの所へ。同じページのまま # が変わったとき（リンクをもう一度押したなど）も
   useEffect(() => {
-    const m = /(?:^#|&)melody=([0-9.-]+)/.exec(location.hash);
-    const got = m ? decodeMelody(m[1]) : null;
-    if (!got) return;
-    const t = window.setTimeout(() => {
-      setGift(got);
-      box.current?.closest("section")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    }, 400);
-    return () => clearTimeout(t);
+    let t = 0;
+    const read = () => {
+      const m = /(?:^#|&)melody=([0-9.-]+)/.exec(location.hash);
+      const got = m ? decodeMelody(m[1]) : null;
+      if (!got) return;
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        setGift(got);
+        box.current?.closest("section")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      }, 400);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("hashchange", read);
+    };
   }, []);
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
 
@@ -190,13 +200,14 @@ export function Bandanas() {
     if (!song) return;
     const url = `${location.origin}/#melody=${encodeMelody(song)}`;
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
-    try {
-      if (nav.share) {
+    if (nav.share) {
+      try {
         await nav.share({ title: "白いバンダナのメロディ", text: "エンカレ夢中万博のひみつのホームで作ったメロディです", url });
         return;
+      } catch (e) {
+        // 送るのをやめたときは、なにもしない。送れなかったとき（アプリの中のブラウザなど）は、リンクを写す
+        if ((e as { name?: string })?.name === "AbortError") return;
       }
-    } catch {
-      return; // 送るのをやめたとき
     }
     try {
       await navigator.clipboard.writeText(url);

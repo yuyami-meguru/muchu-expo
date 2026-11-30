@@ -45,6 +45,8 @@ export type Scene = {
   notes?: Note[];
   /** 一覧のカードの見本に使う時刻（なければ end の 4 割のところ） */
   preview?: number;
+  /** 終わったときの片付け（裏で使った大きなキャンバスを 0 にして、メモリを返す。iPhone はキャンバスの合計に上限がある） */
+  dispose?(): void;
 };
 
 export type MakeScene = (W: number, H: number, env: Env) => Scene;

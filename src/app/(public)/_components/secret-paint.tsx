@@ -72,6 +72,8 @@ export function SecretPaint() {
   const [flash, setFlash] = useState(0);
   const [said, setSaid] = useState("");
   const [saving, setSaving] = useState(false);
+  /** スマホで、共有から保存できなかったときに見せる絵（長押しで保存してもらう） */
+  const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
     const cv = cvRef.current;
@@ -282,16 +284,25 @@ export function SecretPaint() {
       // スマホ（さわる画面）は、写真に残せるように「共有」から（iPhone の「画像を保存」）。できなければ、ファイルとして保存
       const file = typeof File === "function" ? new File([blob], FILE, { type: "image/png" }) : null;
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (file && matchMedia("(pointer: coarse)").matches && nav.canShare?.({ files: [file] })) {
+      const touch = matchMedia("(pointer: coarse)").matches;
+      if (file && touch && nav.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: "白紙のキャンバス" });
           unlock("save");
           setSaid("絵を共有の画面に出しました。");
           return;
         } catch (err) {
-          // やめたときは、なにもしない。共有できなかったときは、ファイルとして保存へ
+          // やめたときは、なにもしない。共有できなかったときは、下へ
           if ((err as { name?: string })?.name === "AbortError") return;
         }
+      }
+      // v0.32.2：スマホ（とくに LINE などのアプリの中のブラウザ）は、ファイルの保存が何も起きないことがある
+      // → 絵を大きく見せて、長押しで保存してもらう
+      if (touch) {
+        setPreview(URL.createObjectURL(blob));
+        unlock("save");
+        setSaid("絵を出しました。長押しして保存してください。");
+        return;
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -403,6 +414,29 @@ export function SecretPaint() {
               </button>
             </div>
           </div>
+          {preview && (
+            <div className="hs-paint-preview" role="dialog" aria-modal="true" aria-label="保存する絵">
+              <div className="hs-paint-preview-in">
+                {/* eslint-disable-next-line @next/next/no-img-element -- その場で作った絵（blob の URL）なので、next/image は使えない */}
+                <img src={preview} alt="白紙のキャンバスに描いた絵" />
+                <p>
+                  <span className="keep">絵を長押しして、</span>
+                  <span className="keep">「写真に保存」などを選んでください。</span>
+                </p>
+                <button
+                  type="button"
+                  className="hm-btn hm-btn--main"
+                  autoFocus
+                  onClick={() => {
+                    URL.revokeObjectURL(preview);
+                    setPreview(null);
+                  }}
+                >
+                  とじる
+                </button>
+              </div>
+            </div>
+          )}
           <p className="sr-only" aria-live="polite">
             {said}
           </p>

@@ -241,7 +241,10 @@ function PatternCard({ p, seen }: { p: PatternMeta; seen: number }) {
       type="button"
       className={p.secret ? "hs-pat hs-pat--secret" : "hs-pat"}
       style={{ "--c": p.color } as CSSProperties}
-      onClick={() => requestPlay([p.id])}
+      onClick={() => {
+        live.current?.stop();
+        requestPlay([p.id]);
+      }}
       onPointerEnter={enter}
       onPointerLeave={leave}
     >

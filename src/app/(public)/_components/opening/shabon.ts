@@ -490,6 +490,13 @@ export const make: MakeScene = (W0, H0, env) => {
     end: END,
     preview: 3500,
     notes,
+    // 終わったら、しゃぼん玉のまく・光・紙の絵のメモリを返す（v0.32.2）
+    dispose() {
+      for (const c of [...FILM, SHINE, PC]) {
+        c.width = 0;
+        c.height = 0;
+      }
+    },
     render(ctx, t) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;

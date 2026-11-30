@@ -45,8 +45,9 @@ export function SecretHome({
   return (
     <>
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
-      <SecretStage auto={opening} />
+      {/* 知らせを先に置く（舞台が開いたときに送る知らせを、取りこぼさないように） */}
       <SecretToast />
+      <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
         {/* 小物は押すと動く（secret-toys.tsx） */}
         <SecretToys />
