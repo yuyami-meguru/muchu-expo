@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Sprite } from "@/components/pixel/sprites";
-import { SECRETS, SECRET_TOTAL, UNLOCK_AT } from "./secret-found";
+import { SECRETS, SECRET_TOTAL, titleOf, UNLOCK_AT } from "./secret-found";
 import { foundCount, todayKey, update, useSaved } from "./secret-store";
 
 /*
@@ -43,6 +43,7 @@ export function SecretNotebook() {
             <b>{n}</b> / {SECRET_TOTAL}
           </p>
         </div>
+        <TitleLine n={n} />
         <VisitStamps days={saved.days} />
         <p className={open9 ? "hs-nb-next is-open" : "hs-nb-next"}>
           {open9 ? "9 つ目の演出が開きました！ 白紙の演出の、いちばん下にあります。" : `あと ${UNLOCK_AT - n} こ見つけると、9 つ目の演出が開きます。`}
@@ -73,6 +74,18 @@ export function SecretNotebook() {
 }
 
 const DYES = ["#e2453c", "#f39a2b", "#f7d03a", "#5fbe85", "#7fd0f5", "#3b5cc4", "#8e7cf0", "#ee82b4"];
+
+/** いまの称号と、次の称号まであと何こ（v0.36.0） */
+function TitleLine({ n }: { n: number }) {
+  const t = titleOf(n, SECRET_TOTAL);
+  return (
+    <p className="hs-nb-title">
+      <span className="hs-nb-title-k">いまの称号</span>
+      <b>{t.name}</b>
+      {t.next && <span className="hs-nb-title-n">{`あと ${t.next.need}\u00a0こで「${t.next.name}」`}</span>}
+    </p>
+  );
+}
 
 /**
  * 毎日のスタンプ（v0.34.0）：このページに来た日に、スタンプ（色のついたバンダナ）。きょうから 14 日前まで。

@@ -8,7 +8,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { PUBLIC_PATTERNS, type PatternId } from "./opening/meta";
-import { SECRETS, UNLOCK_AT, type SecretId } from "./secret-found";
+import { SECRETS, titleOf, UNLOCK_AT, type SecretId } from "./secret-found";
 import { playNote, unlockAudio } from "./secret-sound";
 
 const KEY = "muchu-secret";
@@ -189,6 +189,10 @@ export function unlock(id: SecretId) {
   const n = SECRETS.filter((x) => found[x.id]).length;
   emit({ type: "found", id });
   emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}` });
+  // 称号が上がったとき（v0.36.0）
+  const before = titleOf(n - 1, SECRETS.length).name;
+  const after = titleOf(n, SECRETS.length).name;
+  if (after !== before) emit({ type: "toast", title: `称号が「${after}」になりました！`, sub: "ひみつのノートで見られます" });
   // 全部見つけたとき
   if (SECRETS.every((x) => found[x.id])) emit({ type: "toast", title: "ひみつのノート、コンプリート！", sub: `${SECRETS.length} こ、ぜんぶ見つけました。ありがとう！` });
 }
