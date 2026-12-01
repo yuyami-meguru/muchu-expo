@@ -22,6 +22,7 @@ const ITEMS: Item[] = [
   { href: "#hs-rh-h", sprite: "note", label: ["夢中", "リズム"], color: "#8e7cf0" },
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85" },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b" },
+  { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4" },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85" },

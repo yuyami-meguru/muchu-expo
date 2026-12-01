@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -17,6 +17,11 @@ export type PatternMeta = {
   color: string;
   /** ひみつの演出（ノートを全部うめるまで出さない。ふつうの「おまかせ」「はじめに出す演出」にも入れない） */
   secret?: boolean;
+  /**
+   * おまけの演出（v0.39.0。2026-12-01 ユーザー「9 周目も足す」）。バンダナの 8 色に 1 つずつの「8 つ」には数えない
+   * （［8 つつづけて見る］・ひみつ「8 つの白紙」には入らない）。「おまかせ」と、開いたときの演出には入る
+   */
+  extra?: boolean;
 };
 
 export const PATTERNS: readonly PatternMeta[] = [
@@ -29,10 +34,16 @@ export const PATTERNS: readonly PatternMeta[] = [
   { id: "page", name: "ページ", hint: "白紙のページを、めくってみる", color: "#f39a2b" },
   { id: "shabon", name: "しゃぼん玉", hint: "しゃぼん玉が、白紙をはじいて消える", color: "#ee82b4" },
   { id: "arigato", name: "ありがとう", hint: "ひみつを全部見つけた人だけの演出", color: "#1f2547", secret: true },
+  { id: "yuki", name: "ゆき", hint: "白紙に雪がふって、とけると色が出てくる", color: "#7fd0f5", extra: true },
+  { id: "hanabi", name: "はなび", hint: "白紙の夜空に、8 色の花火がひらく", color: "#e2453c", extra: true },
 ];
 
-/** ふつうに選べる 8 つ（ひみつの演出を除く） */
-export const PUBLIC_PATTERNS = PATTERNS.filter((p) => !p.secret);
+/** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */
+export const PUBLIC_PATTERNS = PATTERNS.filter((p) => !p.secret && !p.extra);
+/** おまけの演出（v0.39.0） */
+export const EXTRA_PATTERNS = PATTERNS.filter((p) => p.extra);
+/** おまかせ・開いたときの演出で選ぶもの（8 つ＋おまけ。ひみつの演出は除く） */
+export const ROTATION = PATTERNS.filter((p) => !p.secret);
 export const isPatternId = (v: unknown): v is PatternId => typeof v === "string" && (PATTERN_IDS as readonly string[]).includes(v);
 export const patternOf = (id: PatternId) => PATTERNS.find((p) => p.id === id) ?? PATTERNS[0];
 
@@ -42,7 +53,7 @@ export const FIRST_PATTERN: PatternId = "nijimi";
 /**
  * おまかせで 1 つ選ぶ（前と同じものは選ばない）。r は 0〜1 の乱数
  */
-export function pickPattern(last: string | undefined, r: number, pool: readonly PatternMeta[] = PUBLIC_PATTERNS): PatternId {
+export function pickPattern(last: string | undefined, r: number, pool: readonly PatternMeta[] = ROTATION): PatternId {
   const list = pool.filter((p) => p.id !== last);
   const from = list.length ? list : pool;
   return from[Math.min(from.length - 1, Math.floor(r * from.length))].id;

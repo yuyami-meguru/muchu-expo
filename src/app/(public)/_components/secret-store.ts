@@ -7,7 +7,7 @@
  * - 合図：［もう一度見る］→ 舞台（secret-opening.tsx）、ひみつを見つけた → 知らせ（secret-toast.tsx）
  */
 import { useSyncExternalStore } from "react";
-import { PUBLIC_PATTERNS, type PatternId } from "./opening/meta";
+import { EXTRA_PATTERNS, PUBLIC_PATTERNS, type PatternId } from "./opening/meta";
 import { SECRETS, titleOf, UNLOCK_AT, type SecretId } from "./secret-found";
 import { playNote, unlockAudio } from "./secret-sound";
 
@@ -228,12 +228,14 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
  */
 const V38_FROM = "2026-12-02";
+/** v0.39.0 で足したおねがい（しろをさがせ）も、同じく公開した次の日から */
+const V39_FROM = "2026-12-02";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -253,6 +255,8 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "jump", need: 1, text: "夢中ジャンプで 30\u00a0点", href: "#hs-jp-h", from: V38_FROM },
   { kind: "radio", need: 5, text: "ひみつの放送局で 5\u00a0回流す", href: "#hs-bc-h", from: V38_FROM },
   { kind: "advent", need: 1, text: "12 月のまどを開ける", href: "#hs-ad-h", from: V38_FROM, only: inAdvent },
+  // v0.39.0（2026-12-01 ユーザー「9 周目も足す」）
+  { kind: "hide", need: 1, text: "かくれている「しろ」を見つける", href: "#hs-hide", from: V39_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 const HEAVY: MissionKind[] = ["rhythm", "match", "jump"];
@@ -314,4 +318,6 @@ export function markSeen(id: PatternId) {
   unlock("first");
   const s = current();
   if (PUBLIC_PATTERNS.every((p) => (s.seen[p.id] ?? 0) > 0)) unlock("all8");
+  // v0.39.0：おまけの演出（ゆき・はなび）を 2 つとも見た
+  if (EXTRA_PATTERNS.every((p) => (s.seen[p.id] ?? 0) > 0)) unlock("extra");
 }

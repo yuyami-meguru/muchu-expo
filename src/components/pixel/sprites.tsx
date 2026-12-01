@@ -297,6 +297,28 @@ const MIC: Rows = [
   "...kk...",
 ];
 
+/** 「しろ」（v0.39.0。夢中ジャンプを走る、白紙の子。白いバンダナのはちまき。secret-jump.tsx の絵と同じ形） */
+const SHIRO: Rows = [
+  "....kkkkkkkkk.....",
+  "....kwwwwwwwwk....",
+  "....kwwwwwwwwlk...",
+  "..kkkkkkkkkkkkkk..",
+  ".kwwwwwwwwwwwwwk..",
+  "kwwklllllllllllk..",
+  "kwk.kwwwwwwwwwwk..",
+  ".k..kwwwwwkwwkwk..",
+  "....kwwwwwkwwkwk..",
+  "....kwwwwwwwwwwk..",
+  "....kwwwwwwkkwwk..",
+  "...kkwwwwwwwwwwkk.",
+  "....kwwwwwwwwwwk..",
+  "....kllllllllllk..",
+  "....kkkkkkkkkkkk..",
+  "......k....k......",
+  "......k....k......",
+  ".....kk....kk.....",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -313,6 +335,7 @@ export const SPRITES = {
   sparkle: SPARKLE,
   tree: TREE,
   mic: MIC,
+  shiro: SHIRO,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

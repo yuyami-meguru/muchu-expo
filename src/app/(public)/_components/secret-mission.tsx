@@ -29,6 +29,8 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   jump: { sprite: "sneaker", color: "#5fbe85" },
   radio: { sprite: "mic", color: "#e2453c" },
   advent: { sprite: "tree", color: "#5fbe85" },
+  // v0.39.0
+  hide: { sprite: "shiro", color: "#7fd0f5" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */

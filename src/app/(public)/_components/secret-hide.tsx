@@ -1,0 +1,201 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Sprite } from "@/components/pixel/sprites";
+import { useDay } from "./secret-mission";
+import { emit, getSaved, primeAudio, track, unlock } from "./secret-store";
+import { playNote } from "./secret-sound";
+import "../secret-hide.css";
+
+/*
+ * しろをさがせ（v0.39.0。2026-12-01 ユーザー「9 周目も足す」）。
+ * 夢中ジャンプを走る「しろ」が、毎日（その端末の日づけで）ちがう章にかくれて、画面の右か左のはしから、ちらっとのぞいている。
+ * 見つけて押すと「みつかっちゃった！」。はじめて見つけると、ひみつ「しろ、見つけた」。きょうのおねがい「かくれている『しろ』を見つける」も数える。
+ * - かくれる所は、章（section）の下のあき（padding）。中身のボタンにはかぶらない。どの章かは日づけから決まる（毎日かわる）
+ * - メニューの下の札に、きょうのようすと［ヒント］（章の名前と、右か左か）
+ * - 見つけた日は、その端末の localStorage（muchu-hide）にだけ残す
+ */
+
+/** かくれる章（ページにある章だけから選ぶ。12 月のまどは 12 月だけ・おねがいは札のすぐ下なので入れない） */
+const SPOTS = ["hs-th", "hs-card", "hs-band", "hs-mb", "hs-rh", "hs-jp", "hs-paint", "hs-fr", "hs-mk", "hs-cp", "hs-mt", "hs-rec", "hs-bc", "hs-tg", "hs-nb", "hs-ad"];
+
+/* ───── 見つけた日（localStorage） ───── */
+
+const KEY = "muchu-hide";
+type Rec = { v: 1; days: string[] };
+const EMPTY: Rec = { v: 1, days: [] };
+let rec: Rec = EMPTY;
+let loaded = false;
+const subs = new Set<() => void>();
+
+function load(): Rec {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return EMPTY;
+    const v = JSON.parse(raw) as Partial<Rec>;
+    const days = Array.isArray(v?.days) ? v.days.filter((x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+    return { v: 1, days: [...new Set(days)].slice(-120) };
+  } catch {
+    return EMPTY;
+  }
+}
+function getRec() {
+  if (!loaded && typeof window !== "undefined") {
+    loaded = true;
+    rec = load();
+  }
+  return rec;
+}
+function addDay(day: string) {
+  const cur = getRec();
+  if (cur.days.includes(day)) return cur.days.length;
+  rec = { v: 1, days: [...cur.days, day].slice(-120) };
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(rec));
+  } catch {
+    /* 残せないブラウザでも、この画面のあいだは見つけたまま */
+  }
+  for (const f of subs) f();
+  return rec.days.length;
+}
+function subscribe(f: () => void) {
+  subs.add(f);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY) {
+      rec = load();
+      f();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    subs.delete(f);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+const useRec = () => useSyncExternalStore(subscribe, getRec, () => EMPTY);
+
+/* ───── きょうのかくれ場所 ───── */
+
+function seedOf(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
+
+/** その日のかくれ場所（下のあきが 48px 以上ある章から、日づけで 1 つ） */
+function findSpot(day: string): Spot | null {
+  const list = SPOTS.map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+    (el): el is HTMLElement => !!el && el.offsetHeight > 0 && parseFloat(getComputedStyle(el).paddingBottom) >= 48,
+  );
+  if (!list.length) return null;
+  const h = seedOf(`${day}:shiro`);
+  const el = list[h % list.length];
+  const name = (el.querySelector("h2")?.textContent ?? "").replace(/\s+/g, " ").trim() || "どこかの章";
+  return { el, name, side: (h >>> 7) & 1 ? "r" : "l" };
+}
+
+/** 見つけた音（「音を出す」にした人だけ） */
+function yay() {
+  if (!getSaved().sound) return;
+  [12, 16, 19, 24].forEach((n, k) => playNote({ n, kind: "chip", v: 0.4 }, undefined, undefined, k * 0.08));
+}
+
+/** 見つけたときの「みつかっちゃった！」を出しておく長さ */
+const YAY_MS = 2600;
+
+export function SecretHide() {
+  const day = useDay();
+  const r = useRec();
+  const found = !!day && r.days.includes(day);
+  // 見つけた日の「みつかっちゃった！」（その日づけ。消えるまで）
+  const [cele, setCele] = useState<string | null>(null);
+  const [spotState, setSpotState] = useState<{ day: string; spot: Spot | null } | null>(null);
+  const [hintDay, setHintDay] = useState("");
+  const spot = spotState && spotState.day === day ? spotState.spot : null;
+
+  // 章が描かれたあとに、きょうのかくれ場所を探す（日づけがかわったら、探し直す）
+  useEffect(() => {
+    if (!day) return;
+    const raf = window.requestAnimationFrame(() => setSpotState({ day, spot: findSpot(day) }));
+    return () => window.cancelAnimationFrame(raf);
+  }, [day]);
+
+  const catchIt = () => {
+    if (!day || cele) return;
+    primeAudio();
+    const n = addDay(day);
+    setCele(day);
+    yay();
+    unlock("hide");
+    track("hide");
+    emit({ type: "toast", title: "しろを見つけた！", sub: n === 1 ? "あしたも、どこかにかくれます" : `見つけた日 ${n} 日。あしたも、どこかにかくれます`, color: "#7fd0f5" });
+    window.setTimeout(() => setCele(null), YAY_MS);
+  };
+
+  const showPeek = !!day && !!spot && (!found || cele === day);
+  const hint = hintDay === day && !!spot && !found;
+
+  return (
+    <div id="hs-hide" className="hs-hide">
+      <div className="hm-wrap">
+        <div className={found ? "hs-hide-in is-found" : "hs-hide-in"}>
+          <Sprite name="shiro" size={30} className="hs-hide-icon" />
+          <p className="hs-hide-t">
+            {found ? (
+              <>
+                <span className="keep">きょうの「しろ」、</span>
+                <span className="keep">見つけました！</span>
+                <small className="hs-hide-n">{`見つけた日 ${r.days.length} 日`}</small>
+              </>
+            ) : (
+              <>
+                <span className="keep">きょうも、どこかに</span>
+                <span className="keep">「しろ」がかくれています。</span>
+              </>
+            )}
+          </p>
+          {!found && spot && (
+            <button type="button" className="hs-hide-btn" aria-expanded={hint} onClick={() => setHintDay(day)}>
+              ヒント
+            </button>
+          )}
+        </div>
+        {hint && spot && (
+          <p className="hs-hide-hint" role="status">
+            <span className="keep">{`ヒント：「${spot.name}」の章の下のほう、`}</span>
+            <span className="keep">{`画面の${spot.side === "r" ? "右" : "左"}のはしから、のぞいています。`}</span>
+          </p>
+        )}
+      </div>
+      {showPeek &&
+        spot &&
+        createPortal(
+          <div className="hs-hide-anchor">
+            {cele === day ? (
+              <span className={`hs-hide-yay is-${spot.side}`} aria-hidden="true">
+                <span className="hs-hide-say">みつかっちゃった！</span>
+                <span className="hs-hide-jump">
+                  <Sprite name="shiro" size={40} />
+                </span>
+              </span>
+            ) : (
+              <button type="button" className={`hs-hide-peek is-${spot.side}`} onClick={catchIt}>
+                <span className="hs-hide-clip" aria-hidden="true">
+                  <span className="hs-hide-kid">
+                    <Sprite name="shiro" size={40} />
+                  </span>
+                </span>
+                <span className="sr-only">かくれている「しろ」（押すと、見つけた！）</span>
+              </button>
+            )}
+          </div>,
+          spot.el,
+        )}
+    </div>
+  );
+}
