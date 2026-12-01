@@ -13,15 +13,18 @@ import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretJump } from "./secret-jump";
 import { SecretKuzure } from "./secret-kuzure";
+import { SecretMachigai } from "./secret-machigai";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
 import { SecretMission } from "./secret-mission";
 import { SecretMikuji } from "./secret-mikuji";
 import { SecretMusicBox } from "./secret-musicbox";
+import { SecretNewYear } from "./secret-newyear";
 import { SecretRhythm } from "./secret-rhythm";
 import { SecretNotebook } from "./secret-notebook";
 import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
+import { SecretQuiz } from "./secret-quiz";
 import { Bandanas, SecretTop } from "./secret-parts";
 import { SecretRadio } from "./secret-radio";
 import { SecretTheater } from "./secret-theater";
@@ -29,6 +32,7 @@ import { SecretTogether } from "./secret-together";
 import { SecretSky } from "./secret-sky";
 import { SecretStory } from "./secret-story";
 import { SecretSumo } from "./secret-sumo";
+import { SecretTimeCapsule } from "./secret-tcap";
 import { SecretToast } from "./secret-toast";
 import { SecretBadge, SecretToys } from "./secret-toys";
 import "../secret.css";
@@ -105,6 +109,9 @@ export function SecretHome({
       {/* v0.34.0：遊び場のメニュー（それぞれの所へ飛ぶ） */}
       <SecretMenu advent={adventYear !== null} />
 
+      {/* v0.41.0：大みそかのカウントダウン（12/31 の 23 時から元日の 0:30 まで。ふだんは何も出さない） */}
+      <SecretNewYear />
+
       {/* v0.39.0：しろをさがせ（毎日ちがう章のはしに「しろ」がかくれる。ここは、きょうのようすとヒントの札） */}
       <SecretHide />
 
@@ -172,6 +179,12 @@ export function SecretHome({
       {/* v0.34.0：ドット絵あわせ（絵合わせのゲーム） */}
       <SecretMatch />
 
+      {/* v0.41.0：まちがいさがし（ドット絵の 2 まいを見くらべる） */}
+      <SecretMachigai />
+
+      {/* v0.41.0：夢中万博クイズ（あの日のことを、サイトに載っていることから） */}
+      <SecretQuiz />
+
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
         <div className="hm-wrap">
@@ -216,6 +229,9 @@ export function SecretHome({
 
       {/* v0.33.0：みんなの数（このページで、みんなが見た演出・落としたしずく…の合計） */}
       <SecretTogether />
+
+      {/* v0.41.0：未来へのタイムカプセル（決まったことばを選んでうめる。1 週間後・1 か月後・1 周年の日にひらく） */}
+      <SecretTimeCapsule />
 
       {/* v0.32.0：ひみつのノート（見つけたひみつ。15 こで 9 つ目の演出が開く） */}
       <SecretNotebook />

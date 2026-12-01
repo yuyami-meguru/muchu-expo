@@ -35,6 +35,9 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   sumo: { sprite: "sumo", color: "#e2453c" },
   story: { sprite: "book", color: "#7fd0f5" },
   fuku: { sprite: "fuku", color: "#f39a2b" },
+  // v0.41.0
+  quiz: { sprite: "quiz", color: "#f7d03a" },
+  machigai: { sprite: "loupe", color: "#3b5cc4" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */

@@ -15,6 +15,7 @@ import { foundCount, useSaved } from "./secret-store";
 type Item = { href: string; sprite: SpriteName; label: string[]; color: string };
 // v0.38.0：ページの並びと同じ順に（夢中カプセル → ドット絵あわせ）。夢中ジャンプ・ひみつの放送局を足した
 // v0.40.0：しろのぼうけん・紙ずもう・白紙ふくわらいを、ページの並びの所に足した
+// v0.41.0：まちがいさがし・夢中万博クイズ・タイムカプセルを足した
 const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4" },
@@ -30,7 +31,10 @@ const ITEMS: Item[] = [
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85" },
+  { href: "#hs-mc-h", sprite: "loupe", label: ["まちがい", "さがし"], color: "#3b5cc4" },
+  { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a" },
   { href: "#hs-bc-h", sprite: "mic", label: ["ひみつの", "放送局"], color: "#e2453c" },
+  { href: "#hs-tc-h", sprite: "hourglass", label: ["タイム", "カプセル"], color: "#8e7cf0" },
   { href: "#hs-nb-h", sprite: "trophy", label: ["ひみつの", "ノート"], color: "#8e7cf0" },
 ];
 /** 12 月のあいだだけ、いちばん前に出す（v0.38.0） */

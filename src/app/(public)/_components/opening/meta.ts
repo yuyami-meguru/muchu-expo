@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -39,6 +39,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   // v0.40.0（2026-12-01 ユーザー「10 周目も足す」）
   { id: "hikouki", name: "かみひこうき", hint: "白紙を折って、ひこうきに。すーっと飛んでいく", color: "#3b5cc4", extra: true },
   { id: "parapara", name: "ぱらぱらまんが", hint: "白紙のノートがめくれて、しろが走りだす", color: "#f39a2b", extra: true },
+  // v0.41.0（2026-12-01 ユーザー「11 周目も足す」）
+  { id: "fusen", name: "ふうせん", hint: "8 色のふうせんが、白紙をもち上げて飛んでいく", color: "#ee82b4", extra: true },
+  { id: "kusha", name: "くしゃくしゃ", hint: "白紙がくしゃっと丸まって、ころがっていく", color: "#5fbe85", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */
