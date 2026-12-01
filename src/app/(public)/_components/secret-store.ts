@@ -152,9 +152,24 @@ export function requestPlay(ids: PatternId[], mode: PlayMode = "one", msg?: numb
   emit({ type: "play", ids, mode, msg });
 }
 
+/**
+ * 手元（next dev）で確かめるときだけ：?hsDay=YYYY-MM-DD で「きょう」をかえる（きょうのおねがい・12 月のまど・夢中カプセル・来た日）。
+ * 本番では読まない（v0.38.0）
+ */
+function devDay() {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("hsDay");
+  return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
 /** その端末の今日の日づけ（YYYY-MM-DD） */
-export function todayKey(d = new Date()) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function todayKey(d?: Date) {
+  if (!d) {
+    const dd = devDay();
+    if (dd) return dd;
+  }
+  const t = d ?? new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
 
 /** 来た日を記録する（1 日 1 回。ちがう日に 3 回来たら、ひみつ「また来たよ」）。v0.34.0 */
@@ -213,8 +228,15 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys";
-export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string }[] = [
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent";
+/**
+ * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
+ * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
+ */
+const V38_FROM = "2026-12-02";
+/** 12 月 1 日から 25 日（12 月のまどが開ける日） */
+export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
+export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
   { kind: "mikuji", need: 1, text: "夢中いろみくじを引く", href: "#hs-mk-h" },
   { kind: "capsule", need: 1, text: "夢中カプセルを引く", href: "#hs-cp-h" },
   { kind: "notes", need: 8, text: "白いバンダナを 8\u00a0回鳴らす", href: "#hs-band-h" },
@@ -227,8 +249,14 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "jam", need: 10, text: "いっしょに奏でるで 10\u00a0回押す", href: "#hs-th-h" },
   { kind: "sky", need: 1, text: "いちばん上の空の飾りを押す", href: "#hs-title" },
   { kind: "toys", need: 3, text: "いちばん上の小物を 3\u00a0回押す", href: "#hs-title" },
+  // v0.38.0（2026-12-01 ユーザー「8 周目も足す」）
+  { kind: "jump", need: 1, text: "夢中ジャンプで 30\u00a0点", href: "#hs-jp-h", from: V38_FROM },
+  { kind: "radio", need: 5, text: "ひみつの放送局で 5\u00a0回流す", href: "#hs-bc-h", from: V38_FROM },
+  { kind: "advent", need: 1, text: "12 月のまどを開ける", href: "#hs-ad-h", from: V38_FROM, only: inAdvent },
 ];
-/** その日のおねがい 3 つ（日づけから決まる。重いゲーム 2 つ＝夢中リズム・ドット絵あわせ は、1 日に 1 つまで） */
+/** 重いゲーム（1 日のおねがいに 1 つまで） */
+const HEAVY: MissionKind[] = ["rhythm", "match", "jump"];
+/** その日のおねがい 3 つ（日づけから決まる。重いゲーム＝夢中リズム・ドット絵あわせ・夢中ジャンプ は、1 日に 1 つまで） */
 export function missionsOf(day: string) {
   let h = 2166136261;
   for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 16777619);
@@ -237,11 +265,11 @@ export function missionsOf(day: string) {
     h = Math.imul(h ^ (h >>> 13), 3266489909);
     return ((h ^= h >>> 16) >>> 0) / 4294967296;
   };
-  const left = [...MISSION_DEFS];
+  const left = MISSION_DEFS.filter((d) => (!d.from || day >= d.from) && (!d.only || d.only(day)));
   const out: typeof MISSION_DEFS = [];
   while (out.length < 3 && left.length) {
     const m = left.splice(Math.floor(r() * left.length), 1)[0];
-    if ((m.kind === "rhythm" || m.kind === "match") && out.some((x) => x.kind === "rhythm" || x.kind === "match")) continue;
+    if (HEAVY.includes(m.kind) && out.some((x) => HEAVY.includes(x.kind))) continue;
     out.push(m);
   }
   return out;

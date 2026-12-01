@@ -12,18 +12,24 @@ import { foundCount, useSaved } from "./secret-store";
  * 遊んでいるあいだ（画面を動かさない）は出ない（夢中リズムなどのボタンにかぶらないように）
  */
 // label は折り返してよい所で区切ってある（「ドット絵あわ｜せ」のように切れないように）
-const ITEMS: { href: string; sprite: SpriteName; label: string[]; color: string }[] = [
+type Item = { href: string; sprite: SpriteName; label: string[]; color: string };
+// v0.38.0：ページの並びと同じ順に（夢中カプセル → ドット絵あわせ）。夢中ジャンプ・ひみつの放送局を足した
+const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4" },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4" },
   { href: "#hs-rh-h", sprite: "note", label: ["夢中", "リズム"], color: "#8e7cf0" },
+  { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85" },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b" },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a" },
-  { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5" },
+  { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85" },
+  { href: "#hs-bc-h", sprite: "mic", label: ["ひみつの", "放送局"], color: "#e2453c" },
   { href: "#hs-nb-h", sprite: "trophy", label: ["ひみつの", "ノート"], color: "#8e7cf0" },
 ];
+/** 12 月のあいだだけ、いちばん前に出す（v0.38.0） */
+const ADVENT_ITEM: Item = { href: "#hs-ad-h", sprite: "tree", label: ["12 月の", "まど"], color: "#5fbe85" };
 
 /** その所へ動かして、読み上げ・キーボードの人のために、そこへ移る（見出しは押せるものではないので、tabindex を一時的に） */
 function scrollToEl(el: HTMLElement) {
@@ -48,7 +54,8 @@ export function jumpTo(e: ReactMouseEvent<HTMLAnchorElement>, href: string) {
 /** 右下の［メニュー］が、上へ動かすのをやめてから消えるまで */
 const FAB_MS = 3500;
 
-export function SecretMenu() {
+export function SecretMenu({ advent = false }: { advent?: boolean }) {
+  const items = advent ? [ADVENT_ITEM, ...ITEMS] : ITEMS;
   const saved = useSaved();
   const n = foundCount(saved);
   const nav = useRef<HTMLElement>(null);
@@ -114,7 +121,7 @@ export function SecretMenu() {
             遊び場のメニュー
           </p>
           <ul className="hs-menu-list">
-            {ITEMS.map((x) => (
+            {items.map((x) => (
               <li key={x.href}>
                 <a href={x.href} style={{ "--c": x.color } as CSSProperties} onClick={(e) => jumpTo(e, x.href)}>
                   <Sprite name={x.sprite} size={36} style={x.sprite === "bandana" ? { color: x.color } : undefined} />
