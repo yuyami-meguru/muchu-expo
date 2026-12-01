@@ -319,6 +319,60 @@ const SHIRO: Rows = [
   ".....kk....kk.....",
 ];
 
+/** v0.40.0：しろのぼうけん（えらんで進むおはなしの本。しおりのひもつき） */
+const BOOK: Rows = [
+  ".kkkkkk..kkkkkk.",
+  "kwwwwwwkkwwwwwwk",
+  "kwllllwkkwllllwk",
+  "kwwwwwwkkwwwwwwk",
+  "kwlllwwkkwllllwk",
+  "kwwwwwwkkwwwwwwk",
+  "kwllllwkkwlllwwk",
+  "kwwwwwwkkwwwwwwk",
+  "kkkkkkkkkkkkkkkk",
+  ".kssssssssssssk.",
+  "..kkkkkkrkkkkk..",
+  "........rr......",
+  "........r.......",
+];
+
+/** v0.40.0：紙ずもう（白い紙のおすもうさん。まわしは赤） */
+const SUMO: Rows = [
+  "......kk......",
+  ".....kddk.....",
+  "....kkkkkk....",
+  "...kwwwwwwk...",
+  "..kwwkwwkwwk..",
+  "..kwwwwwwwwk..",
+  "...kwwkkwwk...",
+  ".kkkkwwwwkkkk.",
+  "kwwwwwwwwwwwwk",
+  "kwwwwwwwwwwwwk",
+  "krrrrrrrrrrrrk",
+  "krrrrrkkrrrrrk",
+  ".kwwwk..kwwwk.",
+  ".kwwwk..kwwwk.",
+  ".kkkkk..kkkkk.",
+];
+
+/** v0.40.0：白紙ふくわらい（目もまゆも口も、ちょっとずれた顔） */
+const FUKU: Rows = [
+  "....kkkkkk....",
+  "..kkwwwwwwkk..",
+  ".kwwkkwwwwwwk.",
+  ".kwwwwwwwkkwk.",
+  "kwwkwwwwwwwwwk",
+  "kwwkwwwwwwkwwk",
+  "kwwwwwwwwwkwwk",
+  "kwwwwwwkwwwwwk",
+  "kwrrwwwkkwwrrk",
+  "kwwwwwwwwwwwwk",
+  ".kwwkkkkwwwwk.",
+  ".kwwwwwkwwwwk.",
+  "..kkwwwwwwkk..",
+  "....kkkkkk....",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -336,6 +390,9 @@ export const SPRITES = {
   tree: TREE,
   mic: MIC,
   shiro: SHIRO,
+  book: BOOK,
+  sumo: SUMO,
+  fuku: FUKU,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

@@ -31,6 +31,10 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   advent: { sprite: "tree", color: "#5fbe85" },
   // v0.39.0
   hide: { sprite: "shiro", color: "#7fd0f5" },
+  // v0.40.0
+  sumo: { sprite: "sumo", color: "#e2453c" },
+  story: { sprite: "book", color: "#7fd0f5" },
+  fuku: { sprite: "fuku", color: "#f39a2b" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */

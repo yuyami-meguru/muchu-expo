@@ -19,6 +19,12 @@ import "../secret-hide.css";
 
 /** かくれる章（ページにある章だけから選ぶ。12 月のまどは 12 月だけ・おねがいは札のすぐ下なので入れない） */
 const SPOTS = ["hs-th", "hs-card", "hs-band", "hs-mb", "hs-rh", "hs-jp", "hs-paint", "hs-fr", "hs-mk", "hs-cp", "hs-mt", "hs-rec", "hs-bc", "hs-tg", "hs-nb", "hs-ad"];
+/**
+ * v0.40.0 で足した章（しろのぼうけん・紙ずもう・白紙ふくわらい）は、公開した次の日から（その日のかくれ場所が、とちゅうで変わらないように）。
+ * 選び方は日づけの数を章の数で割ったあまりなので、章を足すと、その日からの場所が変わる
+ */
+const SPOTS_V40 = ["hs-st", "hs-sm", "hs-fk"];
+const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
 
@@ -89,7 +95,7 @@ type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
 
 /** その日のかくれ場所（下のあきが 48px 以上ある章から、日づけで 1 つ） */
 function findSpot(day: string): Spot | null {
-  const list = SPOTS.map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
     (el): el is HTMLElement => !!el && el.offsetHeight > 0 && parseFloat(getComputedStyle(el).paddingBottom) >= 48,
   );
   if (!list.length) return null;

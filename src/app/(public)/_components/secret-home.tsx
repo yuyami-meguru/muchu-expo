@@ -8,9 +8,11 @@ import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
 import { SecretFrame } from "./secret-frame";
+import { SecretFuku } from "./secret-fuku";
 import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretJump } from "./secret-jump";
+import { SecretKuzure } from "./secret-kuzure";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
 import { SecretMission } from "./secret-mission";
@@ -25,6 +27,8 @@ import { SecretRadio } from "./secret-radio";
 import { SecretTheater } from "./secret-theater";
 import { SecretTogether } from "./secret-together";
 import { SecretSky } from "./secret-sky";
+import { SecretStory } from "./secret-story";
+import { SecretSumo } from "./secret-sumo";
 import { SecretToast } from "./secret-toast";
 import { SecretBadge, SecretToys } from "./secret-toys";
 import "../secret.css";
@@ -65,6 +69,8 @@ export function SecretHome({
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
       {/* 知らせを先に置く（舞台が開いたときに送る知らせを、取りこぼさないように） */}
       <SecretToast />
+      {/* v0.40.0：ページがくずれる（なにもない所をすばやく 10 回たたくと…。かくれたしかけ） */}
+      <SecretKuzure />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
         {/* v0.33.0：空の飾り（昼・夕方・夜・季節で変わる。secret-sky.tsx） */}
@@ -137,6 +143,9 @@ export function SecretHome({
         </div>
       </section>
 
+      {/* v0.40.0：しろのぼうけん（えらんで進むおはなし。おわりは 8 つ＋ひみつ） */}
+      <SecretStory />
+
       {/* v0.34.0：オルゴールをつくる（8 色のマスで曲を作る） */}
       <SecretMusicBox />
 
@@ -146,10 +155,15 @@ export function SecretHome({
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <SecretJump />
 
+      {/* v0.40.0：紙ずもう（とんとんたたいて、紙のおすもうさんを動かす。1 人でも 2 人でも） */}
+      <SecretSumo />
+
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
       {/* v0.39.0：あの日のフォトフレーム（自分の写真に、ふちとドット絵のシールをつけて保存。写真はどこにも送らない） */}
       <SecretFrame />
+      {/* v0.40.0：白紙ふくわらい（目かくしで、しろの顔に目・まゆ・はな・くちをおく） */}
+      <SecretFuku />
       <SecretMikuji />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
