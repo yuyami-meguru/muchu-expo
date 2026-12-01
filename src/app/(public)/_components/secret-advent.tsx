@@ -275,10 +275,14 @@ function Advent({ year, today }: { year: number; today: number }) {
           </span>
         </button>
         <div className="hs-ad-sum">
+          {/* v0.40.0：数は 1 まとまりのまま、せまい画面・大きな字では「かざり」の次で折る（320 幅・字 150% ではみ出していた） */}
           <p id="hs-ad-count" className="hs-ad-count">
-            かざり <b>{n}</b>
-            {" / "}
-            {DAYS}
+            かざり{" "}
+            <span className="hs-ad-num">
+              <b>{n}</b>
+              {"\u00a0/\u00a0"}
+              {DAYS}
+            </span>
           </p>
           {all ? (
             <p className="hs-ad-note is-all">

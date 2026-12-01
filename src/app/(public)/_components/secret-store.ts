@@ -228,7 +228,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -236,6 +236,8 @@ export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "
 const V38_FROM = "2026-12-02";
 /** v0.39.0 で足したおねがい（しろをさがせ）も、同じく公開した次の日から */
 const V39_FROM = "2026-12-02";
+/** v0.40.0 で足したおねがい（紙ずもう・しろのぼうけん・白紙ふくわらい）も、公開した次の日から */
+const V40_FROM = "2026-12-02";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -257,6 +259,10 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "advent", need: 1, text: "12 月のまどを開ける", href: "#hs-ad-h", from: V38_FROM, only: inAdvent },
   // v0.39.0（2026-12-01 ユーザー「9 周目も足す」）
   { kind: "hide", need: 1, text: "かくれている「しろ」を見つける", href: "#hs-hide", from: V39_FROM },
+  // v0.40.0（2026-12-01 ユーザー「10 周目も足す」）
+  { kind: "sumo", need: 1, text: "紙ずもうで 1\u00a0回勝つ", href: "#hs-sm-h", from: V40_FROM },
+  { kind: "story", need: 1, text: "しろのぼうけんで、おわりを 1\u00a0つ見る", href: "#hs-st-h", from: V40_FROM },
+  { kind: "fuku", need: 1, text: "白紙ふくわらいを 1\u00a0回あそぶ", href: "#hs-fk-h", from: V40_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 const HEAVY: MissionKind[] = ["rhythm", "match", "jump"];

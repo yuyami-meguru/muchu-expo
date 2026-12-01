@@ -14,15 +14,19 @@ import { foundCount, useSaved } from "./secret-store";
 // label は折り返してよい所で区切ってある（「ドット絵あわ｜せ」のように切れないように）
 type Item = { href: string; sprite: SpriteName; label: string[]; color: string };
 // v0.38.0：ページの並びと同じ順に（夢中カプセル → ドット絵あわせ）。夢中ジャンプ・ひみつの放送局を足した
+// v0.40.0：しろのぼうけん・紙ずもう・白紙ふくわらいを、ページの並びの所に足した
 const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4" },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c" },
+  { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4" },
   { href: "#hs-rh-h", sprite: "note", label: ["夢中", "リズム"], color: "#8e7cf0" },
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85" },
+  { href: "#hs-sm-h", sprite: "sumo", label: ["紙ずもう"], color: "#e2453c" },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b" },
   { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4" },
+  { href: "#hs-fk-h", sprite: "fuku", label: ["ふくわらい"], color: "#f39a2b" },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85" },
