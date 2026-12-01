@@ -373,6 +373,59 @@ const FUKU: Rows = [
   "....kkkkkk....",
 ];
 
+/** v0.41.0：夢中万博クイズ（黄色いふきだしに「？」） */
+const QUIZ: Rows = [
+  "..kkkkkkkkkk..",
+  ".kyyyyyyyyyyk.",
+  "kyyyykkkyyyyyk",
+  "kyyykyyykyyyyk",
+  "kyyyyyyykyyyyk",
+  "kyyyyyykyyyyyk",
+  "kyyyyykyyyyyyk",
+  "kyyyyykyyyyyyk",
+  "kyyyyyyyyyyyyk",
+  "kyyyyykyyyyyyk",
+  ".kyyyyyyyyyyk.",
+  "..kkkykkkkkk..",
+  "....kyk.......",
+  "....kk........",
+];
+
+/** v0.41.0：まちがいさがし（虫めがね） */
+const LOUPE: Rows = [
+  "...kkkkk.....",
+  "..kswwsssk...",
+  ".kswwsssssk..",
+  "kswwssssssk..",
+  "ksssssssssk..",
+  "ksssssssssk..",
+  "ksssssssssk..",
+  ".ksssssssk...",
+  "..ksssssk....",
+  "...kkkkkTk...",
+  "........kTTk.",
+  ".........kTTk",
+  "..........kk.",
+];
+
+/** v0.41.0：未来へのタイムカプセル（砂時計） */
+const HOURGLASS: Rows = [
+  "kkkkkkkkkkk",
+  "kTTTTTTTTTk",
+  ".kwwwwwwwk.",
+  ".kyyyyyyyk.",
+  "..kyyyyyk..",
+  "...kyyyk...",
+  "....kyk....",
+  "....kyk....",
+  "...kwywk...",
+  "..kwwywwk..",
+  ".kwwyyywwk.",
+  ".kyyyyyyyk.",
+  "kTTTTTTTTTk",
+  "kkkkkkkkkkk",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -393,6 +446,9 @@ export const SPRITES = {
   book: BOOK,
   sumo: SUMO,
   fuku: FUKU,
+  quiz: QUIZ,
+  loupe: LOUPE,
+  hourglass: HOURGLASS,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

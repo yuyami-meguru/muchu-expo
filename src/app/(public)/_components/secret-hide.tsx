@@ -24,6 +24,8 @@ const SPOTS = ["hs-th", "hs-card", "hs-band", "hs-mb", "hs-rh", "hs-jp", "hs-pai
  * 選び方は日づけの数を章の数で割ったあまりなので、章を足すと、その日からの場所が変わる
  */
 const SPOTS_V40 = ["hs-st", "hs-sm", "hs-fk"];
+/** v0.41.0：まちがいさがし・夢中万博クイズ・タイムカプセル（同じく 12/2 から） */
+const SPOTS_V41 = ["hs-mc", "hs-qz", "hs-tc"];
 const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
@@ -95,7 +97,7 @@ type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
 
 /** その日のかくれ場所（下のあきが 48px 以上ある章から、日づけで 1 つ） */
 function findSpot(day: string): Spot | null {
-  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
     (el): el is HTMLElement => !!el && el.offsetHeight > 0 && parseFloat(getComputedStyle(el).paddingBottom) >= 48,
   );
   if (!list.length) return null;

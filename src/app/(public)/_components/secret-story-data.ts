@@ -275,9 +275,12 @@ const TENT: Rows = [
   "kTTTTTTTTTTTTTTTTTTTTTTTTk",
   "kkkkkkkkkkkkkkkkkkkkkkkkkk",
 ];
-const CARROT: Rows = [".g.g.", "..gg.", ".kgk.", "koook", "koOok", ".kok.", ".kok.", "..k.."];
-const CABBAGE: Rows = ["..kkkk..", ".kggggk.", "kgGggGgk", "kggGGggk", "kgGggGgk", ".kggggk.", "..kkkk.."];
-const EGG: Rows = [".kkk.", "kwwwk", "kwwlk", "kwwlk", "kwllk", ".kkk."];
+/* v0.41.0：マルシェの品は、サイトに載っているもの（お米 2 kg・羊毛たわし）だけを描く（にんじん・キャベツ・たまごをやめた） */
+/** お米のふくろ（小） */
+const RICEBAG: Rows = ["..kkk..", "..kwk..", ".kwwwk.", "kwwwwwk", "kwgggwk", "kwgwgwk", "kwwwwwk", ".kkkkk."];
+/** 羊毛たわし（まるい毛糸の玉。紫と黄） */
+const TAWASHI_P: Rows = ["..k..", ".kkk.", "kpwpk", "kpppk", ".kkk."];
+const TAWASHI_Y: Rows = ["..k..", ".kkk.", "kywyk", "kyyyk", ".kkk."];
 /** たねのふくろ */
 const SEEDS: Rows = ["kkkkkkk", "kyyyyyk", "kyygyyk", "kygGgyk", "kyyGyyk", "kyyyyyk", "kkkkkkk"];
 /** 芽（土から 2 まいの葉っぱ） */
@@ -469,7 +472,7 @@ const SUN: Rows = [
 const CLOCK: Rows = ["..kkkkk..", ".kwwwwwk.", "kwwwkwwwk", "kwwwkwwwk", "kwwwkkkwk", "kwwwwwwwk", "kwwwwwwwk", ".kwwwwwk.", "..kkkkk.."];
 
 /** ほかで使えるように（確かめの道具など） */
-export const ART = { GATE, DESK, SCHOOL, TARGET, BALL, FLOWER, BOOKMARK, KETTLE, KONPEITO, STEAM, TEPPAN, TENT, CARROT, CABBAGE, EGG, SEEDS, SPROUT, MIC, PIANO, FUJI, RING, BUSSTOP, PLANE, CLOUD, TREE, TABLE, CHAIR, STAND_BOX, WINDOW, ORB, ZZZ, PICTURE, EASEL, SUN, CLOCK } as const;
+export const ART = { GATE, DESK, SCHOOL, TARGET, BALL, FLOWER, BOOKMARK, KETTLE, KONPEITO, STEAM, TEPPAN, TENT, RICEBAG, TAWASHI_P, TAWASHI_Y, SEEDS, SPROUT, MIC, PIANO, FUJI, RING, BUSSTOP, PLANE, CLOUD, TREE, TABLE, CHAIR, STAND_BOX, WINDOW, ORB, ZZZ, PICTURE, EASEL, SUN, CLOCK } as const;
 
 /* ───── 場面 ───── */
 
@@ -904,9 +907,9 @@ export const PAGES: Record<PageId, Page> = {
         { a: SUN, x: 24, y: 64 },
         { a: CLOUD, x: 96, y: 48 },
         { a: TENT, x: 44, y: 7, c: "#5fbe85" },
-        { a: CARROT, x: 36, y: 11 },
-        { a: CABBAGE, x: 45, y: 11 },
-        { a: EGG, x: 53, y: 11 },
+        { a: RICEBAG, x: 35, y: 11 },
+        { a: TAWASHI_P, x: 45, y: 11 },
+        { a: TAWASHI_Y, x: 52, y: 11 },
         { a: SEEDS, x: 76, y: 5 },
       ],
       shiro: { x: 96, y: 6, flip: true },
