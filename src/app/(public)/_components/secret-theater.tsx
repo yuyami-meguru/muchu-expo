@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { OPENING_EVERY_COOKIE } from "@/lib/ops";
 import { loadPattern } from "./opening/load";
-import { PATTERNS, PUBLIC_PATTERNS, pickPattern, type PatternMeta } from "./opening/meta";
+import { EXTRA_PATTERNS, PATTERNS, PUBLIC_PATTERNS, ROTATION, pickPattern, type PatternMeta } from "./opening/meta";
 import type { Env } from "./opening/types";
 import { SECRET_TOTAL, UNLOCK_AT } from "./secret-found";
 import { emit, foundCount, ninthOpen, requestPlay, setEvery, setSound, update, useSaved } from "./secret-store";
@@ -70,11 +70,12 @@ export function SoundSwitch({ className = "" }: { className?: string }) {
 export function SecretTheater() {
   const saved = useSaved();
   const open9 = ninthOpen(saved);
-  const list = open9 ? PATTERNS : PUBLIC_PATTERNS;
+  // 8 つ（と、開いていれば 9 つ目）。おまけの演出は、下に別にならべる（v0.39.0）
+  const list = PATTERNS.filter((p) => !p.extra && (open9 || !p.secret));
   const found = foundCount(saved);
 
   const random = () => {
-    const id = pickPattern(lastPick, Math.random(), open9 ? PATTERNS : PUBLIC_PATTERNS);
+    const id = pickPattern(lastPick, Math.random(), open9 ? PATTERNS : ROTATION);
     lastPick = id;
     requestPlay([id]);
   };
@@ -89,6 +90,8 @@ export function SecretTheater() {
           <span className="keep">このページを開いたときの演出は、</span>
           <span className="keep">ぜんぶで 8 つ。</span>
           <span className="keep">押すと、何回でも見られます。</span>
+          <span className="keep">いちばん下に、</span>
+          <span className="keep">おまけの演出も 2 つ。</span>
         </p>
         <div className="hs-th-bar">
           <button type="button" className="hm-btn hm-btn--main" onClick={random}>
@@ -102,7 +105,7 @@ export function SecretTheater() {
             type="button"
             className="hm-btn hs-jam-btn"
             onClick={() => {
-              const id = pickPattern(lastPick, Math.random(), open9 ? PATTERNS : PUBLIC_PATTERNS);
+              const id = pickPattern(lastPick, Math.random(), open9 ? PATTERNS : ROTATION);
               lastPick = id;
               requestPlay([id], "jam");
             }}
@@ -148,6 +151,18 @@ export function SecretTheater() {
             </li>
           )}
         </ul>
+        {/* v0.39.0：おまけの演出（8 つには数えない。2 つとも見ると、ひみつ「おまけの白紙」） */}
+        <h3 className="hs-pats-extra-h">おまけの演出</h3>
+        <ul className="hs-pats hs-pats--extra">
+          {EXTRA_PATTERNS.map((p) => (
+            <li key={p.id}>
+              <PatternCard p={p} seen={saved.seen[p.id] ?? 0} />
+              <button type="button" className="hs-pat-send" aria-label={`「${p.name}」をリンクで送る`} onClick={() => void sendPattern(p)}>
+                送る
+              </button>
+            </li>
+          ))}
+        </ul>
         <label className="hs-every">
           <input type="checkbox" checked={saved.every} onChange={(e) => setEvery(e.currentTarget.checked, OPENING_EVERY_COOKIE)} />
           <span>
@@ -171,6 +186,8 @@ function PatternCard({ p, seen }: { p: PatternMeta; seen: number }) {
     if (!c) return;
     let dead = false;
     let raf = 0;
+    // v0.39.0：カードが消えるとき、見本の裏のキャンバスを片付ける（iPhone はキャンバスの合計に上限がある）
+    let cleanup: (() => void) | null = null;
     const setup = async () => {
       const make = await loadPattern(p.id);
       if (dead) return;
@@ -188,6 +205,11 @@ function PatternCard({ p, seen }: { p: PatternMeta; seen: number }) {
       const cs = getComputedStyle(c);
       const env: Env = { paper: cs.getPropertyValue("--hs-paper").trim() || "#fbfaf6", dyes: DYES, seed: 3, font: cs.fontFamily, pixelFont: cs.fontFamily, mini: true };
       const scene = make(W, H, env);
+      cleanup = () => {
+        scene.dispose?.();
+        off.width = 0;
+        off.height = 0;
+      };
       const draw = (t: number) => {
         octx.setTransform(dpr, 0, 0, dpr, 0, 0);
         scene.render(octx, t);
@@ -238,6 +260,7 @@ function PatternCard({ p, seen }: { p: PatternMeta; seen: number }) {
       cancelAnimationFrame(raf);
       live.current = null;
       io.disconnect();
+      cleanup?.();
     };
   }, [p.id]);
 

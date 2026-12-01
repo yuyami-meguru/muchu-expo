@@ -7,6 +7,8 @@ import { SecretAdvent } from "./secret-advent";
 import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
+import { SecretFrame } from "./secret-frame";
+import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretJump } from "./secret-jump";
 import { SecretMatch } from "./secret-match";
@@ -97,6 +99,9 @@ export function SecretHome({
       {/* v0.34.0：遊び場のメニュー（それぞれの所へ飛ぶ） */}
       <SecretMenu advent={adventYear !== null} />
 
+      {/* v0.39.0：しろをさがせ（毎日ちがう章のはしに「しろ」がかくれる。ここは、きょうのようすとヒントの札） */}
+      <SecretHide />
+
       {/* v0.37.0：きょうのおねがい（毎日 3 つ。ぜんぶかなえると、夢中カプセルが +1 回） */}
       <SecretMission />
 
@@ -143,6 +148,8 @@ export function SecretHome({
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
+      {/* v0.39.0：あの日のフォトフレーム（自分の写真に、ふちとドット絵のシールをつけて保存。写真はどこにも送らない） */}
+      <SecretFrame />
       <SecretMikuji />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
