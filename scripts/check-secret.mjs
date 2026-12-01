@@ -132,7 +132,7 @@ check("白いバンダナが楽器（8 枚のボタン・ドレミファソラ�
 check("バンダナの「もっと遊ぶ」（おてほん・録音・メロディを送る）", ["もっと遊ぶ", "おてほんを聞く", "録音する", "メロディを送る"].every((x) => next.includes(x)));
 check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフィー（押すと光る）", "ギター（押すと鳴る）", "王冠（押すと回る）", "ボール（押すとはねる）", "音符（押すと歌う）", "スケボー（押すと走る）"].every((x) => next.includes(`aria-label="${x}"`)) && /<button[^>]*class="hs-badge hs-badge-btn"/.test(next));
 check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
-check("ひみつのノート：ひみつは 33 こ、15 こで 9 つ目の演出", next.includes("ひみつが 33 こ") && next.includes("あと 15 こ見つけると"));
+check("ひみつのノート：ひみつは 35 こ、15 こで 9 つ目の演出", next.includes("ひみつが 35 こ") && next.includes("あと 15 こ見つけると"));
 // v0.33.0：3 周目（ユーザー「3 周目も足す」）
 check("部屋に［いっしょに奏でる］", next.includes("いっしょに奏でる"));
 check("バンダナに［まねっこメロディ］", next.includes("まねっこメロディ"));
@@ -140,8 +140,9 @@ check("ひみつのノートに 3 周目のひみつ（まねっこ名人・い�
 // v0.34.0：4 周目（ユーザー「4 周目も足す」）
 // v0.35.0：メニューに「夢中リズム」「みんなの数」を足して 10 こ
 // v0.36.0：みんなの数の代わりに「夢中カプセル」
-const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-band-h", "hs-mb-h", "hs-rh-h", "hs-paint-h", "hs-mk-h", "hs-cp-h", "hs-mt-h", "hs-nb-h"];
-check("遊び場のメニュー（10 の行き先）", next.includes("遊び場のメニュー") && MENU_IDS.every((x) => next.includes(`href="#${x}"`)));
+// v0.38.0：夢中ジャンプ・ひみつの放送局を足して 12 こ（12 月は「12 月のまど」も前に足して 13 こ）
+const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-band-h", "hs-mb-h", "hs-rh-h", "hs-jp-h", "hs-paint-h", "hs-mk-h", "hs-cp-h", "hs-mt-h", "hs-bc-h", "hs-nb-h"];
+check("遊び場のメニュー（12 の行き先）", next.includes("遊び場のメニュー") && MENU_IDS.every((x) => next.includes(`href="#${x}"`)));
 check("メニューの行き先の見出しが、ページにある", MENU_IDS.every((x) => next.includes(`id="${x}"`)), MENU_IDS.filter((x) => !next.includes(`id="${x}"`)).join("・"));
 check("白紙のメッセージカード（8 つのことば・［カードを送る］）", next.includes("白紙のメッセージカード") && next.includes("夢中をありがとう") && next.includes("カードを送る"));
 const cardHome = await (await fetch(BASE + "/?hs=page&m=6", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
@@ -156,10 +157,20 @@ check("夢中カプセルの章と、6 周目のひみつ（自分の曲で・�
 // v0.37.0：7 周目（ユーザー「7 周目も足す」）
 check("きょうのおねがいの章（メニューのすぐ下。日づけで決まる中身は、画面で読む）", next.includes('id="hs-ms-h"') && next.includes("毎日 3 つの") && next.indexOf('id="hs-ms-h"') > next.indexOf("遊び場のメニュー") && next.indexOf('id="hs-ms-h"') < next.indexOf('id="hs-th-h"') && next.includes("hs-ms-card is-wait"));
 check("ひみつのノートに「きょうのおねがい」、夢中カプセルに +1 回のこと", next.includes("きょうのおねがいを、3 つともかなえる") && next.includes("かなえた日は 4 回"));
-check("ひみつのノートに、認定証の予告（ぜんぶ 33 こで『夢中万博マスター』。はじめは あと 33 こ）", next.includes("ひみつの認定証") && next.includes("夢中万博マスター』の") && next.includes("あと <b>33</b> こ"));
+check("ひみつのノートに、認定証の予告（ぜんぶ 35 こで『夢中万博マスター』。はじめは あと 35 こ）", next.includes("ひみつの認定証") && next.includes("夢中万博マスター』の") && next.includes("あと <b>35</b> こ"));
 check("右下の［メニュー］は、はじめは出さない（inert）", /<button[^>]*class="hs-fab"[^>]*inert=""/.test(next) || /<button[^>]*inert=""[^>]*class="hs-fab"/.test(next));
 check("ひみつのノートに称号（はじめは「白紙のたまご」）", next.includes("いまの称号") && next.includes("白紙のたまご") && next.includes("白紙の見習い"));
 check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
+// v0.38.0：8 周目（ユーザー「8 周目も足す」）
+check("夢中ジャンプの章（夢中リズムの下）と、ひみつ「ジャンプ名人」", next.includes('id="hs-jp-h"') && next.indexOf('id="hs-jp-h"') > next.indexOf('id="hs-rh-h"') && next.includes("ジャンプ名人") && next.includes("夢中ジャンプで、100"));
+check("ひみつの放送局の章と、見つけるまで名前を出さないひみつ（ある順番に流すと…？）", next.includes('id="hs-bc-h"') && next.includes("ある順番に流すと") && !next.includes("放送のおやくそく"));
+check("12 月のまど：12 月（12/5）は、きょうのおねがいのすぐ下と、メニューのいちばん前", later.includes('id="hs-ad-h"') && later.includes("hs-ad-wait") && later.indexOf('id="hs-ad-h"') > later.indexOf('id="hs-ms-h"') && later.indexOf('id="hs-ad-h"') < later.indexOf('id="hs-th-h"') && later.indexOf('href="#hs-ad-h"') < later.indexOf('href="#hs-th-h"'));
+check("12 月のまど：11 月（11/29）には出さない", !next.includes('id="hs-ad-h"') && !next.includes('href="#hs-ad-h"'));
+// 出すのは日本時間の 12 月のあいだだけ（12/1 0:00 から 12/31 23:59 まで）
+const adv = async (s) => (await get("/", at(s))).includes('id="hs-ad-h"');
+const advEdges = [await adv("2026-11-30T23:59:59+09:00"), await adv("2026-12-01T00:00:00+09:00"), await adv("2026-12-31T23:59:59+09:00"), await adv("2027-01-01T00:00:00+09:00")];
+check("12 月のまど：日本時間の 12/1 0:00 から 12/31 23:59 まで（1/1 にはしまう）", advEdges.join() === "false,true,true,false", advEdges.join("・"));
+check("12 月のまどは、ひみつ（ノート）を増やさない（ほかの月に来た人も、ぜんぶ見つけられるように）", !later.includes("ひみつが 36 こ") && later.includes("ひみつが 35 こ"));
 // v0.32.1：演出をリンクで送る（/?hs=<演出>）・あの日から N 日
 const giftHome = await (await fetch(BASE + "/?hs=dot", { cache: "no-store", headers: cookieAt("hs-opened=1; hs-last=dot") })).text();
 check("送られたリンク（/?hs=dot）は、もう見ていても、その演出を出す", pat(giftHome) === "dot" && giftHome.includes("届いた演出「ドット」"), pat(giftHome));

@@ -260,6 +260,43 @@ function ballRows(n = 16): Rows {
   return rows;
 }
 
+/** 小さなツリー（v0.38.0 ひみつのホームの「12 月のまど」） */
+const TREE: Rows = [
+  "......y......",
+  ".....yyy.....",
+  "......y......",
+  ".....kgk.....",
+  "....kgggk....",
+  "...kggrggk...",
+  "..kkgggggkk..",
+  "...kgggygk...",
+  "..kgbgggggk..",
+  ".kkggggrggkk.",
+  "..kgggggggk..",
+  ".kggrgggbggk.",
+  "kggggggyggggk",
+  "kkkkkkkkkkkkk",
+  ".....kTk.....",
+  ".....kTk.....",
+  "....kkkkk....",
+];
+
+/** マイク（v0.38.0 ひみつのホームの「ひみつの放送局」） */
+const MIC: Rows = [
+  "..kkkk..",
+  ".kmlmlk.",
+  "kmlmlmlk",
+  "klmlmlmk",
+  ".kmlmlk.",
+  "..kkkk..",
+  "..krrk..",
+  "..kddk..",
+  "..kddk..",
+  "..kddk..",
+  "..kddk..",
+  "...kk...",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -274,6 +311,8 @@ export const SPRITES = {
   ball: ballRows(),
   bandana: bandanaRows(),
   sparkle: SPARKLE,
+  tree: TREE,
+  mic: MIC,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

@@ -25,6 +25,10 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   jam: { sprite: "note", color: "#ee82b4" },
   sky: { sprite: "sparkle", color: "#f39a2b" },
   toys: { sprite: "ball", color: "#5fbe85" },
+  // v0.38.0
+  jump: { sprite: "sneaker", color: "#5fbe85" },
+  radio: { sprite: "mic", color: "#e2453c" },
+  advent: { sprite: "tree", color: "#5fbe85" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */
@@ -49,8 +53,8 @@ function subscribeDay(cb: () => void) {
   };
 }
 const today = () => todayKey();
-/** サーバーで描くときは ""（日づけはその端末の時計で決めるので、サーバーでは出さない） */
-const useDay = () => useSyncExternalStore(subscribeDay, today, () => "");
+/** サーバーで描くときは ""（日づけはその端末の時計で決めるので、サーバーでは出さない）。v0.38.0：12 月のまどでも使う */
+export const useDay = () => useSyncExternalStore(subscribeDay, today, () => "");
 
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 /** "2026-12-01" → "12/1（火）" */

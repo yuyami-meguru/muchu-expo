@@ -3,10 +3,12 @@ import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
+import { SecretAdvent } from "./secret-advent";
 import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
 import { DaysChip } from "./secret-days";
+import { SecretJump } from "./secret-jump";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
 import { SecretMission } from "./secret-mission";
@@ -17,6 +19,7 @@ import { SecretNotebook } from "./secret-notebook";
 import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
 import { Bandanas, SecretTop } from "./secret-parts";
+import { SecretRadio } from "./secret-radio";
 import { SecretTheater } from "./secret-theater";
 import { SecretTogether } from "./secret-together";
 import { SecretSky } from "./secret-sky";
@@ -52,6 +55,9 @@ export function SecretHome({
   // v0.32.1：あの日（11/28）から何日たったか（日本時間の日づけで数える）
   const days = Math.max(1, Math.floor((now - DAY_START) / 86_400_000));
   const daysText = days === 7 ? "あの日から 1 週間" : days === 30 ? "あの日から 1 か月" : days === 365 ? "あの日から 1 年" : `あの日から ${days} 日`;
+  // v0.38.0：12 月のまど（日本時間で 12 月のあいだだけ出す。手元はクッキー dev-now で時刻を変えて見る）
+  const jst = new Date(now + 9 * 3_600_000);
+  const adventYear = jst.getUTCMonth() === 11 ? jst.getUTCFullYear() : null;
   return (
     <>
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
@@ -89,10 +95,13 @@ export function SecretHome({
       <SecretTop awardTitle={awardTitle} />
 
       {/* v0.34.0：遊び場のメニュー（それぞれの所へ飛ぶ） */}
-      <SecretMenu />
+      <SecretMenu advent={adventYear !== null} />
 
       {/* v0.37.0：きょうのおねがい（毎日 3 つ。ぜんぶかなえると、夢中カプセルが +1 回） */}
       <SecretMission />
+
+      {/* v0.38.0：12 月のまど（12/1〜25 に毎日 1 つ開く。開けると、ツリーにかざりが光る） */}
+      {adventYear !== null && <SecretAdvent year={adventYear} />}
 
       {/* v0.32.0：白紙の演出の部屋（8 つの演出を、選んで・つづけて・何回でも） */}
       <SecretTheater />
@@ -128,6 +137,9 @@ export function SecretHome({
 
       {/* v0.35.0：夢中リズム（落ちてくる音に合わせて押す） */}
       <SecretRhythm />
+
+      {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
+      <SecretJump />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
@@ -177,6 +189,9 @@ export function SecretHome({
           </div>
         </div>
       )}
+
+      {/* v0.38.0：ひみつの放送局（チャイム・お知らせ・BGM。あの日の放送局を、押して遊べる放送卓に） */}
+      <SecretRadio />
 
       {/* v0.33.0：みんなの数（このページで、みんなが見た演出・落としたしずく…の合計） */}
       <SecretTogether />
