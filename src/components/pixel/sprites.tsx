@@ -426,6 +426,58 @@ const HOURGLASS: Rows = [
   "kkkkkkkkkkk",
 ];
 
+/** v0.42.0：だるまさんがころんだ（赤いだるま） */
+const DARUMA: Rows = [
+  "....kkkkk....",
+  "..kkrrrrrkk..",
+  ".krrrrrrrrrk.",
+  ".krrkkkkkrrk.",
+  "krrkwwwwwkrrk",
+  "krkwkwwwkwkrk",
+  "krkwwwwwwwkrk",
+  "krkwwkkkwwkrk",
+  "krrkwwwwwkrrk",
+  "krrrkkkkkrrrk",
+  "krrryyyyyrrrk",
+  ".krrryyyrrrk.",
+  "..kkrrrrrkk..",
+  "....kkkkk....",
+];
+
+/** v0.42.0：白紙きりえ（雪の結晶） */
+const KIRIE: Rows = [
+  "......b......",
+  ".....bbb.....",
+  "..b...b...b..",
+  "...b.bbb.b...",
+  "....b.b.b....",
+  ".b.b.bsb.b.b.",
+  "bbbbbsssbbbbb",
+  ".b.b.bsb.b.b.",
+  "....b.b.b....",
+  "...b.bbb.b...",
+  "..b...b...b..",
+  ".....bbb.....",
+  "......b......",
+];
+
+/** v0.42.0：夢中万博すごろく（さいころ） */
+const DICE: Rows = [
+  ".kkkkkkkkkkk.",
+  "kwwwwwwwwwwwk",
+  "kwkkwwwwwkkwk",
+  "kwkkwwwwwkkwk",
+  "kwwwwwwwwwwwk",
+  "kwwwwrrrwwwwk",
+  "kwwwwrrrwwwwk",
+  "kwwwwrrrwwwwk",
+  "kwwwwwwwwwwwk",
+  "kwkkwwwwwkkwk",
+  "kwkkwwwwwkkwk",
+  "kwwwwwwwwwwwk",
+  ".kkkkkkkkkkk.",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -449,6 +501,9 @@ export const SPRITES = {
   quiz: QUIZ,
   loupe: LOUPE,
   hourglass: HOURGLASS,
+  daruma: DARUMA,
+  kirie: KIRIE,
+  dice: DICE,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

@@ -228,7 +228,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -240,6 +240,8 @@ const V39_FROM = "2026-12-02";
 const V40_FROM = "2026-12-02";
 /** v0.41.0 で足したおねがい（夢中万博クイズ・まちがいさがし）も、公開した次の日から */
 const V41_FROM = "2026-12-02";
+/** v0.42.0 で足したおねがい（だるまさんがころんだ・白紙きりえ・夢中万博すごろく）は、公開した次の日（12/3）から */
+const V42_FROM = "2026-12-03";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -268,14 +270,26 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   // v0.41.0（2026-12-01 ユーザー「11 周目も足す」）
   { kind: "quiz", need: 3, text: "夢中万博クイズで 3\u00a0問正解", href: "#hs-qz-h", from: V41_FROM },
   { kind: "machigai", need: 1, text: "まちがいさがしを 1\u00a0つクリア", href: "#hs-mc-h", from: V41_FROM },
+  // v0.42.0（2026-12-02 ユーザー「12 周目も足す」）
+  { kind: "daruma", need: 1, text: "だるまさんがころんだで、しろにタッチ", href: "#hs-dr-h", from: V42_FROM },
+  { kind: "kirie", need: 1, text: "白紙きりえを 1\u00a0まいひらく", href: "#hs-kr-h", from: V42_FROM },
+  { kind: "sugoroku", need: 1, text: "夢中万博すごろくで、ゴールまで", href: "#hs-sg-h", from: V42_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
-const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai"];
+// v0.42.0：夢中万博すごろくも（ゴールまで数分かかる）
+const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai", "sugoroku"];
 /** その日のおねがい 3 つ（日づけから決まる。重いゲーム＝夢中リズム・ドット絵あわせ・夢中ジャンプ は、1 日に 1 つまで） */
+/**
+ * v0.42.0：12/3 からは、日づけに印をつけて選び直す（足したおねがいが、12 月のうちに出るように。印がないと、だるまさんは 1/4 まで出なかった）。
+ * 印は、12/3〜12/31 にどのおねがいも 1 回は出て、新しい 3 つは 12/9 までに出て 2 回以上、かたよりがいちばん小さいものを選んだ（.work/v042/salt42.mjs）。
+ * 12/2 までの日は、前と同じ 3 つ
+ */
+const PICK_SALT = { from: V42_FROM, salt: "#90" };
 export function missionsOf(day: string) {
+  const key = day >= PICK_SALT.from ? day + PICK_SALT.salt : day;
   let h = 2166136261;
-  for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 16777619);
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   const r = () => {
     h = Math.imul(h ^ (h >>> 15), 2246822507);
     h = Math.imul(h ^ (h >>> 13), 3266489909);
