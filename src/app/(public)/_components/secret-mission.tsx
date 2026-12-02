@@ -38,6 +38,10 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   // v0.41.0
   quiz: { sprite: "quiz", color: "#f7d03a" },
   machigai: { sprite: "loupe", color: "#3b5cc4" },
+  // v0.42.0
+  daruma: { sprite: "daruma", color: "#e2453c" },
+  kirie: { sprite: "kirie", color: "#7fd0f5" },
+  sugoroku: { sprite: "dice", color: "#5fbe85" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */

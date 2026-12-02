@@ -6,12 +6,14 @@ import type { PatternId } from "./opening/meta";
 import { SecretAdvent } from "./secret-advent";
 import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
+import { SecretDaruma } from "./secret-daruma";
 import { CountUp } from "./secret-count";
 import { SecretFrame } from "./secret-frame";
 import { SecretFuku } from "./secret-fuku";
 import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretJump } from "./secret-jump";
+import { SecretKirie } from "./secret-kirie";
 import { SecretKuzure } from "./secret-kuzure";
 import { SecretMachigai } from "./secret-machigai";
 import { SecretMatch } from "./secret-match";
@@ -22,15 +24,18 @@ import { SecretMusicBox } from "./secret-musicbox";
 import { SecretNewYear } from "./secret-newyear";
 import { SecretRhythm } from "./secret-rhythm";
 import { SecretNotebook } from "./secret-notebook";
+import { SecretNurie } from "./secret-nurie";
 import { SecretStage } from "./secret-opening";
 import { SecretPaint } from "./secret-paint";
 import { SecretQuiz } from "./secret-quiz";
 import { Bandanas, SecretTop } from "./secret-parts";
 import { SecretRadio } from "./secret-radio";
+import { SecretRusuban } from "./secret-rusuban";
 import { SecretTheater } from "./secret-theater";
 import { SecretTogether } from "./secret-together";
 import { SecretSky } from "./secret-sky";
 import { SecretStory } from "./secret-story";
+import { SecretSugoroku } from "./secret-sugoroku";
 import { SecretSumo } from "./secret-sumo";
 import { SecretTimeCapsule } from "./secret-tcap";
 import { SecretToast } from "./secret-toast";
@@ -73,8 +78,12 @@ export function SecretHome({
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
       {/* 知らせを先に置く（舞台が開いたときに送る知らせを、取りこぼさないように） */}
       <SecretToast />
+      {/* v0.42.0：白紙のぬりえ（画面には出さない。このページを印刷すると、ページの代わりに 1 まい。かくれたしかけ） */}
+      <SecretNurie />
       {/* v0.40.0：ページがくずれる（なにもない所をすばやく 10 回たたくと…。かくれたしかけ） */}
       <SecretKuzure />
+      {/* v0.42.0：おるすばん（ほかのアプリ・タブへ行って、しばらくしてからもどると、しろが「おかえり！」。かくれたしかけ） */}
+      <SecretRusuban />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
         {/* v0.33.0：空の飾り（昼・夕方・夜・季節で変わる。secret-sky.tsx） */}
@@ -165,12 +174,17 @@ export function SecretHome({
       {/* v0.40.0：紙ずもう（とんとんたたいて、紙のおすもうさんを動かす。1 人でも 2 人でも） */}
       <SecretSumo />
 
+      {/* v0.42.0：だるまさんがころんだ（しろがふり向くあいだは止まる。1 人でも 2 人でも） */}
+      <SecretDaruma />
+
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />
       {/* v0.39.0：あの日のフォトフレーム（自分の写真に、ふちとドット絵のシールをつけて保存。写真はどこにも送らない） */}
       <SecretFrame />
       {/* v0.40.0：白紙ふくわらい（目かくしで、しろの顔に目・まゆ・はな・くちをおく） */}
       <SecretFuku />
+      {/* v0.42.0：白紙きりえ（折って、切って、ひらく） */}
+      <SecretKirie />
       <SecretMikuji />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
@@ -184,6 +198,9 @@ export function SecretHome({
 
       {/* v0.41.0：夢中万博クイズ（あの日のことを、サイトに載っていることから） */}
       <SecretQuiz />
+
+      {/* v0.42.0：夢中万博すごろく（あの日の会場をめぐる。1〜4 人＋しろ） */}
+      <SecretSugoroku />
 
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
