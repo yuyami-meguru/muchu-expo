@@ -478,6 +478,51 @@ const DICE: Rows = [
   ".kkkkkkkkkkk.",
 ];
 
+/** v0.43.0：しろのおきがえ（ぼうし） */
+const HAT: Rows = [
+  "....kkkkk....",
+  "...kdddddk...",
+  "...kdddddk...",
+  "...kdddddk...",
+  "...kdddddk...",
+  "...krrrrrk...",
+  "...krrrrrk...",
+  "kkkkkkkkkkkkk",
+  "kdddddddddddk",
+  ".kkkkkkkkkkk.",
+];
+
+/** v0.43.0：5 びょうチャレンジ（ストップウォッチ） */
+const WATCH: Rows = [
+  ".....kkk.....",
+  ".....kok.....",
+  "....kkkkk....",
+  "..kkwwwwwkk..",
+  ".kwwwwwwwwwk.",
+  ".kwwwwrwwwwk.",
+  "kwwwwwrwwwwwk",
+  "kwwwwwrwwwwwk",
+  "kwwwwwrrrwwwk",
+  ".kwwwwwwwwwk.",
+  ".kwwwwwwwwwk.",
+  "..kkwwwwwkk..",
+  "....kkkkk....",
+];
+
+/** v0.43.0：あっちむいてホイ（ゆびさす手） */
+const HAND: Rows = [
+  ".....kkkkkkk..",
+  "....kwwwwwwwk.",
+  "....kwwwwwwwk.",
+  "..kkkwwwwwkk..",
+  ".kwwwkwwkkwk..",
+  "kwwwwwwwwwwk..",
+  "kwwwwwwwwwwk..",
+  ".kwwwwwwwwk...",
+  "..kwwwwwwk....",
+  "...kkkkkk.....",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -504,6 +549,9 @@ export const SPRITES = {
   daruma: DARUMA,
   kirie: KIRIE,
   dice: DICE,
+  hat: HAT,
+  watch: WATCH,
+  hand: HAND,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;
