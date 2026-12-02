@@ -28,7 +28,7 @@ const DONE_AT = REWIND_AT + REWIND_MS + 420;
 const INTERACTIVE =
   "a, button, input, select, textarea, label, summary, details, canvas, video, audio, [role='button'], [role='slider'], [role='switch'], [role='dialog'], [contenteditable], [tabindex]:not([tabindex='-1'])";
 /** たたいて遊ぶ章・描く章・楽器の章（ここでは数えない） */
-const PLAY_AREAS = ".hs-sm, .hs-dr, .hs-kr, .hs-sg, .hs-jp, .hs-rh, .hs-paint, .hs-fr, .hs-fk, .hs-mt, .hs-mc, .hs-band, .hs-mb, .hs-bc, .hs-open";
+const PLAY_AREAS = ".hs-sm, .hs-dr, .hs-kr, .hs-sg, .hs-kc, .hs-mg, .hs-ah, .hs-jp, .hs-rh, .hs-paint, .hs-fr, .hs-fk, .hs-mt, .hs-mc, .hs-band, .hs-mb, .hs-bc, .hs-open";
 /** 画面を動かすキー（動いているあいだは止める） */
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 

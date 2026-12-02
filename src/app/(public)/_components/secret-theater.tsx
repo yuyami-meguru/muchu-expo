@@ -91,7 +91,7 @@ export function SecretTheater() {
           <span className="keep">ぜんぶで 8 つ。</span>
           <span className="keep">押すと、何回でも見られます。</span>
           <span className="keep">いちばん下に、</span>
-          <span className="keep">おまけの演出も 8 つ。</span>
+          <span className="keep">おまけの演出も 10 こ。</span>
         </p>
         <div className="hs-th-bar">
           <button type="button" className="hm-btn hm-btn--main" onClick={random}>

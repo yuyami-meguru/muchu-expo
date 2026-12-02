@@ -26,6 +26,9 @@ const LOADERS: Record<PatternId, () => Promise<{ make: MakeScene }>> = {
   // v0.42.0：おまけの演出
   shoji: () => import("./shoji"),
   kakizome: () => import("./kakizome"),
+  // v0.43.0：おまけの演出
+  kazaguruma: () => import("./kazaguruma"),
+  makimono: () => import("./makimono"),
 };
 
 const cache = new Map<PatternId, Promise<MakeScene>>();

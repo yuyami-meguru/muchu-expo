@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -45,6 +45,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   // v0.42.0（2026-12-02 ユーザー「12 周目も足す」）
   { id: "shoji", name: "しょうじ", hint: "白紙のしょうじに穴があいて、すーっとひらく", color: "#f7d03a", extra: true },
   { id: "kakizome", name: "かきぞめ", hint: "白紙に、筆で大きく「夢」。8 色になって飛んでいく", color: "#8e7cf0", extra: true },
+  // v0.43.0（2026-12-02 ユーザー「13 周目も足す」）。ひとことは作り終えてから見直す
+  { id: "kazaguruma", name: "かざぐるま", hint: "白紙を切って、8\u00a0色のかざぐるま。しろをつれて飛んでいく", color: "#f39a2b", extra: true },
+  { id: "makimono", name: "まきもの", hint: "白紙に、8\u00a0色の山の絵。くるくる巻いて、ころがっていく", color: "#3b5cc4", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */

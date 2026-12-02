@@ -6,11 +6,13 @@ import type { PatternId } from "./opening/meta";
 import { SecretAdvent } from "./secret-advent";
 import { SecretCapsule } from "./secret-capsule";
 import { SecretCard } from "./secret-card";
+import { SecretCloset } from "./secret-closet";
 import { SecretDaruma } from "./secret-daruma";
 import { CountUp } from "./secret-count";
 import { SecretFrame } from "./secret-frame";
 import { SecretFuku } from "./secret-fuku";
 import { SecretHide } from "./secret-hide";
+import { SecretHoi } from "./secret-hoi";
 import { DaysChip } from "./secret-days";
 import { SecretJump } from "./secret-jump";
 import { SecretKirie } from "./secret-kirie";
@@ -18,6 +20,7 @@ import { SecretKuzure } from "./secret-kuzure";
 import { SecretMachigai } from "./secret-machigai";
 import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
+import { SecretMicro } from "./secret-micro";
 import { SecretMission } from "./secret-mission";
 import { SecretMikuji } from "./secret-mikuji";
 import { SecretMusicBox } from "./secret-musicbox";
@@ -40,6 +43,9 @@ import { SecretSumo } from "./secret-sumo";
 import { SecretTimeCapsule } from "./secret-tcap";
 import { SecretToast } from "./secret-toast";
 import { SecretBadge, SecretToys } from "./secret-toys";
+import { SecretXmas } from "./secret-xmas";
+import { SecretYurayura } from "./secret-yurayura";
+import { SecretZorome } from "./secret-zorome";
 import "../secret.css";
 
 /**
@@ -84,6 +90,9 @@ export function SecretHome({
       <SecretKuzure />
       {/* v0.42.0：おるすばん（ほかのアプリ・タブへ行って、しばらくしてからもどると、しろが「おかえり！」。かくれたしかけ） */}
       <SecretRusuban />
+      {/* v0.43.0：ぞろ目の時間・ゆらゆら（かくれたしかけ。ふだんは何も出さない） */}
+      <SecretZorome />
+      <SecretYurayura />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
         {/* v0.33.0：空の飾り（昼・夕方・夜・季節で変わる。secret-sky.tsx） */}
@@ -121,6 +130,9 @@ export function SecretHome({
       {/* v0.41.0：大みそかのカウントダウン（12/31 の 23 時から元日の 0:30 まで。ふだんは何も出さない） */}
       <SecretNewYear />
 
+      {/* v0.43.0：クリスマスのプレゼント（12/24・25 だけ。ふだんは何も出さない） */}
+      <SecretXmas />
+
       {/* v0.39.0：しろをさがせ（毎日ちがう章のはしに「しろ」がかくれる。ここは、きょうのようすとヒントの札） */}
       <SecretHide />
 
@@ -135,6 +147,9 @@ export function SecretHome({
 
       {/* v0.34.0：白紙のメッセージカード（ことばと演出を選んで、リンクで送る） */}
       <SecretCard />
+
+      {/* v0.43.0：しろのおきがえ（夢中コインで 買って 着せる） */}
+      <SecretCloset />
 
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
@@ -171,11 +186,17 @@ export function SecretHome({
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <SecretJump />
 
+      {/* v0.43.0：5 びょうチャレンジ（いろいろな ミニゲームを つぎつぎに） */}
+      <SecretMicro />
+
       {/* v0.40.0：紙ずもう（とんとんたたいて、紙のおすもうさんを動かす。1 人でも 2 人でも） */}
       <SecretSumo />
 
       {/* v0.42.0：だるまさんがころんだ（しろがふり向くあいだは止まる。1 人でも 2 人でも） */}
       <SecretDaruma />
+
+      {/* v0.43.0：あっちむいてホイ（じゃんけんのあと、指さす方を向かないように） */}
+      <SecretHoi />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <SecretPaint />

@@ -17,16 +17,20 @@ type Item = { href: string; sprite: SpriteName; label: string[]; color: string }
 // v0.40.0：しろのぼうけん・紙ずもう・白紙ふくわらいを、ページの並びの所に足した
 // v0.41.0：まちがいさがし・夢中万博クイズ・タイムカプセルを足した
 // v0.42.0：だるまさんがころんだ・白紙きりえ・夢中万博すごろくを足した
+// v0.43.0：しろのおきがえ・5 びょうチャレンジ・あっちむいてホイを足した
 const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4" },
+  { href: "#hs-kc-h", sprite: "hat", label: ["しろの", "おきがえ"], color: "#ee82b4" },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c" },
   { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4" },
   { href: "#hs-rh-h", sprite: "note", label: ["夢中", "リズム"], color: "#8e7cf0" },
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85" },
+  { href: "#hs-mg-h", sprite: "watch", label: ["5\u00a0びょう", "チャレンジ"], color: "#f39a2b" },
   { href: "#hs-sm-h", sprite: "sumo", label: ["紙ずもう"], color: "#e2453c" },
   { href: "#hs-dr-h", sprite: "daruma", label: ["だるま", "さんが", "ころんだ"], color: "#e2453c" },
+  { href: "#hs-ah-h", sprite: "hand", label: ["あっち", "むいて", "ホイ"], color: "#3b5cc4" },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b" },
   { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4" },
   { href: "#hs-fk-h", sprite: "fuku", label: ["ふくわらい"], color: "#f39a2b" },

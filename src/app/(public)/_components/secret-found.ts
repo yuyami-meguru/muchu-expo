@@ -67,6 +67,12 @@ export const SECRETS = [
   { id: "sugoroku", name: "すごろくの 1 番", hint: "夢中万博すごろくで、1\u00a0番にゴールする" },
   { id: "rusuban", name: "おるすばん", hint: "このページを開いたまま、しばらく ほかのことをして もどると…？", hidden: true },
   { id: "nurie", name: "白紙のぬりえ", hint: "このページを、紙に印刷しようとすると…？", hidden: true },
+  // v0.43.0（2026-12-02 ユーザー「13 周目も足す」）：しろのおきがえ・5 びょうチャレンジ・あっちむいてホイ・ぞろ目・ゆらゆら
+  { id: "closet", name: "おしゃれなしろ", hint: "しろのおきがえで、3\u00a0つ 同時に 着せる" },
+  { id: "micro", name: "5 秒の名人", hint: "5 びょうチャレンジで、30\u00a0点" },
+  { id: "hoi", name: "あっちむいて名人", hint: "あっちむいてホイで、しろに 3\u00a0回つづけて 勝つ" },
+  { id: "zorome", name: "ぞろ目の時間", hint: "時計の数字が、ぜんぶ同じときに 開くと…？", hidden: true },
+  { id: "yurayura", name: "ゆらゆら", hint: "画面を、すばやく 上下に 8\u00a0回 動かすと…？", hidden: true },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },

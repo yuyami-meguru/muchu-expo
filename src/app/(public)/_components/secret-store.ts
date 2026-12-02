@@ -39,13 +39,39 @@ export type Saved = {
   days: string[];
   /** きょうのおねがい（v0.37.0）：その日の進み（day がちがえば、きょうは 0 から） */
   mission: { day: string; prog: Partial<Record<MissionKind, number>>; done: boolean };
+  /** 夢中コイン（v0.43.0）：遊び・ひみつ・おねがい・来た日で増える。しろのおきがえ（secret-closet.tsx）で使う */
+  coins: number;
+  /** きょう、遊んだ分のコインをいくつ入れたか（day がちがえば 0 から。1 日 COIN.playMax まで） */
+  coinDay: string;
+  coinPlay: number;
+  /** コインをもう渡した印（ノートを白紙にもどしても残す＝同じことで 2 回もらえないように） */
+  paid: string[];
+  /** 来た日のコインを渡した日・おねがいのコインを渡した数（day がちがえば 0 から） */
+  coinVisit: string;
+  coinMission: { day: string; got: number };
 };
 
-const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [], mission: { day: "", prog: {}, done: false } };
+/**
+ * 夢中コインの増え方（v0.43.0。2026-12-02 ユーザー「13 周目も足す」）。どこでも、はじめの 1 回だけの遊びの分（play）は 1 日 playMax まで
+ * - ひみつを見つける：secret ／ おねがいを 1 つかなえる：mission、3 つぜんぶ：さらに all ／ その日はじめて来る：visit ／ 遊びの 1 回：play
+ */
+export const COIN = { secret: 5, play: 1, playMax: 10, visit: 2, mission: 3, all: 10 } as const;
+
+const EMPTY: Saved = { v: 1, sound: false, every: false, speed: 1, seen: {}, found: {}, drops: 0, mikuji: [], toys: [], notes: [], copyBest: 0, days: [], mission: { day: "", prog: {}, done: false }, coins: 0, coinDay: "", coinPlay: 0, paid: [], coinVisit: "", coinMission: { day: "", got: 0 } };
 
 let state: Saved = EMPTY;
 let loaded = false;
 const subs = new Set<() => void>();
+
+/** コインの記録が無いとき（v0.42.0 までの人）：見つけたひみつの分 */
+function foundIds(found: unknown): string[] {
+  if (!found || typeof found !== "object") return [];
+  const f = found as Record<string, unknown>;
+  return SECRETS.filter((x) => f[x.id]).map((x) => x.id);
+}
+function legacyCoins(found: unknown): number {
+  return foundIds(found).length * COIN.secret;
+}
 
 function load(): Saved {
   try {
@@ -70,6 +96,17 @@ function load(): Saved {
         v.mission && typeof v.mission === "object" && typeof v.mission.day === "string"
           ? { day: v.mission.day, prog: v.mission.prog && typeof v.mission.prog === "object" ? v.mission.prog : {}, done: v.mission.done === true }
           : { day: "", prog: {}, done: false },
+      // v0.43.0 より前の記録には、コインが無い：それまでに見つけたひみつの分を、はじめに持たせる（1 こ COIN.secret。いまのノートにあるものだけ）
+      coins: typeof v.coins === "number" && Number.isFinite(v.coins) ? Math.min(99_999, Math.max(0, Math.trunc(v.coins))) : legacyCoins(v.found),
+      coinDay: typeof v.coinDay === "string" ? v.coinDay : "",
+      coinPlay: typeof v.coinPlay === "number" && Number.isFinite(v.coinPlay) ? Math.max(0, Math.trunc(v.coinPlay)) : 0,
+      // 前の版の記録（コインが無い）は、いま見つけているひみつの分を「もう渡した」ことにする（はじめの枚数と同じ）
+      paid: Array.isArray(v.paid) ? v.paid.filter((x): x is string => typeof x === "string").slice(0, 400) : foundIds(v.found),
+      coinVisit: typeof v.coinVisit === "string" ? v.coinVisit : Array.isArray(v.days) && v.days.includes(todayKey()) ? todayKey() : "",
+      coinMission:
+        v.coinMission && typeof v.coinMission === "object" && typeof v.coinMission.day === "string" && Number.isFinite(v.coinMission.got)
+          ? { day: v.coinMission.day, got: Math.max(0, Math.trunc(Number(v.coinMission.got))) }
+          : { day: "", got: 0 },
     };
   } catch {
     return EMPTY;
@@ -117,6 +154,31 @@ function subscribe(f: () => void) {
 /** 記録を読む（サーバーで描くときと、画面が動き出す前は、空の記録） */
 export function useSaved(): Saved {
   return useSyncExternalStore(subscribe, current, () => EMPTY);
+}
+
+/** 夢中コインの数 */
+export const useCoins = () => useSaved().coins;
+/** コインを足す（コインの動き。0 以下はなにもしない） */
+export function addCoins(n: number) {
+  const k = Math.trunc(n);
+  if (!Number.isFinite(k) || k <= 0) return;
+  update((s) => ({ ...s, coins: Math.min(99_999, s.coins + k) }));
+}
+/** コインを使う（足りなければ false） */
+export function spendCoins(n: number): boolean {
+  const k = Math.trunc(n);
+  if (!Number.isFinite(k) || k <= 0) return false;
+  if (current().coins < k) return false;
+  update((s) => ({ ...s, coins: s.coins - k }));
+  return true;
+}
+/** 遊びの 1 回ぶん（1 日 COIN.playMax まで。きょうのおねがいに入っていない遊びでも） */
+function coinForPlay() {
+  const day = todayKey();
+  const s = current();
+  const got = s.coinDay === day ? s.coinPlay : 0;
+  if (got >= COIN.playMax) return;
+  update((x) => ({ ...x, coins: Math.min(99_999, x.coins + COIN.play), coinDay: day, coinPlay: (x.coinDay === day ? x.coinPlay : 0) + COIN.play }));
 }
 
 /* ───── 合図 ───── */
@@ -177,6 +239,8 @@ export function recordVisit() {
   const day = todayKey();
   const s = current();
   if (!s.days.includes(day)) update((x) => ({ ...x, days: [...x.days, day].slice(-60) }));
+  // 来た日のコイン（その日はじめて。ノートを白紙にもどしても、同じ日は 2 回もらえない）
+  if (current().coinVisit !== day) update((x) => ({ ...x, coins: Math.min(99_999, x.coins + COIN.visit), coinVisit: day }));
   if (current().days.length >= 3) unlock("days3");
 }
 
@@ -206,12 +270,14 @@ export function unlock(id: SecretId) {
   const s = current();
   if (s.found[id]) return;
   const found = { ...s.found, [id]: Date.now() };
-  update((x) => ({ ...x, found }));
+  // ノートを白紙にもどしたあとで、もう一度見つけても、コインは 1 回だけ
+  const pay = !s.paid.includes(id);
+  update((x) => ({ ...x, found, ...(pay ? { coins: Math.min(99_999, x.coins + COIN.secret), paid: [...x.paid, id] } : {}) }));
   const def = SECRETS.find((x) => x.id === id);
   // 数えるのは、いまのノートにあるひみつだけ（前の版の知らない印は数えない。foundCount と同じ）
   const n = SECRETS.filter((x) => found[x.id]).length;
   emit({ type: "found", id });
-  emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}` });
+  emit({ type: "toast", title: `ひみつを見つけた！「${def?.name ?? id}」`, sub: `${n >= UNLOCK_AT && n - 1 < UNLOCK_AT ? "9 つ目の演出が開きました（白紙の演出の、いちばん下）" : `${n} / ${SECRETS.length}`}${pay ? `　コイン +${COIN.secret}` : ""}` });
   // 称号が上がったとき（v0.36.0）
   const before = titleOf(n - 1, SECRETS.length).name;
   const after = titleOf(n, SECRETS.length).name;
@@ -228,7 +294,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -242,6 +308,8 @@ const V40_FROM = "2026-12-02";
 const V41_FROM = "2026-12-02";
 /** v0.42.0 で足したおねがい（だるまさんがころんだ・白紙きりえ・夢中万博すごろく）は、公開した次の日（12/3）から */
 const V42_FROM = "2026-12-03";
+/** v0.43.0 で足したおねがい（しろのおきがえ・5 びょうチャレンジ・あっちむいてホイ）も、公開した次の日から（12/3 に公開） */
+const V43_FROM = "2026-12-04";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -274,6 +342,10 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "daruma", need: 1, text: "だるまさんがころんだで、しろにタッチ", href: "#hs-dr-h", from: V42_FROM },
   { kind: "kirie", need: 1, text: "白紙きりえを 1\u00a0まいひらく", href: "#hs-kr-h", from: V42_FROM },
   { kind: "sugoroku", need: 1, text: "夢中万博すごろくで、ゴールまで", href: "#hs-sg-h", from: V42_FROM },
+  // v0.43.0（2026-12-02 ユーザー「13 周目も足す」）
+  { kind: "closet", need: 1, text: "しろを 1\u00a0つ きせかえる", href: "#hs-kc-h", from: V43_FROM },
+  { kind: "micro", need: 1, text: "5 びょうチャレンジで 10\u00a0点", href: "#hs-mg-h", from: V43_FROM },
+  { kind: "hoi", need: 1, text: "あっちむいてホイで 1\u00a0回 勝つ", href: "#hs-ah-h", from: V43_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -282,12 +354,18 @@ const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai", "sugoroku"]
 /** その日のおねがい 3 つ（日づけから決まる。重いゲーム＝夢中リズム・ドット絵あわせ・夢中ジャンプ は、1 日に 1 つまで） */
 /**
  * v0.42.0：12/3 からは、日づけに印をつけて選び直す（足したおねがいが、12 月のうちに出るように。印がないと、だるまさんは 1/4 まで出なかった）。
- * 印は、12/3〜12/31 にどのおねがいも 1 回は出て、新しい 3 つは 12/9 までに出て 2 回以上、かたよりがいちばん小さいものを選んだ（.work/v042/salt42.mjs）。
- * 12/2 までの日は、前と同じ 3 つ
+ * v0.43.0：V43_FROM からは、さらに別の印で選び直す（足した 3 つ＝しろのおきがえ・5 びょう・あっちむいてホイが、はやめに出るように）。
+ * 印は、その日からの 12 月に どのおねがいも 1 回は出て、新しいおねがいは 1 週間のうちに出て 2 回以上、
+ * かたよりがいちばん小さいものを選んだ（.work/v042/salt42.mjs・salt43.mjs）。前の日までは、前の版と同じ 3 つ
  */
-const PICK_SALT = { from: V42_FROM, salt: "#90" };
+const PICK_SALTS: { from: string; salt: string }[] = [
+  { from: V42_FROM, salt: "#90" },
+  { from: V43_FROM, salt: "#1548" },
+];
+/** その日に使う印（あとのものほど優先。無ければ空） */
+const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";
 export function missionsOf(day: string) {
-  const key = day >= PICK_SALT.from ? day + PICK_SALT.salt : day;
+  const key = day + pickSaltOf(day);
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   const r = () => {
@@ -312,6 +390,7 @@ export const missionBonus = () => {
 /** 遊びが「1 つした」を知らせる（きょうのおねがいに入っていなければ、なにもしない） */
 export function track(kind: MissionKind, n = 1) {
   if (typeof window === "undefined" || n <= 0) return;
+  coinForPlay();
   const day = todayKey();
   const defs = missionsOf(day);
   const def = defs.find((d) => d.kind === kind);
@@ -323,17 +402,22 @@ export function track(kind: MissionKind, n = 1) {
   if (m.done || have >= def.need) return;
   const prog = { ...m.prog, [kind]: Math.min(def.need, have + n) };
   const done = defs.every((d) => (prog[d.kind] ?? 0) >= d.need);
-  update((s) => ({ ...s, mission: { day, prog, done } }));
+  // おねがいのコイン：かなえた数 × mission、ぜんぶなら さらに all。その日にもう渡した分は引く（ノートを白紙にもどしても 2 回もらえない）
+  const target = defs.filter((d) => (prog[d.kind] ?? 0) >= d.need).length * COIN.mission + (done ? COIN.all : 0);
+  const prev = current().coinMission;
+  const given = prev.day === day ? prev.got : 0;
+  const pay = Math.max(0, target - given);
+  update((s) => ({ ...s, mission: { day, prog, done }, coins: Math.min(99_999, s.coins + pay), coinMission: { day, got: Math.max(given, target) } }));
   if (!done) {
     // 1 つかなえたとき（おねがいの札は、ページの上のほう。遊んでいる所で知らせる）
     if ((prog[kind] ?? 0) >= def.need) {
       const k = defs.filter((d) => (prog[d.kind] ?? 0) >= d.need).length;
-      emit({ type: "toast", title: `きょうのおねがい、1 つかなえました（${k} / ${defs.length}）`, sub: def.text, color: "#f7d03a" });
+      emit({ type: "toast", title: `きょうのおねがい、1 つかなえました（${k} / ${defs.length}）`, sub: `${def.text}${pay ? `　コイン +${pay}` : ""}`, color: "#f7d03a" });
     }
     return;
   }
   emit({ type: "mission" });
-  emit({ type: "toast", title: "きょうのおねがい、ぜんぶかなえました！", sub: "夢中カプセルが、きょうはもう 1 回引けます", color: "#f7d03a" });
+  emit({ type: "toast", title: "きょうのおねがい、ぜんぶかなえました！", sub: `夢中カプセルが、きょうはもう 1 回引けます${pay ? `　コイン +${pay}` : ""}`, color: "#f7d03a" });
   unlock("mission");
 }
 
