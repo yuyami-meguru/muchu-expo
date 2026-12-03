@@ -294,7 +294,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -310,6 +310,8 @@ const V41_FROM = "2026-12-02";
 const V42_FROM = "2026-12-03";
 /** v0.43.0 で足したおねがい（しろのおきがえ・5 びょうチャレンジ・あっちむいてホイ）も、公開した次の日から（12/3 に公開） */
 const V43_FROM = "2026-12-04";
+/** v0.44.0 で足したおねがい（白紙リバーシ・しろのおへや・しろの花だん）も、公開した次の日から */
+const V44_FROM = "2026-12-04";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -346,11 +348,16 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "closet", need: 1, text: "しろを 1\u00a0つ きせかえる", href: "#hs-kc-h", from: V43_FROM },
   { kind: "micro", need: 1, text: "5 びょうチャレンジで 10\u00a0点", href: "#hs-mg-h", from: V43_FROM },
   { kind: "hoi", need: 1, text: "あっちむいてホイで 1\u00a0回 勝つ", href: "#hs-ah-h", from: V43_FROM },
+  // v0.44.0（2026-12-03 ユーザー「14 周目も足す」）
+  { kind: "reversi", need: 1, text: "白紙リバーシを さいごまで", href: "#hs-rv-h", from: V44_FROM },
+  { kind: "room", need: 1, text: "おへやに 1\u00a0つ かざる", href: "#hs-ro-h", from: V44_FROM },
+  { kind: "garden", need: 1, text: "花だんに 水を やる", href: "#hs-gd-h", from: V44_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
 // v0.42.0：夢中万博すごろくも（ゴールまで数分かかる）
-const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai", "sugoroku"];
+// v0.44.0：白紙リバーシも（5 分くらいかかる）
+const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai", "sugoroku", "reversi"];
 /** その日のおねがい 3 つ（日づけから決まる。重いゲーム＝夢中リズム・ドット絵あわせ・夢中ジャンプ は、1 日に 1 つまで） */
 /**
  * v0.42.0：12/3 からは、日づけに印をつけて選び直す（足したおねがいが、12 月のうちに出るように。印がないと、だるまさんは 1/4 まで出なかった）。
@@ -360,7 +367,8 @@ const HEAVY: MissionKind[] = ["rhythm", "match", "jump", "machigai", "sugoroku"]
  */
 const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V42_FROM, salt: "#90" },
-  { from: V43_FROM, salt: "#1548" },
+  // v0.44.0：v0.43.0 と同じ 12/4 から。3 つの新しい章（リバーシ・へや・花だん）も入れて選び直し
+  { from: V44_FROM, salt: "#3611" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";

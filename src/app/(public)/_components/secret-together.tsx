@@ -13,6 +13,7 @@
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Sprite, type SpriteName } from "@/components/pixel/sprites";
+import { EveryoneTree } from "./secret-tree";
 import "../secret-together.css";
 
 type CountKey = "plays" | "drops" | "notes" | "mikuji";
@@ -293,6 +294,8 @@ export function SecretTogether() {
             );
           })}
         </ul>
+        {/* v0.44.0：みんなの木（合計を、そだった木の絵に） */}
+        <EveryoneTree total={v.total} />
         {v.status === "off" && <p className="hs-tg-note">いまは、みんなの数を読みこめませんでした。少ししてから開き直すと、見られます。</p>}
       </div>
     </section>

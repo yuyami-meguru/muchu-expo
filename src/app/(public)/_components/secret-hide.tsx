@@ -33,6 +33,9 @@ const V42_FROM = "2026-12-03";
 /** v0.43.0 の 3 章（しろのおきがえ・5 びょうチャレンジ・あっちむいてホイ）。公開した次の日から */
 const SPOTS_V43 = ["hs-kc", "hs-mg", "hs-ah"];
 const V43_FROM = "2026-12-04";
+/** v0.44.0 の 3 章（しろのおへや・白紙リバーシ・しろの花だん）。公開した次の日から */
+const SPOTS_V44 = ["hs-ro", "hs-rv", "hs-gd"];
+const V44_FROM = "2026-12-04";
 const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
@@ -104,7 +107,7 @@ type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
 
 /** その日のかくれ場所（下のあきが 48px 以上ある章から、日づけで 1 つ） */
 function findSpot(day: string): Spot | null {
-  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
     (el): el is HTMLElement => !!el && el.offsetHeight > 0 && parseFloat(getComputedStyle(el).paddingBottom) >= 48,
   );
   if (!list.length) return null;

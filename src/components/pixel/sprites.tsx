@@ -523,6 +523,51 @@ const HAND: Rows = [
   "...kkkkkk.....",
 ];
 
+/** v0.44.0：白紙リバーシ（2 まいの丸い紙） */
+const DISCS: Rows = [
+  "...kkkkkkkk...",
+  "..kkwwkkrrkk..",
+  ".kwwwwwwkrrrk.",
+  ".kwwwwwwkrrrk.",
+  ".kwwwwwwkrrrk.",
+  ".kwwwwwwkrrrk.",
+  ".kwwwwwwkrrrk.",
+  "..kkwwkkrrkk..",
+  "...kkkkkkkk...",
+];
+
+/** v0.44.0：しろのおへや（家） */
+const HOUSE: Rows = [
+  ".....kkk.....",
+  "....krrrk....",
+  "...krrrrrk...",
+  "..krrrrrrrk..",
+  ".krrrrrrrrrk.",
+  "kkkkkkkkkkkkk",
+  ".kwwwwwwwwwk.",
+  ".kwsswwwsswk.",
+  ".kwwwwtttwwk.",
+  ".kwwwwtttwwk.",
+  ".kwwwwtttwwk.",
+  ".kkkkkkkkkkk.",
+];
+
+/** v0.44.0：しろの花だん（はちの花） */
+const SPROUT: Rows = [
+  "....krk....",
+  "...krrrk...",
+  "...krrrk...",
+  "....krk....",
+  ".....g.....",
+  "..g..g.g...",
+  "...ggggg...",
+  ".....g.....",
+  ".kkkkkkkkk.",
+  "..ktttttk..",
+  "..ktttttk..",
+  "...kkkkk...",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -552,6 +597,9 @@ export const SPRITES = {
   hat: HAT,
   watch: WATCH,
   hand: HAND,
+  discs: DISCS,
+  house: HOUSE,
+  sprout: SPROUT,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

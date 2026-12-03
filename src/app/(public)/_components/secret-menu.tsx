@@ -18,10 +18,12 @@ type Item = { href: string; sprite: SpriteName; label: string[]; color: string }
 // v0.41.0：まちがいさがし・夢中万博クイズ・タイムカプセルを足した
 // v0.42.0：だるまさんがころんだ・白紙きりえ・夢中万博すごろくを足した
 // v0.43.0：しろのおきがえ・5 びょうチャレンジ・あっちむいてホイを足した
+// v0.44.0：しろのおへや・白紙リバーシ・しろの花だんを足した
 const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4" },
   { href: "#hs-kc-h", sprite: "hat", label: ["しろの", "おきがえ"], color: "#ee82b4" },
+  { href: "#hs-ro-h", sprite: "house", label: ["しろの", "おへや"], color: "#f39a2b" },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c" },
   { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4" },
@@ -41,8 +43,10 @@ const ITEMS: Item[] = [
   { href: "#hs-mc-h", sprite: "loupe", label: ["まちがい", "さがし"], color: "#3b5cc4" },
   { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a" },
   { href: "#hs-sg-h", sprite: "dice", label: ["夢中万博", "すごろく"], color: "#5fbe85" },
+  { href: "#hs-rv-h", sprite: "discs", label: ["白紙", "リバーシ"], color: "#5fbe85" },
   { href: "#hs-bc-h", sprite: "mic", label: ["ひみつの", "放送局"], color: "#e2453c" },
   { href: "#hs-tc-h", sprite: "hourglass", label: ["タイム", "カプセル"], color: "#8e7cf0" },
+  { href: "#hs-gd-h", sprite: "sprout", label: ["しろの", "花だん"], color: "#ee82b4" },
   { href: "#hs-nb-h", sprite: "trophy", label: ["ひみつの", "ノート"], color: "#8e7cf0" },
 ];
 /** 12 月のあいだだけ、いちばん前に出す（v0.38.0） */
