@@ -1,52 +1,62 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
 import { SecretAdvent } from "./secret-advent";
-import { SecretCapsule } from "./secret-capsule";
-import { SecretCard } from "./secret-card";
-import { SecretCloset } from "./secret-closet";
-import { SecretDaruma } from "./secret-daruma";
 import { CountUp } from "./secret-count";
-import { SecretFrame } from "./secret-frame";
-import { SecretFuku } from "./secret-fuku";
 import { SecretHide } from "./secret-hide";
-import { SecretHoi } from "./secret-hoi";
 import { DaysChip } from "./secret-days";
-import { SecretJump } from "./secret-jump";
-import { SecretKirie } from "./secret-kirie";
 import { SecretKuzure } from "./secret-kuzure";
-import { SecretMachigai } from "./secret-machigai";
-import { SecretMatch } from "./secret-match";
 import { SecretMenu } from "./secret-menu";
-import { SecretMicro } from "./secret-micro";
 import { SecretMission } from "./secret-mission";
-import { SecretMikuji } from "./secret-mikuji";
-import { SecretMusicBox } from "./secret-musicbox";
 import { SecretNewYear } from "./secret-newyear";
-import { SecretRhythm } from "./secret-rhythm";
 import { SecretNotebook } from "./secret-notebook";
 import { SecretNurie } from "./secret-nurie";
 import { SecretStage } from "./secret-opening";
-import { SecretPaint } from "./secret-paint";
-import { SecretQuiz } from "./secret-quiz";
 import { Bandanas, SecretTop } from "./secret-parts";
-import { SecretRadio } from "./secret-radio";
 import { SecretRusuban } from "./secret-rusuban";
 import { SecretTheater } from "./secret-theater";
-import { SecretTogether } from "./secret-together";
 import { SecretSky } from "./secret-sky";
-import { SecretStory } from "./secret-story";
-import { SecretSugoroku } from "./secret-sugoroku";
-import { SecretSumo } from "./secret-sumo";
-import { SecretTimeCapsule } from "./secret-tcap";
 import { SecretToast } from "./secret-toast";
 import { SecretBadge, SecretToys } from "./secret-toys";
 import { SecretXmas } from "./secret-xmas";
 import { SecretYurayura } from "./secret-yurayura";
 import { SecretZorome } from "./secret-zorome";
 import "../secret.css";
+
+/*
+ * v0.44.0：下のほうの遊びは、はじめの読みこみを軽くするために、別のファイル（チャンク）に分ける。
+ * サーバーの HTML・見た目は同じ（dynamic でもサーバーで描く）。画面が動き出すのは、読みこんだ順
+ */
+const SecretCard = dynamic(() => import("./secret-card").then((m) => m.SecretCard));
+const SecretCloset = dynamic(() => import("./secret-closet").then((m) => m.SecretCloset));
+const SecretStory = dynamic(() => import("./secret-story").then((m) => m.SecretStory));
+const SecretMusicBox = dynamic(() => import("./secret-musicbox").then((m) => m.SecretMusicBox));
+const SecretRhythm = dynamic(() => import("./secret-rhythm").then((m) => m.SecretRhythm));
+const SecretJump = dynamic(() => import("./secret-jump").then((m) => m.SecretJump));
+const SecretMicro = dynamic(() => import("./secret-micro").then((m) => m.SecretMicro));
+const SecretSumo = dynamic(() => import("./secret-sumo").then((m) => m.SecretSumo));
+const SecretDaruma = dynamic(() => import("./secret-daruma").then((m) => m.SecretDaruma));
+const SecretHoi = dynamic(() => import("./secret-hoi").then((m) => m.SecretHoi));
+const SecretPaint = dynamic(() => import("./secret-paint").then((m) => m.SecretPaint));
+const SecretFrame = dynamic(() => import("./secret-frame").then((m) => m.SecretFrame));
+const SecretFuku = dynamic(() => import("./secret-fuku").then((m) => m.SecretFuku));
+const SecretKirie = dynamic(() => import("./secret-kirie").then((m) => m.SecretKirie));
+const SecretCapsule = dynamic(() => import("./secret-capsule").then((m) => m.SecretCapsule));
+const SecretMatch = dynamic(() => import("./secret-match").then((m) => m.SecretMatch));
+const SecretMachigai = dynamic(() => import("./secret-machigai").then((m) => m.SecretMachigai));
+const SecretQuiz = dynamic(() => import("./secret-quiz").then((m) => m.SecretQuiz));
+const SecretSugoroku = dynamic(() => import("./secret-sugoroku").then((m) => m.SecretSugoroku));
+const SecretRadio = dynamic(() => import("./secret-radio").then((m) => m.SecretRadio));
+const SecretTogether = dynamic(() => import("./secret-together").then((m) => m.SecretTogether));
+const SecretTimeCapsule = dynamic(() => import("./secret-tcap").then((m) => m.SecretTimeCapsule));
+const SecretMikuji = dynamic(() => import("./secret-mikuji").then((m) => m.SecretMikuji));
+const SecretRoom = dynamic(() => import("./secret-room").then((m) => m.SecretRoom));
+const SecretReversi = dynamic(() => import("./secret-reversi").then((m) => m.SecretReversi));
+const SecretGarden = dynamic(() => import("./secret-garden").then((m) => m.SecretGarden));
+
 
 /**
  * ひみつのホーム。開催日の次の日（11/29）の 0:00 から、ホームをこれに替える（page.tsx。ops.ts の SECRET_FROM）。
@@ -151,6 +161,9 @@ export function SecretHome({
       {/* v0.43.0：しろのおきがえ（夢中コインで 買って 着せる） */}
       <SecretCloset />
 
+      {/* v0.44.0：しろのおへや（夢中コインで 家具を買って かざる） */}
+      <SecretRoom />
+
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
         <div className="hm-wrap hs-band-in">
@@ -223,6 +236,9 @@ export function SecretHome({
       {/* v0.42.0：夢中万博すごろく（あの日の会場をめぐる。1〜4 人＋しろ） */}
       <SecretSugoroku />
 
+      {/* v0.44.0：白紙リバーシ（しろと 対戦。3 つの強さ） */}
+      <SecretReversi />
+
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
         <div className="hm-wrap">
@@ -270,6 +286,9 @@ export function SecretHome({
 
       {/* v0.41.0：未来へのタイムカプセル（決まったことばを選んでうめる。1 週間後・1 か月後・1 周年の日にひらく） */}
       <SecretTimeCapsule />
+
+      {/* v0.44.0：しろの花だん（毎日 水をやって 花を咲かせ、押し花に） */}
+      <SecretGarden />
 
       {/* v0.32.0：ひみつのノート（見つけたひみつ。15 こで 9 つ目の演出が開く） */}
       <SecretNotebook />

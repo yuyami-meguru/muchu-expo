@@ -46,6 +46,10 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   closet: { sprite: "hat", color: "#ee82b4" },
   micro: { sprite: "watch", color: "#f39a2b" },
   hoi: { sprite: "hand", color: "#3b5cc4" },
+  // v0.44.0
+  reversi: { sprite: "discs", color: "#5fbe85" },
+  room: { sprite: "house", color: "#f39a2b" },
+  garden: { sprite: "sprout", color: "#ee82b4" },
 };
 
 /* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */

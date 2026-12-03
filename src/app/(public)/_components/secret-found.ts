@@ -73,6 +73,11 @@ export const SECRETS = [
   { id: "hoi", name: "あっちむいて名人", hint: "あっちむいてホイで、しろに 3\u00a0回つづけて 勝つ" },
   { id: "zorome", name: "ぞろ目の時間", hint: "時計の数字が、ぜんぶ同じときに 開くと…？", hidden: true },
   { id: "yurayura", name: "ゆらゆら", hint: "画面を、すばやく 上下に 8\u00a0回 動かすと…？", hidden: true },
+  // v0.44.0（2026-12-03 ユーザー「14 周目も足す」）：白紙リバーシ・しろのおへや・しろの花だん
+  { id: "reversi", name: "リバーシ名人", hint: "白紙リバーシの「つよい」に 勝つ" },
+  { id: "room", name: "じぶんのへや", hint: "しろのおへやに、5\u00a0つ かざる" },
+  { id: "garden", name: "花だんの達人", hint: "しろの花だんで、花を 3\u00a0つ 咲かせる" },
+  { id: "clover", name: "四つ葉のクローバー", hint: "花だんに 水を やっていると、たまに…？", hidden: true },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
