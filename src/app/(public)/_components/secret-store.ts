@@ -294,7 +294,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -312,6 +312,8 @@ const V42_FROM = "2026-12-03";
 const V43_FROM = "2026-12-04";
 /** v0.44.0 で足したおねがい（白紙リバーシ・しろのおへや・しろの花だん）も、公開した次の日から */
 const V44_FROM = "2026-12-04";
+/** v0.45.0 で足したおねがい（しろのおでかけ・紙だまゴルフ・いろかさね・白紙ロジック）は、12/5 から（12/4 のおねがいは、もう決まっている） */
+const V45_FROM = "2026-12-05";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -352,6 +354,11 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "reversi", need: 1, text: "白紙リバーシを さいごまで", href: "#hs-rv-h", from: V44_FROM },
   { kind: "room", need: 1, text: "おへやに 1\u00a0つ かざる", href: "#hs-ro-h", from: V44_FROM },
   { kind: "garden", need: 1, text: "花だんに 水を やる", href: "#hs-gd-h", from: V44_FROM },
+  // v0.45.0（2026-12-03 ユーザー「15 周目も足す」）
+  { kind: "odekake", need: 1, text: "しろを おでかけに おくりだす", href: "#hs-od-h", from: V45_FROM },
+  { kind: "golf", need: 3, text: "紙だまゴルフで 3\u00a0ホール まわる", href: "#hs-pg-h", from: V45_FROM },
+  { kind: "kasane", need: 1, text: "いろかさねで、緑の紙を つくる", href: "#hs-ks-h", from: V45_FROM },
+  { kind: "logic", need: 1, text: "白紙ロジックを 1\u00a0まい とく", href: "#hs-lg-h", from: V45_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -369,6 +376,8 @@ const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V42_FROM, salt: "#90" },
   // v0.44.0：v0.43.0 と同じ 12/4 から。3 つの新しい章（リバーシ・へや・花だん）も入れて選び直し
   { from: V44_FROM, salt: "#3611" },
+  // v0.45.0：12/5 から。4 つの新しい章（おでかけ・ゴルフ・いろかさね・ロジック）も入れて選び直し（.work/v045/salt45.mjs）
+  { from: V45_FROM, salt: "#141485" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";

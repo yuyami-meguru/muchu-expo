@@ -4,7 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Sprite } from "@/components/pixel/sprites";
 import { DressedShiro } from "./secret-shiro";
-import { useDay } from "./secret-mission";
+import { onBuilt } from "./secret-later-core";
+import { useDay } from "./secret-day";
 import { emit, getSaved, primeAudio, track, unlock } from "./secret-store";
 import { playNote } from "./secret-sound";
 import "../secret-hide.css";
@@ -36,6 +37,9 @@ const V43_FROM = "2026-12-04";
 /** v0.44.0 の 3 章（しろのおへや・白紙リバーシ・しろの花だん）。公開した次の日から */
 const SPOTS_V44 = ["hs-ro", "hs-rv", "hs-gd"];
 const V44_FROM = "2026-12-04";
+/** v0.45.0 の 4 章（しろのおでかけ・紙だまゴルフ・いろかさね・白紙ロジック）。12/5 から */
+const SPOTS_V45 = ["hs-od", "hs-pg", "hs-ks", "hs-lg"];
+const V45_FROM = "2026-12-05";
 const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
@@ -105,13 +109,17 @@ function seedOf(s: string) {
 
 type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
 
-/** その日のかくれ場所（下のあきが 48px 以上ある章から、日づけで 1 つ） */
+/**
+ * その日のかくれ場所（ページにある章から、日づけで 1 つ）。
+ * v0.45.0：あとから組み立てる章は、仮の章（見出しだけ）でも数える（どの章も、下のあきは 56px）
+ */
 function findSpot(day: string): Spot | null {
-  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
-    (el): el is HTMLElement => !!el && el.offsetHeight > 0 && parseFloat(getComputedStyle(el).paddingBottom) >= 48,
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : []), ...(day >= V45_FROM ? SPOTS_V45 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+    (el): el is HTMLElement => !!el && el.offsetHeight > 0,
   );
   if (!list.length) return null;
-  const h = seedOf(`${day}:shiro`);
+  // v0.45.0：12/5 からは、印をつけて選び直し（同じ章に 8 日以内にまた来ないように。印が無いと、夢中リズムが 10 日で 5 回だった。.work/v045/hidesalt2.mjs）
+  const h = seedOf(day >= V45_FROM ? `${day}:shiro#2096970` : `${day}:shiro`);
   const el = list[h % list.length];
   const name = (el.querySelector("h2")?.textContent ?? "").replace(/\s+/g, " ").trim() || "どこかの章";
   return { el, name, side: (h >>> 7) & 1 ? "r" : "l" };
@@ -137,10 +145,18 @@ export function SecretHide() {
   const spot = spotState && spotState.day === day ? spotState.spot : null;
 
   // 章が描かれたあとに、きょうのかくれ場所を探す（日づけがかわったら、探し直す）
+  // v0.45.0：かくれている章が、仮の章から本物に入れかわったら、そこへ移る
   useEffect(() => {
     if (!day) return;
-    const raf = window.requestAnimationFrame(() => setSpotState({ day, spot: findSpot(day) }));
-    return () => window.cancelAnimationFrame(raf);
+    const look = () => setSpotState({ day, spot: findSpot(day) });
+    const raf = window.requestAnimationFrame(look);
+    const off = onBuilt(() => {
+      if (!document.querySelector(".hs-hide-anchor")) look();
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      off();
+    };
   }, [day]);
 
   const catchIt = () => {

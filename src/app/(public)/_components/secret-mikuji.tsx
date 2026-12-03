@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Sprite, type SpriteName } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
+import { goTo, openSection } from "./secret-later-core";
 import { COLOR_NAMES, DYES, NOTE_NAMES, PAINT_COLOR_EVENT } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
 import { getSaved, primeAudio, track, unlock, update, useSaved } from "./secret-store";
@@ -201,8 +202,9 @@ export function SecretMikuji() {
   /** 出た色を持って、白紙のキャンバスへ（白は、何色にでもなれる「にじいろ」で） */
   const paintWith = (i: number) => {
     primeAudio();
-    window.dispatchEvent(new CustomEvent(PAINT_COLOR_EVENT, { detail: i === WHITE ? -1 : i }));
-    document.getElementById("hs-paint-h")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    // v0.45.0：キャンバスの章が組み立ってから知らせる（あとから組み立てるので。組み立ててあれば、すぐ）
+    void openSection("hs-paint").then(() => window.dispatchEvent(new CustomEvent(PAINT_COLOR_EVENT, { detail: i === WHITE ? -1 : i })));
+    goTo("hs-paint-h");
   };
 
   const spinning = phase === "spin";

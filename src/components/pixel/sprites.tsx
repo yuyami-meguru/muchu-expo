@@ -26,6 +26,7 @@ const PAL: Record<string, string> = {
   T: "#8a5a22",
   p: "#8e7cf0", // 紫
   s: "#7fd0f5", // 水色
+  h: "#ee82b4", // ピンク（v0.45.0）
   c: "currentColor", // 布（CSS の color で色を変える。ひみつのホームの白いバンダナ）
 };
 
@@ -568,6 +569,67 @@ const SPROUT: Rows = [
   "...kkkkk...",
 ];
 
+/** v0.45.0：しろのおでかけ（絵はがき） */
+const POSTCARD: Rows = [
+  "kkkkkkkkkkkkkkk",
+  "ksssssswwwwwwwk",
+  "kssyysswwwwkkwk",
+  "kssyysswwwwkrkk",
+  "kssssssswwwkkwk",
+  "kGGssssswwwwwwk",
+  "kGGGGsssllllwwk",
+  "kggGGGGswwwwwwk",
+  "kggggGGGlllllwk",
+  "kgggggggwwwwwwk",
+  "kkkkkkkkkkkkkkk",
+];
+
+/** v0.45.0：紙だまゴルフ（旗と、紙の玉） */
+const GOLF: Rows = [
+  "....krrr.....",
+  "....krrrrrr..",
+  "....krrrrrrr.",
+  "....krrrrr...",
+  "....krr......",
+  "....k........",
+  "....k........",
+  "....k...kkk..",
+  "....k..kwwwk.",
+  ".ggGkGgkwlwk.",
+  "gggkkkggkkkgg",
+  ".ggggggggggg.",
+];
+
+/** v0.45.0：いろかさね（重ねた紙） */
+const KASANE: Rows = [
+  "......kkkkkkk",
+  "......khhhhhk",
+  "...kkkkkkkkhk",
+  "...kooooookhk",
+  "kkkkkkkkookhk",
+  "kwwwwwwkookkk",
+  "kwwwwwwkook..",
+  "kwwwwwwkkkk..",
+  "kwwwwwwk.....",
+  "kwwwwwwk.....",
+  "kkkkkkkk.....",
+];
+
+/** v0.45.0：白紙ロジック（マスと、えんぴつ） */
+const LOGIC: Rows = [
+  "..........kk.",
+  ".........kkok",
+  "kkkkkkkkkkook",
+  "kdkwkdkwkook.",
+  "kkkkkkkkook..",
+  "kdkdkdkkyk...",
+  "kkkkkkkkkk...",
+  "kwkdkwkdk....",
+  "kkkkkkkkk....",
+  "kwkdkwkwk....",
+  "kkkkkkkkk....",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -600,6 +662,10 @@ export const SPRITES = {
   discs: DISCS,
   house: HOUSE,
   sprout: SPROUT,
+  postcard: POSTCARD,
+  golf: GOLF,
+  kasane: KASANE,
+  logic: LOGIC,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

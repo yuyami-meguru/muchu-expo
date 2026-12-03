@@ -17,10 +17,32 @@ const fmt = (ms: number) => {
   return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
 
+/** v0.45.0：一覧の見方（ひみつが 60 をこえたので、はじめは 見つけていないものから 12 こ） */
+type View = "todo" | "found" | "all";
+const FIRST = 12;
+
 export function SecretNotebook() {
   const saved = useSaved();
   const n = foundCount(saved);
   const open9 = n >= UNLOCK_AT;
+  /** えらんだ見方（えらぶ前は、見つけていないもの。ぜんぶ見つけたら、見つけたもの） */
+  const [picked, setPicked] = useState<View | null>(null);
+  const [more, setMore] = useState(false);
+  const view: View = picked ?? (n >= SECRET_TOTAL ? "found" : "todo");
+  const total = view === "all" ? SECRET_TOTAL : view === "found" ? n : SECRET_TOTAL - n;
+  const left = Math.max(0, total - FIRST);
+  const VIEWS: { id: View; name: string; n: number }[] = [
+    { id: "todo", name: "未発見", n: SECRET_TOTAL - n },
+    { id: "found", name: "見つけた", n },
+    { id: "all", name: "ぜんぶ", n: SECRET_TOTAL },
+  ];
+  // 出す番号（見方に合うものを、上から。［もっと見る］までは 12 こ）
+  let no = 0;
+  const rows = SECRETS.map((s) => {
+    const at = saved.found[s.id];
+    const hit = view === "all" || (view === "found") === !!at;
+    return { s, at, show: hit && (more || no++ < FIRST) };
+  });
   return (
     <section className="hm-sec hs-nb" aria-labelledby="hs-nb-h">
       <div className="hm-wrap">
@@ -49,12 +71,26 @@ export function SecretNotebook() {
         <p className={open9 ? "hs-nb-next is-open" : "hs-nb-next"}>
           {open9 ? "9 つ目の演出が開きました！ 白紙の演出の、いちばん下にあります。" : `あと ${UNLOCK_AT - n} こ見つけると、9 つ目の演出が開きます。`}
         </p>
+        <div className="hs-nb-views" role="group" aria-label="ひみつの一覧の 見方">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => {
+                setPicked(v.id);
+                setMore(false);
+              }}
+            >
+              {`${v.name} ${v.n}`}
+            </button>
+          ))}
+        </div>
         <ol className="hs-nb-list">
-          {SECRETS.map((s) => {
-            const at = saved.found[s.id];
+          {rows.map(({ s, at, show }) => {
             const hidden = "hidden" in s && s.hidden;
             return (
-              <li key={s.id} className={at ? "is-found" : ""}>
+              <li key={s.id} className={at ? "is-found" : ""} hidden={!show}>
                 {/* 番号は出さない（「8 つの白紙」などの数と並んで読みにくい） */}
                 <span className="hs-nb-no" aria-hidden="true">
                   {at ? "★" : "？"}
@@ -68,6 +104,14 @@ export function SecretNotebook() {
             );
           })}
         </ol>
+        {total === 0 && <p className="hs-nb-none">{view === "found" ? "見つけたひみつが、ここに ならびます。" : "ぜんぶ 見つけました！"}</p>}
+        {left > 0 && (
+          <p className="hs-nb-more">
+            <button type="button" className="hm-btn" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? "たたむ" : `もっと見る（あと ${left}\u00a0こ）`}
+            </button>
+          </p>
+        )}
         {/* v0.37.0：ぜんぶ見つけた人の認定証（secret-cert.tsx） */}
         <SecretCert />
         <ResetNote />
