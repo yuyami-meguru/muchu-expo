@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -51,6 +51,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   // v0.44.0（2026-12-03 ユーザー「14 周目も足す」）。ひとことは作り終えてから見直す
   { id: "orizuru", name: "おりづる", hint: "白紙を折って、つるに。しろと飛んでいく", color: "#ee82b4", extra: true },
   { id: "ehon", name: "とびだすえほん", hint: "白紙のえほんから、8\u00a0色の町が とびだす", color: "#5fbe85", extra: true },
+  // v0.45.0（2026-12-03 ユーザー「15 周目も足す」）
+  { id: "mangekyo", name: "まんげきょう", hint: "白紙のかけらが、8\u00a0色の花に。しろも、8\u00a0人に", color: "#8e7cf0", extra: true },
+  { id: "domino", name: "ドミノ", hint: "白い札がパタパタ。8\u00a0色の「夢中」になる", color: "#e2453c", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */

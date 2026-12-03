@@ -1,0 +1,178 @@
+"use client";
+
+/*
+ * v0.45.0（2026-12-03 ユーザー「15 周目も足す」）：下のほうの章を、あとから組み立てる（部品。段取りは secret-later-core.ts）。
+ * - <Later id="hs-rh" />：はじめは見出しと説明だけの仮の章（サーバーの HTML もこれだけ）。近づいたら・手が空いたら、章のプログラムを読みこんで入れかえる
+ * - <LaterBoss />：段取り（どの章から組み立てるか）。ひみつのホームの いちばん下に 1 つ
+ * 仮の章の見出し・説明は secret-later-data.ts（章の中身と同じ字）。高さは secret-later.css（入れかわったときに、下の章がなるべく動かないように）。
+ * 章を足すとき：LOADERS・secret-later-data.ts・secret-later.css（地の色と高さ）の 3 か所
+ */
+import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { built, refocus, register, startLater, swapped } from "./secret-later-core";
+import { LATER, type LaterId } from "./secret-later-data";
+import "../secret-later.css";
+
+const LOADERS: Record<LaterId, () => Promise<ComponentType>> = {
+  "hs-kc": () => import("./secret-closet").then((m) => m.SecretCloset),
+  "hs-ro": () => import("./secret-room").then((m) => m.SecretRoom),
+  "hs-od": () => import("./secret-odekake").then((m) => m.SecretOdekake),
+  "hs-st": () => import("./secret-story").then((m) => m.SecretStory),
+  "hs-mb": () => import("./secret-musicbox").then((m) => m.SecretMusicBox),
+  "hs-rh": () => import("./secret-rhythm").then((m) => m.SecretRhythm),
+  "hs-jp": () => import("./secret-jump").then((m) => m.SecretJump),
+  "hs-mg": () => import("./secret-micro").then((m) => m.SecretMicro),
+  "hs-sm": () => import("./secret-sumo").then((m) => m.SecretSumo),
+  "hs-dr": () => import("./secret-daruma").then((m) => m.SecretDaruma),
+  "hs-ah": () => import("./secret-hoi").then((m) => m.SecretHoi),
+  "hs-pg": () => import("./secret-golf").then((m) => m.SecretGolf),
+  "hs-paint": () => import("./secret-paint").then((m) => m.SecretPaint),
+  "hs-fr": () => import("./secret-frame").then((m) => m.SecretFrame),
+  "hs-fk": () => import("./secret-fuku").then((m) => m.SecretFuku),
+  "hs-kr": () => import("./secret-kirie").then((m) => m.SecretKirie),
+  "hs-mk": () => import("./secret-mikuji").then((m) => m.SecretMikuji),
+  "hs-cp": () => import("./secret-capsule").then((m) => m.SecretCapsule),
+  "hs-mt": () => import("./secret-match").then((m) => m.SecretMatch),
+  "hs-ks": () => import("./secret-kasane").then((m) => m.SecretKasane),
+  "hs-mc": () => import("./secret-machigai").then((m) => m.SecretMachigai),
+  "hs-lg": () => import("./secret-logic").then((m) => m.SecretLogic),
+  "hs-qz": () => import("./secret-quiz").then((m) => m.SecretQuiz),
+  "hs-sg": () => import("./secret-sugoroku").then((m) => m.SecretSugoroku),
+  "hs-rv": () => import("./secret-reversi").then((m) => m.SecretReversi),
+  "hs-bc": () => import("./secret-radio").then((m) => m.SecretRadio),
+  "hs-tc": () => import("./secret-tcap").then((m) => m.SecretTimeCapsule),
+  "hs-gd": () => import("./secret-garden").then((m) => m.SecretGarden),
+};
+
+/** 読みこんだ章（同じ読みこみのあいだ、ほかのページから戻ったときは、はじめから組み立てる＝サーバーではいつも空） */
+const parts = new Map<LaterId, ComponentType>();
+const loads = new Map<LaterId, Promise<void>>();
+function load(id: LaterId): Promise<void> {
+  let p = loads.get(id);
+  if (!p) {
+    p = LOADERS[id]().then((C) => {
+      parts.set(id, C);
+    });
+    p.catch(() => loads.delete(id));
+    loads.set(id, p);
+  }
+  return p;
+}
+
+export function Later({ id }: { id: LaterId }) {
+  const [C, setC] = useState<ComponentType | null>(() => parts.get(id) ?? null);
+  const [bad, setBad] = useState(false);
+  /** 仮の章の見出しを選んでいたか */
+  const focused = useRef(false);
+
+  const put = useCallback(
+    (urgent: boolean) => {
+      const P = parts.get(id);
+      if (!P) return;
+      const go = () => {
+        setBad(false);
+        setC(() => P);
+      };
+      // 急がないときは、こまぎれに描く（動かしている手を止めないように）
+      if (urgent) go();
+      else startTransition(go);
+    },
+    [id],
+  );
+  const fail = useCallback(() => setBad(true), []);
+  const gone = useCallback((f: boolean) => {
+    focused.current = f;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!C) return;
+    swapped(id);
+    if (!focused.current) return;
+    focused.current = false;
+    refocus(id);
+  }, [C, id]);
+  useEffect(() => {
+    if (C) built(id);
+  }, [C, id]);
+
+  if (C) return <C />;
+  return <Shell id={id} bad={bad} put={put} fail={fail} gone={gone} />;
+}
+
+/** 電波が切れているか */
+function subscribeOnline(f: () => void) {
+  window.addEventListener("online", f);
+  window.addEventListener("offline", f);
+  return () => {
+    window.removeEventListener("online", f);
+    window.removeEventListener("offline", f);
+  };
+}
+const isOffline = () => navigator.onLine === false;
+
+/** 仮の章（見出しと説明だけ） */
+function Shell({ id, bad, put, fail, gone }: { id: LaterId; bad: boolean; put: (urgent: boolean) => void; fail: () => void; gone: (focused: boolean) => void }) {
+  const ref = useRef<HTMLElement>(null);
+
+  // 消える直前（画面から外れる前）に、中を選んでいたかを覚える
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return () => gone(el.contains(document.activeElement));
+  }, [gone]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return register({ id, el, load: () => load(id), put, fail });
+  }, [id, put, fail]);
+
+  const offline = useSyncExternalStore(subscribeOnline, isOffline, () => false);
+  const d = LATER[id];
+  return (
+    <section ref={ref} className={`hm-sec hs-lz ${id}`} data-lz={id} aria-labelledby={`${id}-h`}>
+      <div className="hm-wrap">
+        <h2 id={`${id}-h`} className="hm-h2 px-title">
+          {d.t.map((x, i) => (
+            <Fragment key={x}>
+              {i > 0 && <wbr />}
+              {x}
+            </Fragment>
+          ))}
+        </h2>
+        <p className="hm-lead">
+          {d.lead.map((x) => (
+            <Fragment key={x}>
+              {x.startsWith(" ") && " "}
+              <span className="keep">{x.trimStart()}</span>
+            </Fragment>
+          ))}
+        </p>
+        {bad ? (
+          <p className="hs-lz-bad">
+            <span className="keep">うまく よみこめませんでした。</span>
+            <button type="button" className="hm-btn" onClick={() => window.location.reload()}>
+              ページを よみこみ直す
+            </button>
+          </p>
+        ) : (
+          <p className="hs-lz-wait">{offline ? "でんぱが もどるのを、まっています…" : "よういしています…"}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** 遠くにあっても、手が空いたときに組み立てる章：しろが おでかけ中（帰ってきた知らせを出すため）。記録は secret-odekake.tsx の muchu-odekake */
+function wants(): LaterId[] {
+  try {
+    const v = JSON.parse(window.localStorage.getItem("muchu-odekake") ?? "null") as { trip?: unknown } | null;
+    return v && typeof v === "object" && v.trip ? ["hs-od"] : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 段取り（画面には何も出さない） */
+export function LaterBoss() {
+  useEffect(() => startLater(wants()), []);
+  return null;
+}

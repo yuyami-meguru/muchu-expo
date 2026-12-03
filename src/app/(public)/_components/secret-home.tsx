@@ -1,14 +1,17 @@
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Sprite } from "@/components/pixel/sprites";
 import { CLOSE_AT, DAY_END, DAY_START, OPEN_AT } from "@/lib/ops";
 import { EVENT } from "@/lib/venue";
 import type { PatternId } from "./opening/meta";
 import { SecretAdvent } from "./secret-advent";
+import { SecretCalm } from "./secret-calm";
+import { SecretCard } from "./secret-card";
 import { CountUp } from "./secret-count";
+import { SecretGyoji } from "./secret-gyoji";
 import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretKuzure } from "./secret-kuzure";
+import { Later, LaterBoss } from "./secret-later";
 import { SecretMenu } from "./secret-menu";
 import { SecretMission } from "./secret-mission";
 import { SecretNewYear } from "./secret-newyear";
@@ -17,47 +20,22 @@ import { SecretNurie } from "./secret-nurie";
 import { SecretStage } from "./secret-opening";
 import { Bandanas, SecretTop } from "./secret-parts";
 import { SecretRusuban } from "./secret-rusuban";
+import { SecretShikake } from "./secret-shikake";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
+import { SecretTogether } from "./secret-together";
 import { SecretBadge, SecretToys } from "./secret-toys";
 import { SecretXmas } from "./secret-xmas";
+import { SecretYuka } from "./secret-yuka";
 import { SecretYurayura } from "./secret-yurayura";
 import { SecretZorome } from "./secret-zorome";
 import "../secret.css";
 
 /*
- * v0.44.0：下のほうの遊びは、はじめの読みこみを軽くするために、別のファイル（チャンク）に分ける。
- * サーバーの HTML・見た目は同じ（dynamic でもサーバーで描く）。画面が動き出すのは、読みこんだ順
+ * v0.45.0：下のほうの章（遊び）は、あとから組み立てる（secret-later.tsx）。はじめの HTML は見出しと説明だけ。
+ * v0.44.0 では、章ごとに別のファイル（チャンク）に分けて、サーバーでは全部描いていた（章が増えて、組み立てと配置が重くなった）
  */
-const SecretCard = dynamic(() => import("./secret-card").then((m) => m.SecretCard));
-const SecretCloset = dynamic(() => import("./secret-closet").then((m) => m.SecretCloset));
-const SecretStory = dynamic(() => import("./secret-story").then((m) => m.SecretStory));
-const SecretMusicBox = dynamic(() => import("./secret-musicbox").then((m) => m.SecretMusicBox));
-const SecretRhythm = dynamic(() => import("./secret-rhythm").then((m) => m.SecretRhythm));
-const SecretJump = dynamic(() => import("./secret-jump").then((m) => m.SecretJump));
-const SecretMicro = dynamic(() => import("./secret-micro").then((m) => m.SecretMicro));
-const SecretSumo = dynamic(() => import("./secret-sumo").then((m) => m.SecretSumo));
-const SecretDaruma = dynamic(() => import("./secret-daruma").then((m) => m.SecretDaruma));
-const SecretHoi = dynamic(() => import("./secret-hoi").then((m) => m.SecretHoi));
-const SecretPaint = dynamic(() => import("./secret-paint").then((m) => m.SecretPaint));
-const SecretFrame = dynamic(() => import("./secret-frame").then((m) => m.SecretFrame));
-const SecretFuku = dynamic(() => import("./secret-fuku").then((m) => m.SecretFuku));
-const SecretKirie = dynamic(() => import("./secret-kirie").then((m) => m.SecretKirie));
-const SecretCapsule = dynamic(() => import("./secret-capsule").then((m) => m.SecretCapsule));
-const SecretMatch = dynamic(() => import("./secret-match").then((m) => m.SecretMatch));
-const SecretMachigai = dynamic(() => import("./secret-machigai").then((m) => m.SecretMachigai));
-const SecretQuiz = dynamic(() => import("./secret-quiz").then((m) => m.SecretQuiz));
-const SecretSugoroku = dynamic(() => import("./secret-sugoroku").then((m) => m.SecretSugoroku));
-const SecretRadio = dynamic(() => import("./secret-radio").then((m) => m.SecretRadio));
-const SecretTogether = dynamic(() => import("./secret-together").then((m) => m.SecretTogether));
-const SecretTimeCapsule = dynamic(() => import("./secret-tcap").then((m) => m.SecretTimeCapsule));
-const SecretMikuji = dynamic(() => import("./secret-mikuji").then((m) => m.SecretMikuji));
-const SecretRoom = dynamic(() => import("./secret-room").then((m) => m.SecretRoom));
-const SecretReversi = dynamic(() => import("./secret-reversi").then((m) => m.SecretReversi));
-const SecretGarden = dynamic(() => import("./secret-garden").then((m) => m.SecretGarden));
-
-
 /**
  * ひみつのホーム。開催日の次の日（11/29）の 0:00 から、ホームをこれに替える（page.tsx。ops.ts の SECRET_FROM）。
  * 2026-11-28 夜 ユーザー「翌日開いた人だけが見れる秘密のホームに変更しよう」。
@@ -103,6 +81,9 @@ export function SecretHome({
       {/* v0.43.0：ぞろ目の時間・ゆらゆら（かくれたしかけ。ふだんは何も出さない） */}
       <SecretZorome />
       <SecretYurayura />
+      {/* v0.45.0：コピーしろ・くるん・でんぱが ない！・ページの下の しろ（かくれたしかけ。ふだんは何も出さない） */}
+      <SecretShikake />
+      <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
         {/* v0.33.0：空の飾り（昼・夕方・夜・季節で変わる。secret-sky.tsx） */}
@@ -143,6 +124,9 @@ export function SecretHome({
       {/* v0.43.0：クリスマスのプレゼント（12/24・25 だけ。ふだんは何も出さない） */}
       <SecretXmas />
 
+      {/* v0.45.0：行事の日（お正月・節分・七夕…の日だけ札。ふだんは「つぎの 行事」の 1 行） */}
+      <SecretGyoji />
+
       {/* v0.39.0：しろをさがせ（毎日ちがう章のはしに「しろ」がかくれる。ここは、きょうのようすとヒントの札） */}
       <SecretHide />
 
@@ -159,10 +143,13 @@ export function SecretHome({
       <SecretCard />
 
       {/* v0.43.0：しろのおきがえ（夢中コインで 買って 着せる） */}
-      <SecretCloset />
+      <Later id="hs-kc" />
 
       {/* v0.44.0：しろのおへや（夢中コインで 家具を買って かざる） */}
-      <SecretRoom />
+      <Later id="hs-ro" />
+
+      {/* v0.45.0：しろのおでかけ（おべんとうを持って おでかけ。しばらくすると、絵はがきを持って帰ってくる） */}
+      <Later id="hs-od" />
 
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
@@ -188,56 +175,65 @@ export function SecretHome({
       </section>
 
       {/* v0.40.0：しろのぼうけん（えらんで進むおはなし。おわりは 8 つ＋ひみつ） */}
-      <SecretStory />
+      <Later id="hs-st" />
 
       {/* v0.34.0：オルゴールをつくる（8 色のマスで曲を作る） */}
-      <SecretMusicBox />
+      <Later id="hs-mb" />
 
       {/* v0.35.0：夢中リズム（落ちてくる音に合わせて押す） */}
-      <SecretRhythm />
+      <Later id="hs-rh" />
 
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
-      <SecretJump />
+      <Later id="hs-jp" />
 
       {/* v0.43.0：5 びょうチャレンジ（いろいろな ミニゲームを つぎつぎに） */}
-      <SecretMicro />
+      <Later id="hs-mg" />
 
       {/* v0.40.0：紙ずもう（とんとんたたいて、紙のおすもうさんを動かす。1 人でも 2 人でも） */}
-      <SecretSumo />
+      <Later id="hs-sm" />
 
       {/* v0.42.0：だるまさんがころんだ（しろがふり向くあいだは止まる。1 人でも 2 人でも） */}
-      <SecretDaruma />
+      <Later id="hs-dr" />
 
       {/* v0.43.0：あっちむいてホイ（じゃんけんのあと、指さす方を向かないように） */}
-      <SecretHoi />
+      <Later id="hs-ah" />
+
+      {/* v0.45.0：紙だまゴルフ（くしゃっと丸めた紙の玉で、9 ホール） */}
+      <Later id="hs-pg" />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
-      <SecretPaint />
+      <Later id="hs-paint" />
       {/* v0.39.0：あの日のフォトフレーム（自分の写真に、ふちとドット絵のシールをつけて保存。写真はどこにも送らない） */}
-      <SecretFrame />
+      <Later id="hs-fr" />
       {/* v0.40.0：白紙ふくわらい（目かくしで、しろの顔に目・まゆ・はな・くちをおく） */}
-      <SecretFuku />
+      <Later id="hs-fk" />
       {/* v0.42.0：白紙きりえ（折って、切って、ひらく） */}
-      <SecretKirie />
-      <SecretMikuji />
+      <Later id="hs-kr" />
+      <Later id="hs-mk" />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
-      <SecretCapsule />
+      <Later id="hs-cp" />
 
       {/* v0.34.0：ドット絵あわせ（絵合わせのゲーム） */}
-      <SecretMatch />
+      <Later id="hs-mt" />
+
+      {/* v0.45.0：いろかさね（同じ色の紙を重ねて、次の色へ） */}
+      <Later id="hs-ks" />
 
       {/* v0.41.0：まちがいさがし（ドット絵の 2 まいを見くらべる） */}
-      <SecretMachigai />
+      <Later id="hs-mc" />
+
+      {/* v0.45.0：白紙ロジック（数字のヒントで、白紙のマスをぬると、絵が出てくる） */}
+      <Later id="hs-lg" />
 
       {/* v0.41.0：夢中万博クイズ（あの日のことを、サイトに載っていることから） */}
-      <SecretQuiz />
+      <Later id="hs-qz" />
 
       {/* v0.42.0：夢中万博すごろく（あの日の会場をめぐる。1〜4 人＋しろ） */}
-      <SecretSugoroku />
+      <Later id="hs-sg" />
 
       {/* v0.44.0：白紙リバーシ（しろと 対戦。3 つの強さ） */}
-      <SecretReversi />
+      <Later id="hs-rv" />
 
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
@@ -279,16 +275,16 @@ export function SecretHome({
       )}
 
       {/* v0.38.0：ひみつの放送局（チャイム・お知らせ・BGM。あの日の放送局を、押して遊べる放送卓に） */}
-      <SecretRadio />
+      <Later id="hs-bc" />
 
       {/* v0.33.0：みんなの数（このページで、みんなが見た演出・落としたしずく…の合計） */}
       <SecretTogether />
 
       {/* v0.41.0：未来へのタイムカプセル（決まったことばを選んでうめる。1 週間後・1 か月後・1 周年の日にひらく） */}
-      <SecretTimeCapsule />
+      <Later id="hs-tc" />
 
       {/* v0.44.0：しろの花だん（毎日 水をやって 花を咲かせ、押し花に） */}
-      <SecretGarden />
+      <Later id="hs-gd" />
 
       {/* v0.32.0：ひみつのノート（見つけたひみつ。15 こで 9 つ目の演出が開く） */}
       <SecretNotebook />
@@ -325,6 +321,11 @@ export function SecretHome({
           </div>
         </div>
       </section>
+
+      {/* v0.45.0：下のほうの章を、近づいたとき・手が空いたときに組み立てる段取り（画面には何も出さない。章よりあとに置く） */}
+      <LaterBoss />
+      {/* v0.45.0：見えていない章の、くり返す動きを止めておく */}
+      <SecretCalm />
     </>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { Sprite, type SpriteName } from "@/components/pixel/sprites";
+import { useDay } from "./secret-day";
 import { jumpTo } from "./secret-menu";
-import { missionsOf, todayKey, useSaved, type MissionKind } from "./secret-store";
+import { missionsOf, useSaved, type MissionKind } from "./secret-store";
 import "../secret-mission.css";
 
 /*
@@ -50,32 +51,15 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   reversi: { sprite: "discs", color: "#5fbe85" },
   room: { sprite: "house", color: "#f39a2b" },
   garden: { sprite: "sprout", color: "#ee82b4" },
+  // v0.45.0
+  odekake: { sprite: "postcard", color: "#5fbe85" },
+  golf: { sprite: "golf", color: "#5fbe85" },
+  kasane: { sprite: "kasane", color: "#ee82b4" },
+  logic: { sprite: "logic", color: "#f39a2b" },
 };
 
-/* その端末の日づけ。夜中の 0 時をこえたら（画面にもどったときも）、新しいおねがいにかえる */
-function subscribeDay(cb: () => void) {
-  let t = 0;
-  const arm = () => {
-    const now = new Date();
-    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-    t = window.setTimeout(() => {
-      cb();
-      arm();
-    }, next.getTime() - now.getTime());
-  };
-  arm();
-  const vis = () => {
-    if (document.visibilityState === "visible") cb();
-  };
-  document.addEventListener("visibilitychange", vis);
-  return () => {
-    window.clearTimeout(t);
-    document.removeEventListener("visibilitychange", vis);
-  };
-}
-const today = () => todayKey();
-/** サーバーで描くときは ""（日づけはその端末の時計で決めるので、サーバーでは出さない）。v0.38.0：12 月のまどでも使う */
-export const useDay = () => useSyncExternalStore(subscribeDay, today, () => "");
+/** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */
+export { useDay };
 
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 /** "2026-12-01" → "12/1（火）" */

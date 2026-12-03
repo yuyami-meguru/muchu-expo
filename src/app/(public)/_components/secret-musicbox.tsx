@@ -28,6 +28,7 @@ import {
 } from "react";
 import { Pixels, Sprite } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
+import { goTo, openSection } from "./secret-later-core";
 import { audioReady, playNote } from "./secret-sound";
 import { emit, getSaved, on, primeAudio, track, unlock, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
@@ -167,16 +168,6 @@ export function currentBoxForRhythm(): BoxForRhythm {
 }
 /** いまのオルゴールの曲を、画面の部品で読む（曲が変わると描き直す。サーバーで描くときは白紙） */
 export const useBoxForRhythm = () => useSyncExternalStore(subscribe, currentBoxForRhythm, () => SERVER_FOR_RHYTHM);
-
-/** 見出し（id）の所までなめらかに動いて、見出しに移る。アドレスに # を足さない（遊び場のメニュー secret-menu.tsx の go と同じ） */
-export function showSection(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  // 読み上げ・キーボードの人のため、見出しに移る（見出しは押せるものではないので、tabindex を一時的に）
-  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
-  el.focus({ preventScroll: true });
-}
 
 /* ───── おまかせの曲 ───── */
 /** ドレミソラと高いド（この 6 つだけで作ると、どう並べてもきれいに聞こえる） */
@@ -325,7 +316,6 @@ export function SecretMusicBox() {
   /** キーボードで動いているマス（拍 × 8 ＋ 音）。はじめは左上（1 拍目の高いド） */
   const [focusAt, setFocusAt] = useState(7);
   const [said, setSaid] = useState("");
-  const secRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   /** 鳴らしているときの止める関数 */
   const stopRef = useRef<(() => void) | null>(null);
@@ -381,7 +371,8 @@ export function SecretMusicBox() {
         } catch {
           /* 消せなくても聞ける */
         }
-        secRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        // v0.45.0：行くとちゅうの章があとから組み立っても、ずれないように（secret-later-core.ts）
+        goTo("hs-mb-h");
       }, 400);
     };
     read();
@@ -542,12 +533,13 @@ export function SecretMusicBox() {
     stopRef.current?.();
     stopRef.current = null;
     setPlaying(false);
-    window.dispatchEvent(new CustomEvent(RHYTHM_MINE_EVENT));
-    showSection("hs-rh-h");
+    // v0.45.0：夢中リズムの章が組み立ってから知らせる（あとから組み立てるので。組み立ててあれば、すぐ）
+    void openSection("hs-rh").then(() => window.dispatchEvent(new CustomEvent(RHYTHM_MINE_EVENT)));
+    goTo("hs-rh-h");
   };
 
   return (
-    <section ref={secRef} className={playing ? "hm-sec hm-sec--alt hs-mb is-playing" : "hm-sec hm-sec--alt hs-mb"} aria-labelledby="hs-mb-h">
+    <section className={playing ? "hm-sec hm-sec--alt hs-mb is-playing" : "hm-sec hm-sec--alt hs-mb"} aria-labelledby="hs-mb-h">
       <div className="hm-wrap">
         <h2 id="hs-mb-h" className="hm-h2 px-title">
           オルゴールをつくる

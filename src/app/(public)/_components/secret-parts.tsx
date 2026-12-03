@@ -5,6 +5,7 @@ import { useLive } from "@/components/live/live-provider";
 import { Sprite } from "@/components/pixel/sprites";
 import { AwardBanner } from "./award-banner";
 import { SCALE } from "./opening/util";
+import { goTo } from "./secret-later-core";
 import { playNote } from "./secret-sound";
 import { getSaved, primeAudio, track, unlock, update, useSaved } from "./secret-store";
 import { SoundSwitch } from "./secret-theater";
@@ -93,7 +94,8 @@ export function Bandanas() {
       clearTimeout(t);
       t = window.setTimeout(() => {
         setGift(got);
-        box.current?.closest("section")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        // v0.45.0：行くとちゅうの章があとから組み立っても、ずれないように（secret-later-core.ts）
+        goTo("hs-band-h");
       }, 400);
     };
     read();

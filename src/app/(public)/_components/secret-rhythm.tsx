@@ -35,7 +35,8 @@ import {
 import { Pixels, Sprite } from "@/components/pixel/sprites";
 import type { NoteKind } from "./opening/types";
 import { rgba, SCALE } from "./opening/util";
-import { currentBoxForRhythm, MINE_AT, RHYTHM_MINE_EVENT, RHYTHM_PLAY_EVENT, showSection, useBoxForRhythm, type BoxForRhythm } from "./secret-musicbox";
+import { goTo } from "./secret-later-core";
+import { currentBoxForRhythm, MINE_AT, RHYTHM_MINE_EVENT, RHYTHM_PLAY_EVENT, useBoxForRhythm, type BoxForRhythm } from "./secret-musicbox";
 import { DYES } from "./secret-paint-engine";
 import { audioReady, playNote } from "./secret-sound";
 import { getSaved, on, primeAudio, track, unlock, useSaved } from "./secret-store";
@@ -1388,7 +1389,7 @@ export function SecretRhythm() {
   const r = view.k === "result" ? view.r : null;
   const next: Builtin | null = level === "easy" ? "normal" : level === "normal" ? "hard" : null;
   /** オルゴールへ（じぶんの曲を作る・かえる） */
-  const toBox = () => showSection("hs-mb-h");
+  const toBox = () => goTo("hs-mb-h");
 
   return (
     <section className={playing ? "hm-sec hs-rh is-playing" : "hm-sec hs-rh"} aria-labelledby="hs-rh-h">
