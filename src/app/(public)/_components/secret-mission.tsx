@@ -56,6 +56,11 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   golf: { sprite: "golf", color: "#5fbe85" },
   kasane: { sprite: "kasane", color: "#ee82b4" },
   logic: { sprite: "logic", color: "#f39a2b" },
+  // v0.46.0
+  tsuri: { sprite: "fish", color: "#7fd0f5" },
+  tower: { sprite: "tower", color: "#f7d03a" },
+  anime: { sprite: "flip", color: "#e2453c" },
+  nazo: { sprite: "nazo", color: "#8e7cf0" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */

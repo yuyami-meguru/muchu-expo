@@ -630,6 +630,68 @@ const LOGIC: Rows = [
   "kkkkkkkkk....",
 ];
 
+/** v0.46.0：しろのつりぼり（さかな） */
+const FISH: Rows = [
+  "......kkkk......",
+  "....kksssskk..kk",
+  "..kksssssssskksk",
+  ".kswksssssssssk.",
+  "kssksssssbsssk..",
+  "ksssssssbsssk...",
+  ".kssssssbsssk...",
+  "..kkssssssssskk.",
+  "....kkssssssk.sk",
+  "......kkkkkk..kk",
+];
+
+/** v0.46.0：紙つみタワー（つんだ紙） */
+const TOWER: Rows = [
+  "....kkkkkk....",
+  "....khhhhk....",
+  "...kkkkkkkk...",
+  "...kyyyyyyk...",
+  "..kkkkkkkkk...",
+  "..kgggggggk...",
+  "...kkkkkkkkk..",
+  "...ksssssssk..",
+  ".kkkkkkkkkkk..",
+  ".krrrrrrrrrk..",
+  "kkkkkkkkkkkkkk",
+  "ktttttttttttTk",
+  "kkkkkkkkkkkkkk",
+];
+
+/** v0.46.0：パラパラ工房（ノートのかど） */
+const FLIP: Rows = [
+  "...kkkkkkkkk.",
+  "..kwwwwwwwwk.",
+  ".kwwwwwwwwwk.",
+  "kkkkkkkkkkwk.",
+  "kwwwwwwwwkwk.",
+  "kwwwkkwwwkwk.",
+  "kwwkrrkwwkwk.",
+  "kwwkrrkwwkk..",
+  "kwwwkkwwwk...",
+  "kwwwwwwwwk...",
+  "kkkkkkkkkk...",
+];
+
+/** v0.46.0：しろのなぞとき（ふうとうと はてな） */
+const NAZO: Rows = [
+  "....kkkkk.....",
+  "...kyyyyyk....",
+  "...kykkkyk....",
+  "......kyyk....",
+  ".....kyyk.....",
+  ".....kyk......",
+  "kkkkkkkkkkkkkk",
+  "kwkwwwwwwwwkwk",
+  "kwwkwwwwwwkwwk",
+  "kwwwkkwwkkwwwk",
+  "kwwwwwkkwwwwwk",
+  "kkkkkkkkkkkkkk",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -666,6 +728,10 @@ export const SPRITES = {
   golf: GOLF,
   kasane: KASANE,
   logic: LOGIC,
+  fish: FISH,
+  tower: TOWER,
+  flip: FLIP,
+  nazo: NAZO,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

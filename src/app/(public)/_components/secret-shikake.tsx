@@ -5,8 +5,11 @@
  * - コピーしろ（copy）：ページのことばを選んで「コピー」すると、しろも 1 人ずつ ふえて、画面の上に ならぶ（8 人まで。3 秒ほどで消える）
  * - くるん（yoko）：スマホを横向き（または たて向き）にすると、しろが画面の上のほうを でんぐり返し。パソコンでは、まどの形を たて長 ↔ 横長 に
  * - でんぱが ない！（denpa）：ネットが切れたら、しろが知らせる。つながったら「もどった！」
+ * v0.46.0（2026-12-05 ユーザー「16 周目も足す」）：
+ * - ルーペ（zoom）：画面を大きくする（スマホは指でひろげる＝1.6 倍より大きく・パソコンはブラウザの拡大で 1.45 倍より大きく）と、しろが「大きく見える！」
+ * - よるの しろ（yoru）：画面をダークモードに切りかえると、しろが「よるに なったね」。明るくもどすと「おはよう！」（ひみつは、くらくしたとき）
  * 動きを減らす設定の人には、知らせと、ひみつだけ
- * 手元（next dev）だけ：window.__muchuShikake.copy() / .yoko() / .denpa()
+ * 手元（next dev）だけ：window.__muchuShikake.copy() / .yoko() / .denpa() / .zoom() / .yoru(true)
  */
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -99,6 +102,47 @@ export function SecretShikake() {
       unlock("denpa");
     };
 
+    // ルーペ：指でひろげた（visualViewport の scale）・ブラウザの拡大（devicePixelRatio が、開いたときより大きく）
+    const dpr0 = window.devicePixelRatio || 1;
+    let zoomAt = -Infinity;
+    const zoomed = () => {
+      const now = stamp();
+      if (now - zoomAt < GAP_MS) return;
+      zoomAt = now;
+      emit({ type: "toast", title: "しろ「わあ、大きく 見える！」", sub: "ルーペで のぞいたみたい", color: "#3b5cc4" });
+      unlock("zoom");
+    };
+    const vv = window.visualViewport;
+    const onPinch = () => {
+      if (vv && vv.scale >= 1.6) zoomed();
+    };
+    let dprMq: MediaQueryList | null = null;
+    const watchDpr = () => {
+      dprMq?.removeEventListener?.("change", onDpr);
+      dprMq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      dprMq.addEventListener?.("change", onDpr);
+    };
+    function onDpr() {
+      if ((window.devicePixelRatio || 1) / dpr0 >= 1.45) zoomed();
+      watchDpr();
+    }
+    vv?.addEventListener("resize", onPinch);
+    watchDpr();
+
+    // よるの しろ：ダークモードに切りかえた
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    let darkAt = -Infinity;
+    const onDark = (e: MediaQueryListEvent | { matches: boolean }) => {
+      const now = stamp();
+      if (now - darkAt < 3000 || document.visibilityState !== "visible") return;
+      darkAt = now;
+      if (e.matches) {
+        emit({ type: "toast", title: "しろ「よるに なったね」", sub: "おやすみの じかんかな？", color: "#25398a" });
+        unlock("yoru");
+      } else emit({ type: "toast", title: "しろ「おはよう！」", sub: "あかるく なったね", color: "#f7d03a" });
+    };
+    dark.addEventListener?.("change", onDark);
+
     document.addEventListener("copy", onCopy);
     mq.addEventListener?.("change", onTurn);
     window.addEventListener("offline", onOff);
@@ -113,11 +157,16 @@ export function SecretShikake() {
           onOff();
           window.setTimeout(onOn, 1200);
         },
+        zoom: zoomed,
+        yoru: (on = true) => onDark({ matches: on }),
       };
     }
     return () => {
       window.clearTimeout(hideT);
       document.removeEventListener("copy", onCopy);
+      vv?.removeEventListener("resize", onPinch);
+      dprMq?.removeEventListener?.("change", onDpr);
+      dark.removeEventListener?.("change", onDark);
       mq.removeEventListener?.("change", onTurn);
       window.removeEventListener("offline", onOff);
       window.removeEventListener("online", onOn);

@@ -18,10 +18,12 @@ import { foundCount, getSaved, primeAudio, useSaved } from "./secret-store";
  */
 // label は折り返してよい所で区切ってある（「ドット絵あわ｜せ」のように切れないように）
 type Cat = "shiro" | "move" | "think" | "make" | "sound" | "else";
-/** fresh：新しい遊び（NEW_UNTIL の前の日まで、「NEW」の札） */
-type Item = { href: string; sprite: SpriteName; label: string[]; color: string; cat: Cat; fresh?: boolean };
+/** fresh：新しい遊び（その日の前の日まで、「NEW」の札。true は NEW_UNTIL まで） */
+type Item = { href: string; sprite: SpriteName; label: string[]; color: string; cat: Cat; fresh?: true | string };
 /** v0.45.0：新しい遊びの「NEW」を出しておく日（この日からは出さない） */
 const NEW_UNTIL = "2026-12-20";
+/** v0.46.0 の 4 つ */
+const NEW46 = "2026-12-22";
 /** v0.45.0：しぼりこみ（遊びが 30 をこえたので。はじめは ぜんぶ） */
 const CATS: { id: Cat | "all"; name: string }[] = [
   { id: "all", name: "ぜんぶ" },
@@ -39,12 +41,14 @@ const CATS: { id: Cat | "all"; name: string }[] = [
 // v0.43.0：しろのおきがえ・5 びょうチャレンジ・あっちむいてホイを足した
 // v0.44.0：しろのおへや・白紙リバーシ・しろの花だんを足した
 // v0.45.0：しろのおでかけ・紙だまゴルフ・いろかさね・白紙ロジックを足した
+// v0.46.0：しろのつりぼり・紙つみタワー・パラパラ工房・しろのなぞときを足した
 const ITEMS: Item[] = [
   { href: "#hs-th-h", sprite: "sparkle", label: ["白紙の", "演出"], color: "#7fd0f5", cat: "else" },
   { href: "#hs-card-h", sprite: "note", label: ["メッセージ", "カード"], color: "#ee82b4", cat: "make" },
   { href: "#hs-kc-h", sprite: "hat", label: ["しろの", "おきがえ"], color: "#ee82b4", cat: "shiro" },
   { href: "#hs-ro-h", sprite: "house", label: ["しろの", "おへや"], color: "#f39a2b", cat: "shiro" },
   { href: "#hs-od-h", sprite: "postcard", label: ["しろの", "おでかけ"], color: "#5fbe85", cat: "shiro", fresh: true },
+  { href: "#hs-fs-h", sprite: "fish", label: ["しろの", "つりぼり"], color: "#7fd0f5", cat: "shiro", fresh: NEW46 },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c", cat: "sound" },
   { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5", cat: "shiro" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4", cat: "sound" },
@@ -55,10 +59,12 @@ const ITEMS: Item[] = [
   { href: "#hs-dr-h", sprite: "daruma", label: ["だるま", "さんが", "ころんだ"], color: "#e2453c", cat: "move" },
   { href: "#hs-ah-h", sprite: "hand", label: ["あっち", "むいて", "ホイ"], color: "#3b5cc4", cat: "move" },
   { href: "#hs-pg-h", sprite: "golf", label: ["紙だま", "ゴルフ"], color: "#5fbe85", cat: "move", fresh: true },
+  { href: "#hs-tw-h", sprite: "tower", label: ["紙つみ", "タワー"], color: "#f7d03a", cat: "move", fresh: NEW46 },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b", cat: "make" },
   { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4", cat: "make" },
   { href: "#hs-fk-h", sprite: "fuku", label: ["ふくわらい"], color: "#f39a2b", cat: "make" },
   { href: "#hs-kr-h", sprite: "kirie", label: ["白紙", "きりえ"], color: "#7fd0f5", cat: "make" },
+  { href: "#hs-pp-h", sprite: "flip", label: ["パラパラ", "工房"], color: "#e2453c", cat: "make", fresh: NEW46 },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a", cat: "else" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5", cat: "else" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85", cat: "think" },
@@ -68,6 +74,7 @@ const ITEMS: Item[] = [
   { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a", cat: "think" },
   { href: "#hs-sg-h", sprite: "dice", label: ["夢中万博", "すごろく"], color: "#5fbe85", cat: "think" },
   { href: "#hs-rv-h", sprite: "discs", label: ["白紙", "リバーシ"], color: "#5fbe85", cat: "think" },
+  { href: "#hs-nz-h", sprite: "nazo", label: ["しろの", "なぞとき"], color: "#8e7cf0", cat: "think", fresh: NEW46 },
   { href: "#hs-bc-h", sprite: "mic", label: ["ひみつの", "放送局"], color: "#e2453c", cat: "sound" },
   { href: "#hs-tc-h", sprite: "hourglass", label: ["タイム", "カプセル"], color: "#8e7cf0", cat: "else" },
   { href: "#hs-gd-h", sprite: "sprout", label: ["しろの", "花だん"], color: "#ee82b4", cat: "shiro" },
@@ -162,6 +169,17 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
     if (!el || typeof IntersectionObserver === "undefined") return;
     let below = false;
     let lastY = window.scrollY;
+    const PRESS = "button, a, input, select, textarea, canvas, [role='button'], [role='grid'], [role='slider'], [tabindex]:not([tabindex='-1'])";
+    const covers = () => {
+      const b = fabRef.current;
+      if (!b) return false;
+      const r = b.getBoundingClientRect();
+      // 出たときの場所（かくれているあいだは 16px 下にずらしてある）
+      const y = r.top + r.height / 2 - 16;
+      return [r.left + 6, r.left + r.width / 2, r.right - 6].some((x) =>
+        document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && !!el.closest("main") && !!el.closest(PRESS)),
+      );
+    };
     let hideT = 0;
     const hideLater = () => {
       window.clearTimeout(hideT);
@@ -186,6 +204,8 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
       if (Math.abs(dy) < 8) return;
       lastY = y;
       if (dy < 0 && below) {
+        // v0.46.0：出る所の下に、遊びのボタンや絵（押せる物）があれば出さない（小さいスマホで［おとす］などに かぶらないように）
+        if (covers()) return;
         setFab(true);
         hideLater();
       } else if (dy > 0) {
@@ -257,7 +277,7 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
                       </span>
                     ))}
                   </span>
-                  {x.fresh && day !== "" && day < NEW_UNTIL && <small className="is-new">NEW</small>}
+                  {x.fresh && day !== "" && day < (x.fresh === true ? NEW_UNTIL : x.fresh) && <small className="is-new">NEW</small>}
                   {x.href === "#hs-nb-h" && n > 0 && <small>{`${n} / ${SECRET_TOTAL}`}</small>}
                 </a>
               </li>
