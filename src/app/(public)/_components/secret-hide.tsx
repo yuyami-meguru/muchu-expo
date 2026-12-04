@@ -40,6 +40,9 @@ const V44_FROM = "2026-12-04";
 /** v0.45.0 の 4 章（しろのおでかけ・紙だまゴルフ・いろかさね・白紙ロジック）。12/5 から */
 const SPOTS_V45 = ["hs-od", "hs-pg", "hs-ks", "hs-lg"];
 const V45_FROM = "2026-12-05";
+/** v0.46.0 の 4 章（しろのつりぼり・紙つみタワー・パラパラ工房・しろのなぞとき）。12/7 から */
+const SPOTS_V46 = ["hs-fs", "hs-tw", "hs-pp", "hs-nz"];
+const V46_FROM = "2026-12-07";
 const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
@@ -114,12 +117,13 @@ type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
  * v0.45.0：あとから組み立てる章は、仮の章（見出しだけ）でも数える（どの章も、下のあきは 56px）
  */
 function findSpot(day: string): Spot | null {
-  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : []), ...(day >= V45_FROM ? SPOTS_V45 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : []), ...(day >= V45_FROM ? SPOTS_V45 : []), ...(day >= V46_FROM ? SPOTS_V46 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
     (el): el is HTMLElement => !!el && el.offsetHeight > 0,
   );
   if (!list.length) return null;
   // v0.45.0：12/5 からは、印をつけて選び直し（同じ章に 8 日以内にまた来ないように。印が無いと、夢中リズムが 10 日で 5 回だった。.work/v045/hidesalt2.mjs）
-  const h = seedOf(day >= V45_FROM ? `${day}:shiro#2096970` : `${day}:shiro`);
+  // v0.46.0：12/7 からは、4 章を足して選び直し（同じく 8 日以内にまた来ない。.work/v045/hidesalt3.mjs）
+  const h = seedOf(day >= V46_FROM ? `${day}:shiro#7525520` : day >= V45_FROM ? `${day}:shiro#2096970` : `${day}:shiro`);
   const el = list[h % list.length];
   const name = (el.querySelector("h2")?.textContent ?? "").replace(/\s+/g, " ").trim() || "どこかの章";
   return { el, name, side: (h >>> 7) & 1 ? "r" : "l" };

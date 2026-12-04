@@ -151,6 +151,9 @@ export function SecretHome({
       {/* v0.45.0：しろのおでかけ（おべんとうを持って おでかけ。しばらくすると、絵はがきを持って帰ってくる） */}
       <Later id="hs-od" />
 
+      {/* v0.46.0：しろのつりぼり（紙の さかなを つる。8 色の さかなの ずかん） */}
+      <Later id="hs-fs" />
+
       {/* 白いバンダナ（押すと、それぞれの色に） */}
       <section className="hm-sec hs-band" aria-labelledby="hs-band-h">
         <div className="hm-wrap hs-band-in">
@@ -201,6 +204,9 @@ export function SecretHome({
       {/* v0.45.0：紙だまゴルフ（くしゃっと丸めた紙の玉で、9 ホール） */}
       <Later id="hs-pg" />
 
+      {/* v0.46.0：紙つみタワー（ゆれる紙を落として、高くつむ） */}
+      <Later id="hs-tw" />
+
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <Later id="hs-paint" />
       {/* v0.39.0：あの日のフォトフレーム（自分の写真に、ふちとドット絵のシールをつけて保存。写真はどこにも送らない） */}
@@ -209,6 +215,9 @@ export function SecretHome({
       <Later id="hs-fk" />
       {/* v0.42.0：白紙きりえ（折って、切って、ひらく） */}
       <Later id="hs-kr" />
+
+      {/* v0.46.0：パラパラ工房（1 まいずつ絵をかいて、うごくアニメに） */}
+      <Later id="hs-pp" />
       <Later id="hs-mk" />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
@@ -234,6 +243,9 @@ export function SecretHome({
 
       {/* v0.44.0：白紙リバーシ（しろと 対戦。3 つの強さ） */}
       <Later id="hs-rv" />
+
+      {/* v0.46.0：しろのなぞとき（8 つのなぞと、さいごのなぞ） */}
+      <Later id="hs-nz" />
 
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">

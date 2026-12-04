@@ -88,6 +88,13 @@ export const SECRETS = [
   { id: "copy", name: "コピーしろ", hint: "このページの ことばを、コピーすると…？", hidden: true },
   { id: "yoko", name: "くるん", hint: "スマホを 横向きに すると…？（パソコンは、まどの 形を 変えると）", hidden: true },
   { id: "denpa", name: "でんぱが ない！", hint: "ネットが 切れて、また つながると…？", hidden: true },
+  // v0.46.0（2026-12-05 ユーザー「16 周目も足す」）：しろのつりぼり・紙つみタワー・パラパラ工房・しろのなぞとき・かくれたしかけ 2 つ
+  { id: "tsuri", name: "つり名人", hint: "しろのつりぼりで、金色の さかなを つる" },
+  { id: "tower", name: "てんじょうまで", hint: "紙つみタワーで、30\u00a0だん つむ" },
+  { id: "anime", name: "アニメ作家", hint: "パラパラ工房で、8\u00a0まいの アニメを つくって 見る" },
+  { id: "nazo", name: "なぞときマスター", hint: "しろのなぞときを、さいごまで とく" },
+  { id: "zoom", name: "ルーペ", hint: "画面を 大きく（指で ひろげたり、拡大したり）すると…？", hidden: true },
+  { id: "yoru", name: "よるの しろ", hint: "画面を ダークモードに 切りかえると…？", hidden: true },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
