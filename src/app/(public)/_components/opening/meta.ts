@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -56,6 +56,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   { id: "domino", name: "ドミノ", hint: "白い札がパタパタ。8\u00a0色の「夢中」になる", color: "#e2453c", extra: true },
   // v0.46.0（2026-12-05 ユーザー「16 周目も足す」）
   { id: "scratch", name: "スクラッチ", hint: "けずると、白紙の 下から 8\u00a0色の にじ", color: "#3b5cc4", extra: true },
+  // v0.47.0（2026-12-05 ユーザー「17 周目も足す」）
+  { id: "aburidashi", name: "あぶりだし", hint: "あたためると、白紙に うかぶ 絵", color: "#c76a12", extra: true },
+  { id: "kagee", name: "かげえ", hint: "白紙の しょうじに、しろの かげえ", color: "#3b3f4f", extra: true },
   { id: "jigsaw", name: "ジグソー", hint: "白紙が 8\u00a0色の パズルに。しろが カチッ", color: "#f39a2b", extra: true },
 ];
 

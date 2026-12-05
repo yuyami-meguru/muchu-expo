@@ -692,6 +692,65 @@ const NAZO: Rows = [
   "kkkkkkkkkkkkkk",
 ];
 
+/** v0.47.0：ドレミ あてっこ（すず） */
+const BELL: Rows = [
+  "......k......",
+  ".....kyk.....",
+  "....kyyyk....",
+  "...kyywyyk...",
+  "...kyyyyyk...",
+  "..kyyyyyyyk..",
+  "..kyyyyyyyk..",
+  ".kyyyyyyyyyk.",
+  "kkkkkkkkkkkkk",
+  "kOOOOOOOOOOOk",
+  "kkkkkkkkkkkkk",
+  ".....kOk.....",
+  "......k......",
+];
+
+/** v0.47.0：白紙ピンボール（玉と はじく板） */
+const PINBALL: Rows = [
+  ".kkkkkkkkkkk.",
+  "kwwwwwwwwwwwk",
+  "kwkkwwwwwkkwk",
+  "kwkrkwwwkbkwk",
+  "kwwkwwkkwkwwk",
+  "kwwwwkllkwwwk",
+  "kwwwwkllkwwwk",
+  "kwwwwwkkwwwwk",
+  "kkkkwwwwwkkkk",
+  "kwwkkkwkkkwwk",
+  ".kkkkkkkkkkk.",
+];
+
+/** v0.47.0：白紙めいろ（めいろと 旗） */
+const MAZE: Rows = [
+  "kkkkkkkkkkkkk",
+  "kwwwkwwwwwwwk",
+  "kwkwkwkkkkkwk",
+  "kwkwwwkwwwkwk",
+  "kwkkkkkwkwkwk",
+  "kwwwwwwwkwwrk",
+  "kkkkkkkwkkkrk",
+  "kgwwwwwwwwwwk",
+  "kkkkkkkkkkkkk",
+];
+
+/** v0.47.0：しろと しりとり（ことばの札） */
+const SHIRI: Rows = [
+  "kkkkkkk......",
+  "kwwwwwk......",
+  "kwkkkwk......",
+  "kwwwwwkkkkkkk",
+  "kwkkkwkhhhhhk",
+  "kwwwwwkhkkkhk",
+  "kkkkkkkhhhhhk",
+  "......khkkkhk",
+  "......khhhhhk",
+  "......kkkkkkk",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -732,6 +791,10 @@ export const SPRITES = {
   tower: TOWER,
   flip: FLIP,
   nazo: NAZO,
+  bell: BELL,
+  pinball: PINBALL,
+  maze: MAZE,
+  shiri: SHIRI,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;
