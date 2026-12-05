@@ -186,6 +186,9 @@ export function SecretHome({
       {/* v0.35.0：夢中リズム（落ちてくる音に合わせて押す） */}
       <Later id="hs-rh" />
 
+      {/* v0.47.0：ドレミ あてっこ（鳴った音の色をあてる） */}
+      <Later id="hs-oa" />
+
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <Later id="hs-jp" />
 
@@ -206,6 +209,9 @@ export function SecretHome({
 
       {/* v0.46.0：紙つみタワー（ゆれる紙を落として、高くつむ） */}
       <Later id="hs-tw" />
+
+      {/* v0.47.0：白紙ピンボール（紙の玉をはじいて、8 色のバンパー） */}
+      <Later id="hs-pb" />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <Later id="hs-paint" />
@@ -235,6 +241,9 @@ export function SecretHome({
       {/* v0.45.0：白紙ロジック（数字のヒントで、白紙のマスをぬると、絵が出てくる） */}
       <Later id="hs-lg" />
 
+      {/* v0.47.0：白紙めいろ（しろを出口まで。8 色のしずく） */}
+      <Later id="hs-mz" />
+
       {/* v0.41.0：夢中万博クイズ（あの日のことを、サイトに載っていることから） */}
       <Later id="hs-qz" />
 
@@ -246,6 +255,9 @@ export function SecretHome({
 
       {/* v0.46.0：しろのなぞとき（8 つのなぞと、さいごのなぞ） */}
       <Later id="hs-nz" />
+
+      {/* v0.47.0：しろと しりとり（絵の札で） */}
+      <Later id="hs-sr" />
 
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">

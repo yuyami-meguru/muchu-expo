@@ -61,6 +61,11 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   tower: { sprite: "tower", color: "#f7d03a" },
   anime: { sprite: "flip", color: "#e2453c" },
   nazo: { sprite: "nazo", color: "#8e7cf0" },
+  // v0.47.0
+  oto: { sprite: "bell", color: "#f7d03a" },
+  pinball: { sprite: "pinball", color: "#e2453c" },
+  meiro: { sprite: "maze", color: "#5fbe85" },
+  shiritori: { sprite: "shiri", color: "#ee82b4" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */
