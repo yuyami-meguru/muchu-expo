@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee", "kamishibai", "glass"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -60,6 +60,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   { id: "aburidashi", name: "あぶりだし", hint: "あたためると、白紙に うかぶ 絵", color: "#c76a12", extra: true },
   { id: "kagee", name: "かげえ", hint: "白紙の しょうじに、しろの かげえ", color: "#3b3f4f", extra: true },
   { id: "jigsaw", name: "ジグソー", hint: "白紙が 8\u00a0色の パズルに。しろが カチッ", color: "#f39a2b", extra: true },
+  // v0.48.0（2026-12-07 ユーザー「思いっきりすぐできるよ」＝18 周目）。ひとことは作り終えてから見直す
+  { id: "kamishibai", name: "かみしばい", hint: "白紙の かみしばい。ぬくと、おはなしが はじまる", color: "#c99a52", extra: true },
+  { id: "glass", name: "ステンドグラス", hint: "白紙の 線に 光が さして、8\u00a0色の まどに", color: "#3b5cc4", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */

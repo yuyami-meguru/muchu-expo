@@ -26,6 +26,8 @@ const NEW_UNTIL = "2026-12-20";
 const NEW46 = "2026-12-22";
 /** v0.47.0 の 4 つ */
 const NEW47 = "2026-12-22";
+/** v0.48.0 の 6 つ（クレープやさん・けんだま・紙ひこうき・白紙ごま・せんろ・かるた） */
+const NEW48 = "2026-12-24";
 /** v0.45.0：しぼりこみ（遊びが 30 をこえたので。はじめは ぜんぶ） */
 const CATS: { id: Cat | "all"; name: string }[] = [
   { id: "all", name: "ぜんぶ" },
@@ -51,6 +53,7 @@ const ITEMS: Item[] = [
   { href: "#hs-kc-h", sprite: "hat", label: ["しろの", "おきがえ"], color: "#ee82b4", cat: "shiro" },
   { href: "#hs-ro-h", sprite: "house", label: ["しろの", "おへや"], color: "#f39a2b", cat: "shiro" },
   { href: "#hs-od-h", sprite: "postcard", label: ["しろの", "おでかけ"], color: "#5fbe85", cat: "shiro", fresh: true },
+  { href: "#hs-cr-h", sprite: "crepe", label: ["クレープ", "やさん"], color: "#ee82b4", cat: "shiro", fresh: NEW48 },
   { href: "#hs-fs-h", sprite: "fish", label: ["しろの", "つりぼり"], color: "#7fd0f5", cat: "shiro", fresh: NEW46 },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c", cat: "sound" },
   { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5", cat: "shiro" },
@@ -62,14 +65,17 @@ const ITEMS: Item[] = [
   { href: "#hs-sm-h", sprite: "sumo", label: ["紙ずもう"], color: "#e2453c", cat: "move" },
   { href: "#hs-dr-h", sprite: "daruma", label: ["だるま", "さんが", "ころんだ"], color: "#e2453c", cat: "move" },
   { href: "#hs-ah-h", sprite: "hand", label: ["あっち", "むいて", "ホイ"], color: "#3b5cc4", cat: "move" },
+  { href: "#hs-kd-h", sprite: "kendama", label: ["紙", "けんだま"], color: "#e2453c", cat: "move", fresh: NEW48 },
   { href: "#hs-pg-h", sprite: "golf", label: ["紙だま", "ゴルフ"], color: "#5fbe85", cat: "move", fresh: true },
   { href: "#hs-tw-h", sprite: "tower", label: ["紙つみ", "タワー"], color: "#f7d03a", cat: "move", fresh: NEW46 },
   { href: "#hs-pb-h", sprite: "pinball", label: ["白紙", "ピンボール"], color: "#e2453c", cat: "move", fresh: NEW47 },
+  { href: "#hs-hk-h", sprite: "plane", label: ["とべ！", "紙ひこうき"], color: "#7fd0f5", cat: "move", fresh: NEW48 },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b", cat: "make" },
   { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4", cat: "make" },
   { href: "#hs-fk-h", sprite: "fuku", label: ["ふくわらい"], color: "#f39a2b", cat: "make" },
   { href: "#hs-kr-h", sprite: "kirie", label: ["白紙", "きりえ"], color: "#7fd0f5", cat: "make" },
   { href: "#hs-pp-h", sprite: "flip", label: ["パラパラ", "工房"], color: "#e2453c", cat: "make", fresh: NEW46 },
+  { href: "#hs-gm-h", sprite: "koma", label: ["白紙ごま"], color: "#8e7cf0", cat: "make", fresh: NEW48 },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a", cat: "else" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5", cat: "else" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85", cat: "think" },
@@ -77,11 +83,13 @@ const ITEMS: Item[] = [
   { href: "#hs-mc-h", sprite: "loupe", label: ["まちがい", "さがし"], color: "#3b5cc4", cat: "think" },
   { href: "#hs-lg-h", sprite: "logic", label: ["白紙", "ロジック"], color: "#f39a2b", cat: "think", fresh: true },
   { href: "#hs-mz-h", sprite: "maze", label: ["白紙", "めいろ"], color: "#5fbe85", cat: "think", fresh: NEW47 },
+  { href: "#hs-sn-h", sprite: "train", label: ["白紙", "せんろ"], color: "#3b5cc4", cat: "think", fresh: NEW48 },
   { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a", cat: "think" },
   { href: "#hs-sg-h", sprite: "dice", label: ["夢中万博", "すごろく"], color: "#5fbe85", cat: "think" },
   { href: "#hs-rv-h", sprite: "discs", label: ["白紙", "リバーシ"], color: "#5fbe85", cat: "think" },
   { href: "#hs-nz-h", sprite: "nazo", label: ["しろの", "なぞとき"], color: "#8e7cf0", cat: "think", fresh: NEW46 },
   { href: "#hs-sr-h", sprite: "shiri", label: ["しろと", "しりとり"], color: "#ee82b4", cat: "think", fresh: NEW47 },
+  { href: "#hs-kt-h", sprite: "karuta", label: ["しろと", "かるた"], color: "#f39a2b", cat: "think", fresh: NEW48 },
   { href: "#hs-bc-h", sprite: "mic", label: ["ひみつの", "放送局"], color: "#e2453c", cat: "sound" },
   { href: "#hs-tc-h", sprite: "hourglass", label: ["タイム", "カプセル"], color: "#8e7cf0", cat: "else" },
   { href: "#hs-gd-h", sprite: "sprout", label: ["しろの", "花だん"], color: "#ee82b4", cat: "shiro" },

@@ -15,13 +15,15 @@
  *   入る所がないときは出さない）。雪・花びら・紙ふぶき・星・雲は、字の下の層（押せない）
  * サーバーは見る人の時刻を知らないので、サーバーでは何も描かない（画面が動き出してから決める。1 分ごとに見直す）
  * 手元（next dev）だけ：?hsSky=2026-12-24T21:00 のように、時刻を変えて見られる（撮って確かめるため）
+ * v0.48.0（2026-12-07 ユーザー「思いっきりすぐできるよ」＝18 周目）：本当の満月の夜（月の満ち欠けを計算。前後 1 日くらい）は、
+ *   お月さまが はじめから満月（うさぎつき）で、知らせ「こんやは まんげつ！」と、かくれたひみつ「まんげつの よる」（mangetsu）
  */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { Pixels } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
 import { DYES } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
-import { getSaved, primeAudio, track, unlock } from "./secret-store";
+import { emit, getSaved, primeAudio, track, unlock } from "./secret-store";
 import "../secret-sky.css";
 
 /* ───── ドット絵（1 文字 = 1 マス。色の文字は components/pixel/sprites.tsx の PAL） ───── */
@@ -230,7 +232,19 @@ type Scene = {
   hatsuhi: boolean;
   /** クリスマス（12/24・25）の夜は、サンタのそりが飛ぶ */
   santa: boolean;
+  /** v0.48.0：本当の満月の夜（はじめから満月で、うさぎも乗っている。かくれたひみつ「まんげつの よる」） */
+  full: boolean;
 };
+
+/** 月の満ち欠け（0 新月 … 0.5 満月 … 1 新月）。2000-01-06 18:14（世界時）の新月から、平均の長さ（29.53 日）で数える。ずれは半日くらい */
+const SYNODIC_DAYS = 29.530588853;
+const NEW_MOON_2000 = Date.UTC(2000, 0, 6, 18, 14);
+export function moonPhase(d: Date): number {
+  const days = (d.getTime() - NEW_MOON_2000) / 86_400_000;
+  return (((days / SYNODIC_DAYS) % 1) + 1) % 1;
+}
+/** その時刻に、お月さまの光って見える割合（0〜1）。0.985 より大きいと「まんげつ」（満月の前後 1 日くらい） */
+export const moonLit = (d: Date) => (1 - Math.cos(2 * Math.PI * moonPhase(d))) / 2;
 
 /** その時刻の空（端末の時計の、その土地の時刻で） */
 function sceneOf(d: Date): Scene {
@@ -250,6 +264,7 @@ function sceneOf(d: Date): Scene {
     years: m === 11 && day >= 27 && day <= 29 && d.getFullYear() >= 2027 ? d.getFullYear() - 2026 : 0,
     hatsuhi: m === 1 && day === 1 && time === "day",
     santa: m === 12 && (day === 24 || day === 25) && time === "night",
+    full: time === "night" && moonLit(d) >= 0.985,
   };
 }
 
@@ -488,8 +503,8 @@ function Sky({ scene }: { scene: Scene }) {
   const front = useRef<HTMLDivElement>(null);
   /** 押した回数 */
   const [acts, setActs] = useState<Partial<Record<ItemId | "burst", number>>>({});
-  /** お月さまの形（0 三日月・1 半月・2 満月） */
-  const [moon, setMoon] = useState(0);
+  /** お月さまの形（0 三日月・1 半月・2 満月）。本当の満月の夜は、はじめから満月 */
+  const [moon, setMoon] = useState(scene.full ? 2 : 0);
   /** マフラーの色（8 色の何番目） */
   const [scarf, setScarf] = useState(0);
   /** サングラスをかけた回数 */
@@ -497,10 +512,20 @@ function Sky({ scene }: { scene: Scene }) {
   const sunTaps = useRef({ n: 0, t: -1e9 });
   const song = useRef(0);
   // 続けて速く押しても、1 つずつ進むように（形・色の番号は、押した中でも持っておく）
-  const moonNo = useRef(0);
+  const moonNo = useRef(scene.full ? 2 : 0);
   const scarfNo = useRef(0);
   const { time } = scene;
   const eve = time === "eve";
+
+  // v0.48.0：本当の満月の夜は、知らせと、かくれたひみつ「まんげつの よる」（この空が出たとき 1 回）
+  useEffect(() => {
+    if (!scene.full) return;
+    const t = window.setTimeout(() => {
+      emit({ type: "toast", title: "こんやは まんげつ！", sub: "空の お月さまに、うさぎが のっているよ", color: "#f7d03a" });
+      unlock("mangetsu");
+    }, 1500);
+    return () => window.clearTimeout(t);
+  }, [scene.full]);
 
   // 置き場所を決める（はじめ・画面や字の大きさが変わったとき・字の形が読みこめたとき）。描く前に決めるので、飾りは跳ばない
   useLayoutEffect(() => {
