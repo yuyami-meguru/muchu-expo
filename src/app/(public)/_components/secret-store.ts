@@ -294,7 +294,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -318,6 +318,8 @@ const V45_FROM = "2026-12-05";
 const V46_FROM = "2026-12-07";
 /** v0.47.0 で足したおねがい（ドレミ あてっこ・白紙ピンボール・白紙めいろ・しろと しりとり）は、12/8 から */
 const V47_FROM = "2026-12-08";
+/** v0.48.0 で足したおねがい（クレープやさん・紙けんだま・紙ひこうき・白紙ごま・白紙せんろ・しろと かるた）は、12/10 から */
+const V48_FROM = "2026-12-10";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -373,6 +375,13 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "pinball", need: 1, text: "白紙ピンボールを 1\u00a0回 あそぶ", href: "#hs-pb-h", from: V47_FROM },
   { kind: "meiro", need: 1, text: "白紙めいろを 1\u00a0つ ゴールまで", href: "#hs-mz-h", from: V47_FROM },
   { kind: "shiritori", need: 1, text: "しろと しりとりを 5\u00a0回 つづける", href: "#hs-sr-h", from: V47_FROM },
+  // v0.48.0（2026-12-07 ユーザー「思いっきりすぐできるよ」＝18 周目）
+  { kind: "crepe", need: 1, text: "しろの クレープやさんで 3\u00a0こ わたす", href: "#hs-cr-h", from: V48_FROM },
+  { kind: "kendama", need: 1, text: "紙けんだまで わざを 1\u00a0つ きめる", href: "#hs-kd-h", from: V48_FROM },
+  { kind: "hikouki", need: 1, text: "紙ひこうきを 1\u00a0回 とばす", href: "#hs-hk-h", from: V48_FROM },
+  { kind: "koma", need: 1, text: "白紙ごまに 色を ぬって まわす", href: "#hs-gm-h", from: V48_FROM },
+  { kind: "senro", need: 1, text: "白紙せんろを 1\u00a0つ クリア", href: "#hs-sn-h", from: V48_FROM },
+  { kind: "karuta", need: 1, text: "しろと かるたを 1\u00a0回 あそぶ", href: "#hs-kt-h", from: V48_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -396,6 +405,8 @@ const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V46_FROM, salt: "#268154" },
   // v0.47.0：12/8 から。4 つの新しい章（あてっこ・ピンボール・めいろ・しりとり）も入れて選び直し（.work/v045/salt47.mjs）
   { from: V47_FROM, salt: "#270049" },
+  // v0.48.0：12/10 から。6 つの新しい章（クレープ・けんだま・紙ひこうき・白紙ごま・せんろ・かるた）も入れて選び直し（.work/v045/salt48.mjs）
+  { from: V48_FROM, salt: "#159971" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";

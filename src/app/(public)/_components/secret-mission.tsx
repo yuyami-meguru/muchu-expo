@@ -66,6 +66,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   pinball: { sprite: "pinball", color: "#e2453c" },
   meiro: { sprite: "maze", color: "#5fbe85" },
   shiritori: { sprite: "shiri", color: "#ee82b4" },
+  // v0.48.0
+  crepe: { sprite: "crepe", color: "#ee82b4" },
+  kendama: { sprite: "kendama", color: "#e2453c" },
+  hikouki: { sprite: "plane", color: "#7fd0f5" },
+  koma: { sprite: "koma", color: "#8e7cf0" },
+  senro: { sprite: "train", color: "#3b5cc4" },
+  karuta: { sprite: "karuta", color: "#f39a2b" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */

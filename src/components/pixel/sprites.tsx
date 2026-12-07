@@ -751,6 +751,102 @@ const SHIRI: Rows = [
   "......kkkkkkk",
 ];
 
+/** v0.48.0：しろの クレープやさん（クレープ） */
+const CREPE: Rows = [
+  "....kkkkk....",
+  "...kwwrrwk...",
+  "..kwwrrrrwk..",
+  ".kwwwrrwwhwk.",
+  ".khwwwwwhwwk.",
+  ".kkkkkkkkkkk.",
+  "..ktttttttk..",
+  "..kTtttttTk..",
+  "...kttTttk...",
+  "...kTtttTk...",
+  "....kttTk....",
+  ".....ktk.....",
+  "......k......",
+];
+
+/** v0.48.0：紙けんだま（玉と けん） */
+const KENDAMA: Rows = [
+  "....kkkkk....",
+  "...krrrrrk...",
+  "..krwwrrrrk..",
+  "..krwrrrrrk..",
+  "..krrrrrrrk..",
+  "...krrrrrk...",
+  "....kkkkk....",
+  "kk...ktk...kk",
+  "ktkkkktkkkktk",
+  "ktttttttttttk",
+  "kkkkkktkkkkkk",
+  ".....ktk.....",
+  ".....kkk.....",
+];
+
+/** v0.48.0：とべ！紙ひこうき（紙ひこうき） */
+const PLANE: Rows = [
+  "............k",
+  "..........kkk",
+  "........kkwwk",
+  "......kkwwwk.",
+  "....kkwwwwwk.",
+  "..kkwwwwwlk..",
+  "kkwwwwwwllk..",
+  ".kkkkwwlllk..",
+  ".....kwllk...",
+  "......klk....",
+  "......kk.....",
+  ".......k.....",
+  ".............",
+];
+
+/** v0.48.0：白紙ごま（8 色の こま） */
+const KOMA: Rows = [
+  "......k......",
+  "......k......",
+  "..kkkkkkkkk..",
+  ".kroygsbphrk.",
+  "kkkkkkkkkkkkk",
+  ".kwwwwwwwwwk.",
+  "..kwwwwwwwk..",
+  "...kwwwwwk...",
+  "....kwwwk....",
+  ".....kwk.....",
+  "......k......",
+];
+
+/** v0.48.0：白紙せんろ（でんしゃ） */
+const TRAIN: Rows = [
+  ".kkk...kkkkk.",
+  ".kdk...kbbbk.",
+  "kkkkkkkkbbbk.",
+  "krrrrrrkwwwk.",
+  "krrrrrrkwwwk.",
+  "kkkkkkkkkkkkk",
+  ".kmk.kmk.kmk.",
+  "..k...k...k..",
+  "kkkkkkkkkkkkk",
+  ".t..t..t..t..",
+];
+
+/** v0.48.0：しろと かるた（かるたの ふだ） */
+const KARUTA: Rows = [
+  "....kkkkkkkk.",
+  "....khhhhhhk.",
+  "kkkkkkkkhhhk.",
+  "kwwwwwwkhhhk.",
+  "kwkkkkwkhhhk.",
+  "kwkrrkwkhhhk.",
+  "kwkrrkwkhhhk.",
+  "kwkkkkwkkkkk.",
+  "kwwwwwwk.....",
+  "kwwkkwwk.....",
+  "kwwwwwwk.....",
+  "kkkkkkkk.....",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -795,6 +891,12 @@ export const SPRITES = {
   pinball: PINBALL,
   maze: MAZE,
   shiri: SHIRI,
+  crepe: CREPE,
+  kendama: KENDAMA,
+  plane: PLANE,
+  koma: KOMA,
+  train: TRAIN,
+  karuta: KARUTA,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

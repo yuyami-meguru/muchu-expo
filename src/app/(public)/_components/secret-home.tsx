@@ -21,6 +21,7 @@ import { SecretStage } from "./secret-opening";
 import { Bandanas, SecretTop } from "./secret-parts";
 import { SecretRusuban } from "./secret-rusuban";
 import { SecretShikake } from "./secret-shikake";
+import { SecretShikake48 } from "./secret-shikake48";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
@@ -83,6 +84,8 @@ export function SecretHome({
       <SecretYurayura />
       {/* v0.45.0：コピーしろ・くるん・でんぱが ない！・ページの下の しろ（かくれたしかけ。ふだんは何も出さない） */}
       <SecretShikake />
+      {/* v0.48.0：ふたごの しろ・ひとやすみ（かくれたしかけ。ふだんは何も出さない。満月は secret-sky.tsx） */}
+      <SecretShikake48 />
       <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
@@ -151,6 +154,9 @@ export function SecretHome({
       {/* v0.45.0：しろのおでかけ（おべんとうを持って おでかけ。しばらくすると、絵はがきを持って帰ってくる） */}
       <Later id="hs-od" />
 
+      {/* v0.48.0：しろの クレープやさん（お客さんの ちゅうもんどおりに、クレープを つくる） */}
+      <Later id="hs-cr" />
+
       {/* v0.46.0：しろのつりぼり（紙の さかなを つる。8 色の さかなの ずかん） */}
       <Later id="hs-fs" />
 
@@ -204,6 +210,9 @@ export function SecretHome({
       {/* v0.43.0：あっちむいてホイ（じゃんけんのあと、指さす方を向かないように） */}
       <Later id="hs-ah" />
 
+      {/* v0.48.0：紙けんだま（ふって のせる。8 つの わざ） */}
+      <Later id="hs-kd" />
+
       {/* v0.45.0：紙だまゴルフ（くしゃっと丸めた紙の玉で、9 ホール） */}
       <Later id="hs-pg" />
 
@@ -212,6 +221,9 @@ export function SecretHome({
 
       {/* v0.47.0：白紙ピンボール（紙の玉をはじいて、8 色のバンパー） */}
       <Later id="hs-pb" />
+
+      {/* v0.48.0：とべ！紙ひこうき（なげて、風にのって、8 色の わを くぐる） */}
+      <Later id="hs-hk" />
 
       {/* v0.32.0：白紙のキャンバス（押すと絵の具が落ちてにじむ）・夢中いろみくじ */}
       <Later id="hs-paint" />
@@ -224,6 +236,9 @@ export function SecretHome({
 
       {/* v0.46.0：パラパラ工房（1 まいずつ絵をかいて、うごくアニメに） */}
       <Later id="hs-pp" />
+
+      {/* v0.48.0：白紙ごま（色を ぬって まわす。まわすと 色が まざって 見える） */}
+      <Later id="hs-gm" />
       <Later id="hs-mk" />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
@@ -244,6 +259,9 @@ export function SecretHome({
       {/* v0.47.0：白紙めいろ（しろを出口まで。8 色のしずく） */}
       <Later id="hs-mz" />
 
+      {/* v0.48.0：白紙せんろ（せんろを まわして つなぎ、でんしゃを えきまで） */}
+      <Later id="hs-sn" />
+
       {/* v0.41.0：夢中万博クイズ（あの日のことを、サイトに載っていることから） */}
       <Later id="hs-qz" />
 
@@ -258,6 +276,9 @@ export function SecretHome({
 
       {/* v0.47.0：しろと しりとり（絵の札で） */}
       <Later id="hs-sr" />
+
+      {/* v0.48.0：しろと かるた（しろが よむ ふだを、しろより はやく とる） */}
+      <Later id="hs-kt" />
 
       {/* あの日のきろく */}
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
