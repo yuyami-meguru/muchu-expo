@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { Sprite, type SpriteName } from "@/components/pixel/sprites";
 import { SECRET_TOTAL } from "./secret-found";
-import { goTo } from "./secret-later-core";
+import { autoScrolling, goTo } from "./secret-later-core";
 import { useDay } from "./secret-day";
 import { playNote } from "./secret-sound";
 import { emit, foundCount, getSaved, primeAudio, unlock, useSaved } from "./secret-store";
@@ -273,8 +273,15 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
       if (Math.abs(dy) < 8) return;
       lastY = y;
       if (dy < 0 && below) {
-        // v0.46.0：出る所の下に、遊びのボタンや絵（押せる物）があれば出さない（小さいスマホで［おとす］などに かぶらないように）
-        if (covers()) return;
+        // v0.49.0：段取りが自分で動かしたとき（メニューから飛んだあとの位置合わせなど）は、人が上へ動かしたのではないので出さない
+        if (autoScrolling()) return;
+        // v0.46.0：出る所の下に、遊びのボタンや絵（押せる物）があれば出さない（小さいスマホで［おとす］などに かぶらないように）。
+        // v0.49.0：出ている途中で、押せる物が下に来たときも消す
+        if (covers()) {
+          window.clearTimeout(hideT);
+          setFab(false);
+          return;
+        }
         setFab(true);
         hideLater();
       } else if (dy > 0) {
