@@ -60,6 +60,8 @@ let lastScroll = -1e9;
 let lastInput = -1e9;
 /** 画面を動かしそうな操作（ホイール・指・キー）をした時刻 */
 let lastAct = -1e9;
+/** v0.49.0：段取りが自分で画面を動かした時刻（遊び場のメニューの［メニュー］が、人の動きとまちがえないように） */
+let lastAuto = -1e9;
 /** 手が空いたときの組み立てを始めてよい時刻 */
 let idleFrom = Infinity;
 
@@ -181,7 +183,10 @@ const keyOf = (el: Element) => el.getAttribute("aria-labelledby") ?? el;
 
 /** 画面を動かす（動かしている最中は、小さなずれは合わせない＝iPhone の、はじいたあとの動きを止めないように） */
 function shift(d: number) {
-  if (Math.abs(d) >= (stamp() - lastScroll < 120 ? 24 : 0.5)) window.scrollBy({ top: d, behavior: "auto" });
+  if (Math.abs(d) >= (stamp() - lastScroll < 120 ? 24 : 0.5)) {
+    lastAuto = stamp();
+    window.scrollBy({ top: d, behavior: "auto" });
+  }
 }
 /** 高さが変わった（描く前に呼ばれる）：画面の上へ通りすぎた章の、増えた・減った分だけ動かす（見えている章は、上のはしを動かさない） */
 function onSizes(es: ResizeObserverEntry[]) {
@@ -373,7 +378,10 @@ function place() {
       const sec = document.getElementById(h)?.closest("section");
       if (!mine || !sec) return;
       const d = sec.getBoundingClientRect().top - off;
-      if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: "auto" });
+      if (Math.abs(d) > 2) {
+        lastAuto = stamp();
+        window.scrollBy({ top: d, behavior: "auto" });
+      }
     };
     const go = () => {
       back();
@@ -514,6 +522,7 @@ export function openSection(id: string): Promise<void> {
 
 /** 章の見出しへ動かして、読み上げ・キーボードの人のために、そこへ移る（見出しは押せるものではないので、tabindex を一時的に） */
 function scrollToEl(el: HTMLElement, instant = false) {
+  lastAuto = stamp();
   el.scrollIntoView({ behavior: instant || reduced() ? "auto" : "smooth", block: "start" });
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
@@ -546,6 +555,11 @@ function whenStill(cb: (ok: boolean) => void) {
   window.setTimeout(tick, 120);
 }
 
+/** v0.49.0：人ではなく段取りが画面を動かしている最中か（飛んでいる途中と、自分で動かした直後の 1.2 秒） */
+export function autoScrolling(): boolean {
+  return jumping > 0 || stamp() - lastAuto < 1200;
+}
+
 /**
  * 見出し（id）の所まで動かす（アドレスに # を足さない）。遊び場のメニュー・きょうのおねがい・オルゴールと夢中リズムの行き来・みくじの［この色で描く］。
  * 行き先の章は、すぐに組み立てる。通りすぎる章は、止まってから
@@ -564,7 +578,10 @@ export function goTo(hid: string, instant = false) {
     const want = parseFloat(getComputedStyle(h).scrollMarginTop) + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
     const off = h.getBoundingClientRect().top - want;
     const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
-    if (Math.abs(off) > 4 && !(atEnd && off > 0)) h.scrollIntoView({ behavior: "auto", block: "start" });
+    if (Math.abs(off) > 4 && !(atEnd && off > 0)) {
+      lastAuto = stamp();
+      h.scrollIntoView({ behavior: "auto", block: "start" });
+    }
   };
   whenStill((mine) => {
     jumping = Math.max(0, jumping - 1);
