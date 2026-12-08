@@ -111,6 +111,16 @@ export const SECRETS = [
   { id: "mangetsu", name: "まんげつの よる", hint: "まんまるの お月さまの 夜に 来ると…？", hidden: true },
   { id: "futago", name: "ふたごの しろ", hint: "このページを、もう 1\u00a0つ ひらくと…？", hidden: true },
   { id: "yasumi", name: "ひとやすみ", hint: "このページで、ながい あいだ あそんでいると…？", hidden: true },
+  // v0.49.0（2026-12-08 ユーザー「19 周目も足す」）：白紙だこ・はねつき・おはじき・おせちの じゅうばこ・タングラム・ねんがじょう
+  { id: "tako", name: "くもの うえの たこ", hint: "白紙だこを、くもの うえまで あげる" },
+  { id: "hane", name: "はねつき名人", hint: "しろと はねつきで、30\u00a0回 つづける" },
+  { id: "ohajiki", name: "おはじき名人", hint: "しろと おはじきで、「つよい」しろに かつ" },
+  { id: "osechi", name: "おせち名人", hint: "おせちの じゅうばこを、さいごまで つめる" },
+  { id: "tangram", name: "かたちの たつじん", hint: "白紙タングラムの、さいごの かたちまで" },
+  { id: "nenga", name: "ねんがじょう できた！", hint: "しろの ねんがじょうを、画像で 保存する" },
+  // v0.49.0：かくれたしかけ 2 つ（メニューは secret-menu.tsx、3 回めは secret-shikake49.tsx）
+  { id: "menuwave", name: "メニューの なみ", hint: "メニューの しぼりこみを、ひだりから じゅんばんに ぜんぶ おすと…？", hidden: true },
+  { id: "sankai", name: "きょう 3\u00a0回め", hint: "おなじ 日に、なんども 来ると…？", hidden: true },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
