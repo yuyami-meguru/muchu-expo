@@ -6,7 +6,7 @@ import { SECRET_TOTAL } from "./secret-found";
 import { goTo } from "./secret-later-core";
 import { useDay } from "./secret-day";
 import { playNote } from "./secret-sound";
-import { foundCount, getSaved, primeAudio, useSaved } from "./secret-store";
+import { emit, foundCount, getSaved, primeAudio, unlock, useSaved } from "./secret-store";
 
 /*
  * 遊び場のメニュー（v0.34.0）。ひみつのホームの遊びが多くなったので、表紙のすぐ下に、それぞれの所へ飛べるボタンを並べる。
@@ -15,6 +15,9 @@ import { foundCount, getSaved, primeAudio, useSaved } from "./secret-store";
  * 遊んでいるあいだ（画面を動かさない）は出ない（夢中リズムなどのボタンにかぶらないように）
  * v0.45.0（2026-12-03 ユーザー「15 周目も足す」）：遊びが 30 をこえたので、しぼりこみ（しろ・うごく・考える…）と、［まよったら おまかせ］
  * （遊びが くるくる変わって、1 つに決まると、そこへ飛ぶ。しぼりこみの中から。最近 決まった 4 つは出ない）
+ * v0.49.0（2026-12-08 ユーザー「19 周目も足す」）：かくれたしかけ「メニューの なみ」（menuwave。hidden）。しぼりこみを、ひだりから じゅんばんに
+ * （しろ → うごく → 考える → つくる → 音 → そのほか）20 秒の あいだに ぜんぶ おすと、しぼりこみが「ぜんぶ」にもどって、メニューの遊びが 8 色の なみに。
+ * 動きを減らす設定の人には、知らせと、ひみつだけ。手元（next dev）だけ：window.__muchuMenuWave()
  */
 // label は折り返してよい所で区切ってある（「ドット絵あわ｜せ」のように切れないように）
 type Cat = "shiro" | "move" | "think" | "make" | "sound" | "else";
@@ -28,6 +31,8 @@ const NEW46 = "2026-12-22";
 const NEW47 = "2026-12-22";
 /** v0.48.0 の 6 つ（クレープやさん・けんだま・紙ひこうき・白紙ごま・せんろ・かるた） */
 const NEW48 = "2026-12-24";
+/** v0.49.0 の 6 つ（白紙だこ・はねつき・おはじき・おせちの じゅうばこ・タングラム・ねんがじょう） */
+const NEW49 = "2026-12-26";
 /** v0.45.0：しぼりこみ（遊びが 30 をこえたので。はじめは ぜんぶ） */
 const CATS: { id: Cat | "all"; name: string }[] = [
   { id: "all", name: "ぜんぶ" },
@@ -63,15 +68,19 @@ const ITEMS: Item[] = [
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85", cat: "move" },
   { href: "#hs-mg-h", sprite: "watch", label: ["5\u00a0びょう", "チャレンジ"], color: "#f39a2b", cat: "move" },
   { href: "#hs-sm-h", sprite: "sumo", label: ["紙ずもう"], color: "#e2453c", cat: "move" },
+  { href: "#hs-oh-h", sprite: "ohajiki", label: ["しろと", "おはじき"], color: "#7fd0f5", cat: "move", fresh: NEW49 },
   { href: "#hs-dr-h", sprite: "daruma", label: ["だるま", "さんが", "ころんだ"], color: "#e2453c", cat: "move" },
   { href: "#hs-ah-h", sprite: "hand", label: ["あっち", "むいて", "ホイ"], color: "#3b5cc4", cat: "move" },
   { href: "#hs-kd-h", sprite: "kendama", label: ["紙", "けんだま"], color: "#e2453c", cat: "move", fresh: NEW48 },
+  { href: "#hs-hn-h", sprite: "hane", label: ["しろと", "はねつき"], color: "#f39a2b", cat: "move", fresh: NEW49 },
   { href: "#hs-pg-h", sprite: "golf", label: ["紙だま", "ゴルフ"], color: "#5fbe85", cat: "move", fresh: true },
   { href: "#hs-tw-h", sprite: "tower", label: ["紙つみ", "タワー"], color: "#f7d03a", cat: "move", fresh: NEW46 },
   { href: "#hs-pb-h", sprite: "pinball", label: ["白紙", "ピンボール"], color: "#e2453c", cat: "move", fresh: NEW47 },
   { href: "#hs-hk-h", sprite: "plane", label: ["とべ！", "紙ひこうき"], color: "#7fd0f5", cat: "move", fresh: NEW48 },
+  { href: "#hs-tk-h", sprite: "tako", label: ["白紙だこ"], color: "#e2453c", cat: "move", fresh: NEW49 },
   { href: "#hs-paint-h", sprite: "paint", label: ["キャンバス"], color: "#f39a2b", cat: "make" },
   { href: "#hs-fr-h", sprite: "camera", label: ["フォト", "フレーム"], color: "#ee82b4", cat: "make" },
+  { href: "#hs-ng-h", sprite: "nenga", label: ["しろの", "ねんがじょう"], color: "#ee82b4", cat: "make", fresh: NEW49 },
   { href: "#hs-fk-h", sprite: "fuku", label: ["ふくわらい"], color: "#f39a2b", cat: "make" },
   { href: "#hs-kr-h", sprite: "kirie", label: ["白紙", "きりえ"], color: "#7fd0f5", cat: "make" },
   { href: "#hs-pp-h", sprite: "flip", label: ["パラパラ", "工房"], color: "#e2453c", cat: "make", fresh: NEW46 },
@@ -82,8 +91,10 @@ const ITEMS: Item[] = [
   { href: "#hs-ks-h", sprite: "kasane", label: ["いろ", "かさね"], color: "#ee82b4", cat: "think", fresh: true },
   { href: "#hs-mc-h", sprite: "loupe", label: ["まちがい", "さがし"], color: "#3b5cc4", cat: "think" },
   { href: "#hs-lg-h", sprite: "logic", label: ["白紙", "ロジック"], color: "#f39a2b", cat: "think", fresh: true },
+  { href: "#hs-tn-h", sprite: "tangram", label: ["白紙", "タングラム"], color: "#5fbe85", cat: "think", fresh: NEW49 },
   { href: "#hs-mz-h", sprite: "maze", label: ["白紙", "めいろ"], color: "#5fbe85", cat: "think", fresh: NEW47 },
   { href: "#hs-sn-h", sprite: "train", label: ["白紙", "せんろ"], color: "#3b5cc4", cat: "think", fresh: NEW48 },
+  { href: "#hs-os-h", sprite: "jubako", label: ["おせちの", "じゅうばこ"], color: "#f7d03a", cat: "think", fresh: NEW49 },
   { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a", cat: "think" },
   { href: "#hs-sg-h", sprite: "dice", label: ["夢中万博", "すごろく"], color: "#5fbe85", cat: "think" },
   { href: "#hs-rv-h", sprite: "discs", label: ["白紙", "リバーシ"], color: "#5fbe85", cat: "think" },
@@ -96,7 +107,7 @@ const ITEMS: Item[] = [
   { href: "#hs-nb-h", sprite: "trophy", label: ["ひみつの", "ノート"], color: "#8e7cf0", cat: "else" },
 ];
 /** 12 月のあいだだけ、いちばん前に出す（v0.38.0） */
-const ADVENT_ITEM: Item = { href: "#hs-ad-h", sprite: "tree", label: ["12 月の", "まど"], color: "#5fbe85", cat: "else" };
+const ADVENT_ITEM: Item = { href: "#hs-ad-h", sprite: "tree", label: ["12\u00a0月の", "まど"], color: "#5fbe85", cat: "else" };
 
 /**
  * その所までなめらかに動かす（アドレスに # を足さない）。v0.35.0 の見直し：素の # のリンクだと、そのあと別のページへ行って
@@ -119,10 +130,19 @@ const WIN_MS = 1100;
 const RECENT = 4;
 const randInt = (n: number) => Math.floor(Math.random() * n);
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stamp = () => performance.now();
+/** v0.49.0：メニューの なみ（しぼりこみを この順に） */
+const WAVE_ORDER: readonly Cat[] = ["shiro", "move", "think", "make", "sound", "else"];
+const WAVE_WITHIN_MS = 20_000;
+const WAVE_MS = 2600;
 
 export function SecretMenu({ advent = false }: { advent?: boolean }) {
   const items = advent ? [ADVENT_ITEM, ...ITEMS] : ITEMS;
   const [cat, setCat] = useState<Cat | "all">("all");
+  /** v0.49.0：メニューの なみ（押した しぼりこみの順と時刻・なみの番号） */
+  const presses = useRef<{ id: Cat | "all"; t: number }[]>([]);
+  const [wave, setWave] = useState(0);
+  const waveT = useRef(0);
   const shown = cat === "all" ? items : items.filter((x) => x.cat === cat);
   /** おまかせ：いま光っている遊びと、決まったか */
   const [spin, setSpin] = useState<{ item: Item; won: boolean } | null>(null);
@@ -171,6 +191,40 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
     }
     spinT.current.push(window.setTimeout(win, t));
   };
+  // v0.49.0：メニューの なみ
+  const startWave = () => {
+    setCat("all");
+    emit({ type: "toast", title: "メニューが なみうった！", sub: "しぼりこみを ぜんぶ、じゅんばんに おしました", color: "#7fd0f5" });
+    unlock("menuwave");
+    if (getSaved().sound) [0, 2, 4, 5, 7, 9, 11, 12].forEach((n, i) => playNote({ n, kind: "bell", v: 0.3 }, undefined, undefined, i * 0.09));
+    if (reduced()) return;
+    setWave((w) => w + 1);
+    window.clearTimeout(waveT.current);
+    waveT.current = window.setTimeout(() => setWave(0), WAVE_MS);
+  };
+  const pickCat = (id: Cat | "all") => {
+    setCat(id);
+    const now = stamp();
+    const list = [...presses.current, { id, t: now }].slice(-WAVE_ORDER.length);
+    presses.current = list;
+    if (list.length === WAVE_ORDER.length && list.every((p, i) => p.id === WAVE_ORDER[i]) && now - list[0].t <= WAVE_WITHIN_MS) {
+      presses.current = [];
+      startWave();
+    }
+  };
+  useEffect(() => {
+    const t = waveT;
+    return () => window.clearTimeout(t.current);
+  }, []);
+  // 手元（next dev）だけ：すぐに なみを起こす口（毎回の描画で、いまの startWave に付け直す）
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const w = window as unknown as { __muchuMenuWave?: () => void };
+    w.__muchuMenuWave = startWave;
+    return () => {
+      delete w.__muchuMenuWave;
+    };
+  });
   const saved = useSaved();
   const day = useDay();
   const n = foundCount(saved);
@@ -258,7 +312,7 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
           </div>
           <div className="hs-menu-cats" role="group" aria-label="遊びの しぼりこみ">
             {CATS.map((c) => (
-              <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+              <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => pickCat(c.id)}>
                 {c.name}
               </button>
             ))}
@@ -275,13 +329,13 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
           <p className="sr-only" role="status">
             {spin?.won ? `${spin.item.label.join("")}に きまり！` : ""}
           </p>
-          <ul className="hs-menu-list">
-            {shown.map((x) => (
+          <ul key={wave} className={wave ? "hs-menu-list is-wave" : "hs-menu-list"}>
+            {shown.map((x, i) => (
               <li key={x.href}>
                 <a
                   href={x.href}
                   className={spin?.item.href === x.href ? (spin.won ? "is-won" : "is-hot") : undefined}
-                  style={{ "--c": x.color } as CSSProperties}
+                  style={{ "--c": x.color, "--i": i } as CSSProperties}
                   onClick={(e) => jumpTo(e, x.href)}
                 >
                   <Sprite name={x.sprite} size={36} style={x.sprite === "bandana" ? { color: x.color } : undefined} />

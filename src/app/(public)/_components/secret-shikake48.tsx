@@ -32,7 +32,7 @@ export function SecretShikake48() {
       twinTold = true;
       emit({
         type: "toast",
-        title: first ? "しろが ふたり！？" : "もう 1 つの ページにも、しろが いるよ",
+        title: first ? "しろが ふたり！？" : "もう 1\u00a0つの ページにも、しろが いるよ",
         sub: "おなじ しろが、べつの ページで こんにちは",
         color: "#ee82b4",
       });

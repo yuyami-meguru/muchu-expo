@@ -847,6 +847,105 @@ const KARUTA: Rows = [
   "kkkkkkkk.....",
 ];
 
+/** v0.49.0：白紙だこ（たこ） */
+const TAKO: Rows = [
+  "......k......",
+  ".....krk.....",
+  "....krrbk....",
+  "...krrrbbk...",
+  "..krrrrbbbk..",
+  ".kkkkkkkkkkk.",
+  "..kyyyygggk..",
+  "...kyyyggk...",
+  "....kyygk....",
+  ".....kyk.....",
+  "......k......",
+  "......k......",
+  ".....hko.....",
+];
+
+/** v0.49.0：しろと はねつき（はねと はごいた） */
+const HANE: Rows = [
+  "..r.y.b.kkkk.",
+  "..rryybbkhhhk",
+  "...ryyb.khhhk",
+  "....kdk.khwhk",
+  "....ddd.khhhk",
+  "....kdk.khwhk",
+  "........khhhk",
+  "........khhhk",
+  ".........kTk.",
+  ".........kTk.",
+  ".........kTk.",
+  ".........kkk.",
+];
+
+/** v0.49.0：しろと おはじき（おはじき 3 つ） */
+const OHAJIKI: Rows = [
+  ".kkk.........",
+  "kwssk........",
+  "ksssk...kkk..",
+  "ksssk..kwhhk.",
+  ".kkk...khhhk.",
+  ".......khhhk.",
+  "........kkk..",
+  "...kkk.......",
+  "..kwyyk......",
+  "..kyyyk......",
+  "..kyyyk......",
+  "...kkk.......",
+];
+
+/** v0.49.0：おせちの じゅうばこ（じゅうばこ） */
+const JUBAKO: Rows = [
+  "..kkkkkkkkk..",
+  "..krrrrrrrk..",
+  "..kkkkkkkkk..",
+  "..kdddddddk..",
+  "..kdyddhddk..",
+  "..kkkkkkkkk..",
+  "..krrrrrrrk..",
+  "..krryrrrrk..",
+  "..kkkkkkkkk..",
+  "..kdddddddk..",
+  "..kdddhdddk..",
+  "..kkkkkkkkk..",
+];
+
+/** v0.49.0：白紙タングラム（4 つの 三角） */
+const TANGRAM: Rows = [
+  "kkkkkkkkkkkkk",
+  "kkrrrrrrrrrkk",
+  "kykrrrrrrrkbk",
+  "kyykrrrrrkbbk",
+  "kyyykrrrkbbbk",
+  "kyyyykrkbbbbk",
+  "kyyyyykbbbbbk",
+  "kyyyykgkbbbbk",
+  "kyyykgggkbbbk",
+  "kyykgggggkbbk",
+  "kykgggggggkbk",
+  "kkgggggggggkk",
+  "kkkkkkkkkkkkk",
+];
+
+/** v0.49.0：しろの ねんがじょう（はがきと 日の出） */
+const NENGA: Rows = [
+  ".kkkkkkkkkkk.",
+  ".kwwwwwwwwwk.",
+  ".kwwwrrrwwwk.",
+  ".kwwrrrrrwwk.",
+  ".kwwrrrrrwwk.",
+  ".kwwwrrrwwwk.",
+  ".kwwwwwwwwwk.",
+  ".kwgwwwwwgwk.",
+  ".kgggwwwgggk.",
+  ".kwkwwwwwkwk.",
+  ".kwwwwwwwwwk.",
+  ".kwkkkkkkkwk.",
+  ".kkkkkkkkkkk.",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -897,6 +996,12 @@ export const SPRITES = {
   koma: KOMA,
   train: TRAIN,
   karuta: KARUTA,
+  tako: TAKO,
+  hane: HANE,
+  ohajiki: OHAJIKI,
+  jubako: JUBAKO,
+  tangram: TANGRAM,
+  nenga: NENGA,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

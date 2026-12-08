@@ -73,6 +73,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   koma: { sprite: "koma", color: "#8e7cf0" },
   senro: { sprite: "train", color: "#3b5cc4" },
   karuta: { sprite: "karuta", color: "#f39a2b" },
+  // v0.49.0
+  tako: { sprite: "tako", color: "#e2453c" },
+  hane: { sprite: "hane", color: "#f39a2b" },
+  ohajiki: { sprite: "ohajiki", color: "#7fd0f5" },
+  osechi: { sprite: "jubako", color: "#f7d03a" },
+  tangram: { sprite: "tangram", color: "#5fbe85" },
+  nenga: { sprite: "nenga", color: "#ee82b4" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */
