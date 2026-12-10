@@ -946,6 +946,98 @@ const NENGA: Rows = [
   ".kkkkkkkkkkk.",
 ];
 
+/** v0.50.0：まねっこ ドレミ（3 つの すず） */
+const BELLS: Rows = [
+  "..k...k...k..",
+  ".kTk.kTk.kTk.",
+  ".krk.kgk.kbk.",
+  "krrrkgggkbbbk",
+  "krrrkgggkbbbk",
+  "kkkkkkkkkkkkk",
+  ".kdk.kdk.kdk.",
+];
+
+/** v0.50.0：しろと もちつき（うすと きね） */
+const USU: Rows = [
+  ".........kkk.",
+  "........kTTTk",
+  ".........kkk.",
+  "........kTk..",
+  ".......kTk...",
+  "......kTk....",
+  "..kkkkkkkkk..",
+  "..kwwwwwwwk..",
+  ".kTTTTTTTTTk.",
+  ".kTtTTTTTtTk.",
+  "..kTTTTTTTk..",
+  "..kTTTTTTTk..",
+  "..kkkkkkkkk..",
+];
+
+/** v0.50.0：白紙だるまおとし（だるまと だん） */
+const OTOSHI: Rows = [
+  "....kkkkk....",
+  "...krrrrrk...",
+  "..krwwwwwrk..",
+  "..krwkwkwrk..",
+  "..krwwwwwrk..",
+  "..krrrrrrrk..",
+  "...kkkkkkk...",
+  "..kgggggggk..",
+  "..kkkkkkkkk..",
+  "..kbbbbbbbk..",
+  "..kkkkkkkkk..",
+  "..kyyyyyyyk..",
+  "..kkkkkkkkk..",
+];
+
+/** v0.50.0：白紙ひとふで（ひとふでの いえ） */
+const HITOFUDE: Rows = [
+  "......b......",
+  ".....b.b.....",
+  "....b...b....",
+  "...b.....b...",
+  "..bbbbbbbbb..",
+  "..bb.....bb..",
+  "..b.b...b.b..",
+  "..b..b.b..b..",
+  "..b...b...b..",
+  "..b..b.b..b..",
+  "..b.b...b.b..",
+  "..bb.....bb..",
+  "..rbbbbbbbb..",
+];
+
+/** v0.50.0：どこかな？（そうがんきょう） */
+const DOKOKA: Rows = [
+  ".kkkk...kkkk.",
+  "kddddkkkddddk",
+  "kddddk.kddddk",
+  "kddddk.kddddk",
+  "kkkkkk.kkkkkk",
+  "ksssk...ksssk",
+  "kswsk...kswsk",
+  "ksssk...ksssk",
+  ".kkk.....kkk.",
+];
+
+/** v0.50.0：しろの ゆきだるま（ゆきだるま） */
+const YUKI: Rows = [
+  ".....kkk.....",
+  "....kbbbk....",
+  "...kkkkkkk...",
+  "...kwwwwwk...",
+  "...kwkwkwk...",
+  "...kwwowwk...",
+  "..krrrrrrrk..",
+  "..kwwwwwwwk..",
+  ".kwwwwkwwwwk.",
+  ".kwwwwwwwwwk.",
+  ".kwwwwkwwwwk.",
+  "..kwwwwwwwk..",
+  "...kkkkkkk...",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -1002,6 +1094,12 @@ export const SPRITES = {
   jubako: JUBAKO,
   tangram: TANGRAM,
   nenga: NENGA,
+  bells: BELLS,
+  usu: USU,
+  otoshi: OTOSHI,
+  hitofude: HITOFUDE,
+  dokoka: DOKOKA,
+  yuki: YUKI,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

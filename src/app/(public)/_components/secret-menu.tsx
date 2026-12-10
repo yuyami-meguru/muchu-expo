@@ -33,6 +33,8 @@ const NEW47 = "2026-12-22";
 const NEW48 = "2026-12-24";
 /** v0.49.0 の 6 つ（白紙だこ・はねつき・おはじき・おせちの じゅうばこ・タングラム・ねんがじょう） */
 const NEW49 = "2026-12-26";
+/** v0.50.0 の 6 つ（まねっこ ドレミ・もちつき・だるまおとし・ひとふで・どこかな？・ゆきだるま） */
+const NEW50 = "2026-12-27";
 /** v0.45.0：しぼりこみ（遊びが 30 をこえたので。はじめは ぜんぶ） */
 const CATS: { id: Cat | "all"; name: string }[] = [
   { id: "all", name: "ぜんぶ" },
@@ -59,17 +61,21 @@ const ITEMS: Item[] = [
   { href: "#hs-ro-h", sprite: "house", label: ["しろの", "おへや"], color: "#f39a2b", cat: "shiro" },
   { href: "#hs-od-h", sprite: "postcard", label: ["しろの", "おでかけ"], color: "#5fbe85", cat: "shiro", fresh: true },
   { href: "#hs-cr-h", sprite: "crepe", label: ["クレープ", "やさん"], color: "#ee82b4", cat: "shiro", fresh: NEW48 },
+  { href: "#hs-yd-h", sprite: "yuki", label: ["しろの", "ゆきだるま"], color: "#7fd0f5", cat: "shiro", fresh: NEW50 },
   { href: "#hs-fs-h", sprite: "fish", label: ["しろの", "つりぼり"], color: "#7fd0f5", cat: "shiro", fresh: NEW46 },
   { href: "#hs-band-h", sprite: "bandana", label: ["バンダナの", "楽器"], color: "#e2453c", cat: "sound" },
   { href: "#hs-st-h", sprite: "book", label: ["しろの", "ぼうけん"], color: "#7fd0f5", cat: "shiro" },
   { href: "#hs-mb-h", sprite: "guitar", label: ["オルゴール"], color: "#3b5cc4", cat: "sound" },
   { href: "#hs-rh-h", sprite: "note", label: ["夢中", "リズム"], color: "#8e7cf0", cat: "sound" },
   { href: "#hs-oa-h", sprite: "bell", label: ["ドレミ", "あてっこ"], color: "#f7d03a", cat: "sound", fresh: NEW47 },
+  { href: "#hs-mn-h", sprite: "bells", label: ["まねっこ", "ドレミ"], color: "#8e7cf0", cat: "sound", fresh: NEW50 },
+  { href: "#hs-mo-h", sprite: "usu", label: ["しろと", "もちつき"], color: "#f39a2b", cat: "sound", fresh: NEW50 },
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85", cat: "move" },
   { href: "#hs-mg-h", sprite: "watch", label: ["5\u00a0びょう", "チャレンジ"], color: "#f39a2b", cat: "move" },
   { href: "#hs-sm-h", sprite: "sumo", label: ["紙ずもう"], color: "#e2453c", cat: "move" },
   { href: "#hs-oh-h", sprite: "ohajiki", label: ["しろと", "おはじき"], color: "#7fd0f5", cat: "move", fresh: NEW49 },
   { href: "#hs-dr-h", sprite: "daruma", label: ["だるま", "さんが", "ころんだ"], color: "#e2453c", cat: "move" },
+  { href: "#hs-do-h", sprite: "otoshi", label: ["白紙", "だるまおとし"], color: "#e2453c", cat: "move", fresh: NEW50 },
   { href: "#hs-ah-h", sprite: "hand", label: ["あっち", "むいて", "ホイ"], color: "#3b5cc4", cat: "move" },
   { href: "#hs-kd-h", sprite: "kendama", label: ["紙", "けんだま"], color: "#e2453c", cat: "move", fresh: NEW48 },
   { href: "#hs-hn-h", sprite: "hane", label: ["しろと", "はねつき"], color: "#f39a2b", cat: "move", fresh: NEW49 },
@@ -90,9 +96,11 @@ const ITEMS: Item[] = [
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85", cat: "think" },
   { href: "#hs-ks-h", sprite: "kasane", label: ["いろ", "かさね"], color: "#ee82b4", cat: "think", fresh: true },
   { href: "#hs-mc-h", sprite: "loupe", label: ["まちがい", "さがし"], color: "#3b5cc4", cat: "think" },
+  { href: "#hs-dk-h", sprite: "dokoka", label: ["どこかな？"], color: "#5fbe85", cat: "think", fresh: NEW50 },
   { href: "#hs-lg-h", sprite: "logic", label: ["白紙", "ロジック"], color: "#f39a2b", cat: "think", fresh: true },
   { href: "#hs-tn-h", sprite: "tangram", label: ["白紙", "タングラム"], color: "#5fbe85", cat: "think", fresh: NEW49 },
   { href: "#hs-mz-h", sprite: "maze", label: ["白紙", "めいろ"], color: "#5fbe85", cat: "think", fresh: NEW47 },
+  { href: "#hs-hf-h", sprite: "hitofude", label: ["白紙", "ひとふで"], color: "#3b5cc4", cat: "think", fresh: NEW50 },
   { href: "#hs-sn-h", sprite: "train", label: ["白紙", "せんろ"], color: "#3b5cc4", cat: "think", fresh: NEW48 },
   { href: "#hs-os-h", sprite: "jubako", label: ["おせちの", "じゅうばこ"], color: "#f7d03a", cat: "think", fresh: NEW49 },
   { href: "#hs-qz-h", sprite: "quiz", label: ["夢中万博", "クイズ"], color: "#f7d03a", cat: "think" },

@@ -80,6 +80,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   osechi: { sprite: "jubako", color: "#f7d03a" },
   tangram: { sprite: "tangram", color: "#5fbe85" },
   nenga: { sprite: "nenga", color: "#ee82b4" },
+  // v0.50.0
+  manekko: { sprite: "bells", color: "#8e7cf0" },
+  mochi: { sprite: "usu", color: "#f39a2b" },
+  otoshi: { sprite: "otoshi", color: "#e2453c" },
+  hitofude: { sprite: "hitofude", color: "#3b5cc4" },
+  dokoka: { sprite: "dokoka", color: "#5fbe85" },
+  yukidaruma: { sprite: "yuki", color: "#7fd0f5" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */
