@@ -23,6 +23,7 @@ import { SecretRusuban } from "./secret-rusuban";
 import { SecretShikake } from "./secret-shikake";
 import { SecretShikake48 } from "./secret-shikake48";
 import { SecretShikake49 } from "./secret-shikake49";
+import { SecretShikake50 } from "./secret-shikake50";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
@@ -89,6 +90,8 @@ export function SecretHome({
       <SecretShikake48 />
       {/* v0.49.0：きょう 3 回め（かくれたしかけ。メニューの なみは secret-menu.tsx） */}
       <SecretShikake49 />
+      {/* v0.50.0：ロケット しろ（かくれたしかけ）・ぜんぶ まわった（章を ぜんぶ 見に行く） */}
+      <SecretShikake50 />
       <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
@@ -160,6 +163,9 @@ export function SecretHome({
       {/* v0.48.0：しろの クレープやさん（お客さんの ちゅうもんどおりに、クレープを つくる） */}
       <Later id="hs-cr" />
 
+      {/* v0.50.0：しろの ゆきだるま（ゆきだまを ころがして つみ、かざる） */}
+      <Later id="hs-yd" />
+
       {/* v0.46.0：しろのつりぼり（紙の さかなを つる。8 色の さかなの ずかん） */}
       <Later id="hs-fs" />
 
@@ -198,6 +204,12 @@ export function SecretHome({
       {/* v0.47.0：ドレミ あてっこ（鳴った音の色をあてる） */}
       <Later id="hs-oa" />
 
+      {/* v0.50.0：まねっこ ドレミ（しろが ならした 音を、おなじ じゅんに まねする） */}
+      <Later id="hs-mn" />
+
+      {/* v0.50.0：しろと もちつき（リズムに あわせて つく。しろが かえす） */}
+      <Later id="hs-mo" />
+
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <Later id="hs-jp" />
 
@@ -212,6 +224,9 @@ export function SecretHome({
 
       {/* v0.42.0：だるまさんがころんだ（しろがふり向くあいだは止まる。1 人でも 2 人でも） */}
       <Later id="hs-dr" />
+
+      {/* v0.50.0：白紙だるまおとし（だるまさんを たおさずに、下の 色の だんを とばす） */}
+      <Later id="hs-do" />
 
       {/* v0.43.0：あっちむいてホイ（じゃんけんのあと、指さす方を向かないように） */}
       <Later id="hs-ah" />
@@ -268,6 +283,9 @@ export function SecretHome({
       {/* v0.41.0：まちがいさがし（ドット絵の 2 まいを見くらべる） */}
       <Later id="hs-mc" />
 
+      {/* v0.50.0：どこかな？（にぎやかな 絵の なかから、さがしものを 見つける） */}
+      <Later id="hs-dk" />
+
       {/* v0.45.0：白紙ロジック（数字のヒントで、白紙のマスをぬると、絵が出てくる） */}
       <Later id="hs-lg" />
 
@@ -276,6 +294,9 @@ export function SecretHome({
 
       {/* v0.47.0：白紙めいろ（しろを出口まで。8 色のしずく） */}
       <Later id="hs-mz" />
+
+      {/* v0.50.0：白紙ひとふで（えんぴつを はなさずに、ぜんぶの 線を 1 回ずつ なぞる） */}
+      <Later id="hs-hf" />
 
       {/* v0.48.0：白紙せんろ（せんろを まわして つなぎ、でんしゃを えきまで） */}
       <Later id="hs-sn" />

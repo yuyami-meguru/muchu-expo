@@ -121,6 +121,16 @@ export const SECRETS = [
   // v0.49.0：かくれたしかけ 2 つ（メニューは secret-menu.tsx、3 回めは secret-shikake49.tsx）
   { id: "menuwave", name: "メニューの なみ", hint: "メニューの しぼりこみを、ひだりから じゅんばんに ぜんぶ おすと…？", hidden: true },
   { id: "sankai", name: "きょう 3\u00a0回め", hint: "おなじ 日に、なんども 来ると…？", hidden: true },
+  // v0.50.0（2026-12-10 ユーザー「20 周目も足す」）：まねっこ ドレミ・もちつき・だるまおとし・ひとふで・どこかな？・ゆきだるま
+  { id: "manekko", name: "ドレミの まねっこ名人", hint: "まねっこ ドレミで、12\u00a0こ つづけて まねする" },
+  { id: "mochi", name: "もちつき名人", hint: "しろと もちつきで、30\u00a0回 つづけて うまく つく" },
+  { id: "otoshi", name: "だるまおとし名人", hint: "白紙だるまおとしで、だるまさんを たおさずに ぜんぶ とばす" },
+  { id: "hitofude", name: "ひとふでの たつじん", hint: "白紙ひとふでの、さいごの もんだいまで" },
+  { id: "dokoka", name: "さがしもの名人", hint: "どこかな？の 絵を、ぜんぶ さがしきる" },
+  { id: "yukidaruma", name: "大きな ゆきだるま", hint: "しろの ゆきだるまを、しろの 3\u00a0ばいより 大きく つくる" },
+  // v0.50.0：かくれたしかけ（ロケット しろ＝secret-shikake50.tsx）と、ぜんぶの章を見に行く（secret-shikake50.tsx）
+  { id: "roket", name: "ロケット しろ", hint: "いちばん 下から、いっきに いちばん 上へ もどると…？", hidden: true },
+  { id: "zenbu", name: "ぜんぶ まわった", hint: "遊び場の 章を、ぜんぶ 見に行く" },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
