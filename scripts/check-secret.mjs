@@ -132,7 +132,7 @@ check("白いバンダナが楽器（8 枚のボタン・ドレミファソラ�
 check("バンダナの「もっと遊ぶ」（おてほん・録音・メロディを送る）", ["もっと遊ぶ", "おてほんを聞く", "録音する", "メロディを送る"].every((x) => next.includes(x)));
 check("表紙の小物が押せる（6 つ）と、札のボタン", ["トロフィー（押すと光る）", "ギター（押すと鳴る）", "王冠（押すと回る）", "ボール（押すとはねる）", "音符（押すと歌う）", "スケボー（押すと走る）"].every((x) => next.includes(`aria-label="${x}"`)) && /<button[^>]*class="hs-badge hs-badge-btn"/.test(next));
 check("白紙のキャンバス・夢中いろみくじ・ひみつのノートがある", ["白紙のキャンバス", "夢中いろみくじ", "ひみつのノート"].every((x) => next.includes(x)));
-check("ひみつのノート：ひみつは 104 こ、15 こで 9 つ目の演出", next.includes("ひみつが 104 こ") && next.includes("あと 15 こ見つけると"));
+check("ひみつのノート：ひみつは 113 こ、15 こで 9 つ目の演出", next.includes("ひみつが 113 こ") && next.includes("あと 15 こ見つけると"));
 // v0.33.0：3 周目（ユーザー「3 周目も足す」）
 check("部屋に［いっしょに奏でる］", next.includes("いっしょに奏でる"));
 check("バンダナに［まねっこメロディ］", next.includes("まねっこメロディ"));
@@ -153,8 +153,9 @@ check("ひみつのノートに 3 周目のひみつ（まねっこ名人・い�
 // v0.48.0：クレープやさん・紙けんだま・紙ひこうき・白紙ごま・白紙せんろ・しろと かるたを足して 46 こ（12 月は 47 こ）
 // v0.49.0：白紙だこ・はねつき・おはじき・おせちの じゅうばこ・タングラム・ねんがじょうを足して 52 こ（12 月は 53 こ）
 // v0.50.0：まねっこ ドレミ・もちつき・だるまおとし・ひとふで・どこかな？・ゆきだるまを足して 58 こ（12 月は 59 こ）
-const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-kc-h", "hs-ro-h", "hs-od-h", "hs-cr-h", "hs-yd-h", "hs-fs-h", "hs-band-h", "hs-st-h", "hs-mb-h", "hs-rh-h", "hs-oa-h", "hs-mn-h", "hs-mo-h", "hs-jp-h", "hs-mg-h", "hs-sm-h", "hs-oh-h", "hs-dr-h", "hs-do-h", "hs-ah-h", "hs-kd-h", "hs-hn-h", "hs-pg-h", "hs-tw-h", "hs-pb-h", "hs-hk-h", "hs-tk-h", "hs-paint-h", "hs-fr-h", "hs-ng-h", "hs-fk-h", "hs-kr-h", "hs-pp-h", "hs-gm-h", "hs-mk-h", "hs-cp-h", "hs-mt-h", "hs-ks-h", "hs-mc-h", "hs-dk-h", "hs-lg-h", "hs-tn-h", "hs-mz-h", "hs-hf-h", "hs-sn-h", "hs-os-h", "hs-qz-h", "hs-sg-h", "hs-rv-h", "hs-nz-h", "hs-sr-h", "hs-kt-h", "hs-bc-h", "hs-tc-h", "hs-gd-h", "hs-nb-h"];
-check("遊び場のメニュー（58 の行き先）", next.includes("遊び場のメニュー") && MENU_IDS.every((x) => next.includes(`href="#${x}"`)));
+// v0.51.0：かきぞめ・おりがみ・プレゼントくばり・ころころ・がっしょうだん・ホッケーを足して 64 こ（12 月は 65 こ）
+const MENU_IDS = ["hs-th-h", "hs-card-h", "hs-kc-h", "hs-ro-h", "hs-od-h", "hs-cr-h", "hs-yd-h", "hs-pr-h", "hs-fs-h", "hs-band-h", "hs-st-h", "hs-mb-h", "hs-rh-h", "hs-oa-h", "hs-mn-h", "hs-mo-h", "hs-gs-h", "hs-jp-h", "hs-mg-h", "hs-sm-h", "hs-hy-h", "hs-oh-h", "hs-dr-h", "hs-do-h", "hs-ah-h", "hs-kd-h", "hs-hn-h", "hs-pg-h", "hs-tw-h", "hs-pb-h", "hs-hk-h", "hs-tk-h", "hs-paint-h", "hs-fr-h", "hs-ng-h", "hs-kg-h", "hs-fk-h", "hs-kr-h", "hs-og-h", "hs-pp-h", "hs-gm-h", "hs-mk-h", "hs-cp-h", "hs-mt-h", "hs-ks-h", "hs-mc-h", "hs-dk-h", "hs-lg-h", "hs-tn-h", "hs-mz-h", "hs-hf-h", "hs-sn-h", "hs-ko-h", "hs-os-h", "hs-qz-h", "hs-sg-h", "hs-rv-h", "hs-nz-h", "hs-sr-h", "hs-kt-h", "hs-bc-h", "hs-tc-h", "hs-gd-h", "hs-nb-h"];
+check("遊び場のメニュー（64 の行き先）", next.includes("遊び場のメニュー") && MENU_IDS.every((x) => next.includes(`href="#${x}"`)));
 check("メニューの行き先の見出しが、ページにある", MENU_IDS.every((x) => next.includes(`id="${x}"`)), MENU_IDS.filter((x) => !next.includes(`id="${x}"`)).join("・"));
 check("白紙のメッセージカード（8 つのことば・［カードを送る］）", next.includes("白紙のメッセージカード") && next.includes("夢中をありがとう") && next.includes("カードを送る"));
 const cardHome = await (await fetch(BASE + "/?hs=page&m=6", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
@@ -169,7 +170,7 @@ check("夢中カプセルの章と、6 周目のひみつ（自分の曲で・�
 // v0.37.0：7 周目（ユーザー「7 周目も足す」）
 check("きょうのおねがいの章（メニューのすぐ下。日づけで決まる中身は、画面で読む）", next.includes('id="hs-ms-h"') && next.includes("毎日 3 つの") && next.indexOf('id="hs-ms-h"') > next.indexOf("遊び場のメニュー") && next.indexOf('id="hs-ms-h"') < next.indexOf('id="hs-th-h"') && next.includes("hs-ms-card is-wait"));
 check("ひみつのノートに「きょうのおねがい」、夢中カプセルに +1 回のこと", next.includes("きょうのおねがいを、3 つともかなえる") && /かなえた日は 4\s回/.test(next));
-check("ひみつのノートに、認定証の予告（ぜんぶ 104 こで『夢中万博マスター』。はじめは あと 104 こ）", next.includes("ひみつの認定証") && next.includes("夢中万博マスター』の") && next.includes("あと <b>104</b> こ"));
+check("ひみつのノートに、認定証の予告（ぜんぶ 113 こで『夢中万博マスター』。はじめは あと 113 こ）", next.includes("ひみつの認定証") && next.includes("夢中万博マスター』の") && next.includes("あと <b>113</b> こ"));
 check("右下の［メニュー］は、はじめは出さない（inert）", /<button[^>]*class="hs-fab"[^>]*inert=""/.test(next) || /<button[^>]*inert=""[^>]*class="hs-fab"/.test(next));
 check("ひみつのノートに称号（はじめは「白紙のたまご」）", next.includes("いまの称号") && next.includes("白紙のたまご") && next.includes("白紙の見習い"));
 check("状態の言葉に「まだ」を使わない（ひみつのホーム）", !/まだ(見て|ない|未)/.test(next));
@@ -182,11 +183,11 @@ check("12 月のまど：11 月（11/29）には出さない", !next.includes('i
 const adv = async (s) => (await get("/", at(s))).includes('id="hs-ad-h"');
 const advEdges = [await adv("2026-11-30T23:59:59+09:00"), await adv("2026-12-01T00:00:00+09:00"), await adv("2026-12-31T23:59:59+09:00"), await adv("2027-01-01T00:00:00+09:00")];
 check("12 月のまど：日本時間の 12/1 0:00 から 12/31 23:59 まで（1/1 にはしまう）", advEdges.join() === "false,true,true,false", advEdges.join("・"));
-check("12 月のまどは、ひみつ（ノート）を増やさない（ほかの月に来た人も、ぜんぶ見つけられるように）", !later.includes("ひみつが 105 こ") && later.includes("ひみつが 104 こ"));
+check("12 月のまどは、ひみつ（ノート）を増やさない（ほかの月に来た人も、ぜんぶ見つけられるように）", !later.includes("ひみつが 114 こ") && later.includes("ひみつが 113 こ"));
 // v0.39.0：9 周目（ユーザー「9 周目も足す」）
 check("しろをさがせ：メニューのすぐ下に、きょうのようすの札（中身は日づけと記録で決まるので、画面で読む）", next.includes('id="hs-hide"') && next.includes("「しろ」がかくれています") && next.indexOf('id="hs-hide"') > next.indexOf("遊び場のメニュー") && next.indexOf('id="hs-hide"') < next.indexOf('id="hs-ms-h"'));
 check("あの日のフォトフレームの章（キャンバスの下）と、ひみつ「思い出のフレーム」", next.includes('id="hs-fr-h"') && next.indexOf('id="hs-fr-h"') > next.indexOf('id="hs-paint-h"') && next.includes("思い出のフレーム"));
-check("白紙の演出の部屋に、おまけの演出（ゆき・はなび・かみひこうき・ぱらぱらまんが・ふうせん・くしゃくしゃ・しょうじ・かきぞめ・かざぐるま・まきもの・おりづる・とびだすえほん・まんげきょう・ドミノ・スクラッチ・ジグソー・あぶりだし・かげえ・かみしばい・ステンドグラス・すなえ・ししまい・からくりどけい・ひので）と［送る］", next.includes("おまけの演出も 24 こ。") && ["ゆき", "はなび", "かみひこうき", "ぱらぱらまんが", "ふうせん", "くしゃくしゃ", "しょうじ", "かきぞめ", "かざぐるま", "まきもの", "おりづる", "とびだすえほん", "まんげきょう", "ドミノ", "スクラッチ", "ジグソー", "あぶりだし", "かげえ", "かみしばい", "ステンドグラス", "すなえ", "ししまい", "からくりどけい", "ひので"].every((x) => next.includes(`class="hs-pat-name">${x}<`) && next.includes(`aria-label="「${x}」をリンクで送る"`)));
+check("白紙の演出の部屋に、おまけの演出（ゆき・はなび・かみひこうき・ぱらぱらまんが・ふうせん・くしゃくしゃ・しょうじ・かきぞめ・かざぐるま・まきもの・おりづる・とびだすえほん・まんげきょう・ドミノ・スクラッチ・ジグソー・あぶりだし・かげえ・かみしばい・ステンドグラス・すなえ・ししまい・からくりどけい・ひので・ツリー・ちょうちん）と［送る］", next.includes("おまけの演出も 26 こ。") && ["ゆき", "はなび", "かみひこうき", "ぱらぱらまんが", "ふうせん", "くしゃくしゃ", "しょうじ", "かきぞめ", "かざぐるま", "まきもの", "おりづる", "とびだすえほん", "まんげきょう", "ドミノ", "スクラッチ", "ジグソー", "あぶりだし", "かげえ", "かみしばい", "ステンドグラス", "すなえ", "ししまい", "からくりどけい", "ひので", "ツリー", "ちょうちん"].every((x) => next.includes(`class="hs-pat-name">${x}<`) && next.includes(`aria-label="「${x}」をリンクで送る"`)));
 check("［8 つつづけて見る］のまま（おまけは 8 つに数えない）と、ひみつ「おまけの白紙」「しろ、見つけた」", next.includes("8 つつづけて見る") && next.includes("おまけの白紙") && next.includes("しろ、見つけた"));
 const giftYuki = await (await fetch(BASE + "/?hs=yuki", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
 check("おまけの演出もリンクで送れる（/?hs=yuki）", pat(giftYuki) === "yuki" && giftYuki.includes("届いた演出「ゆき」"), pat(giftYuki));
@@ -245,7 +246,7 @@ check("白紙ロジックの章（まちがいさがしの下・クイズの上�
 check("見つけるまで名前を出さないひみつ（ページの下の しろ・コピーしろ・くるん・でんぱが ない！）", next.includes("もっと 下へ 行こうとすると") && next.includes("コピーすると…？") && next.includes("横向きに すると") && next.includes("また つながると") && !["ページの下の しろ", "コピーしろ", ">くるん<", "でんぱが ない"].some((x) => next.includes(x)));
 check("行事の日のひみつ（かくさない）と、札は画面の側で描く（サーバーの HTML には、場所だけ）", next.includes("行事の日に 来る") && next.includes('class="hs-gy is-wait"') && !next.includes('class="hs-gy-in'));
 check("メニューに、しぼりこみ（7 つ）と［まよったら おまかせ］", ["ぜんぶ", "しろ", "うごく", "考える", "つくる", "音", "そのほか"].every((x) => next.includes(`>${x}</button>`)) && next.includes("まよったら") && next.includes("おまかせ"));
-check("ひみつのノートの見方（未発見 104・見つけた 0・ぜんぶ 104）と、はじめに出すのは 12 こ", next.includes(">未発見 104<") && next.includes(">見つけた 0<") && next.includes(">ぜんぶ 104<") && next.includes("もっと見る（あと 92"));
+check("ひみつのノートの見方（未発見 113・見つけた 0・ぜんぶ 113）と、はじめに出すのは 12 こ", next.includes(">未発見 113<") && next.includes(">見つけた 0<") && next.includes(">ぜんぶ 113<") && next.includes("もっと見る（あと 101"));
 {
   // あとから組み立てる章：はじめの HTML は、見出しと説明だけ（中身は入れない）。見出しの字は、章のファイルと同じ
   const dir = new URL("../src/app/(public)/_components/", import.meta.url);
@@ -253,7 +254,7 @@ check("ひみつのノートの見方（未発見 104・見つけた 0・ぜん�
   const loaders = [...read("secret-later.tsx").matchAll(/"(hs-[a-z]+)": \(\) => import\("\.\/([a-z-]+)"\)/g)].map((m) => ({ id: m[1], file: m[2] }));
   const data = read("secret-later-data.ts");
   const shells = (next.match(/class="hm-sec hs-lz hs-[a-z]+"/g) ?? []).length;
-  check("あとから組み立てる章（54）の仮の章が、HTML に 1 つずつある", loaders.length === 54 && shells === 54 && loaders.every((x) => next.includes(`class="hm-sec hs-lz ${x.id}"`)), `${shells} 章`);
+  check("あとから組み立てる章（60）の仮の章が、HTML に 1 つずつある", loaders.length === 60 && shells === 60 && loaders.every((x) => next.includes(`class="hm-sec hs-lz ${x.id}"`)), `${shells} 章`);
   const bad = loaders.filter(({ id, file }) => {
     const m = new RegExp(`"${id}": \\{ t: \\[([^\\]]*)\\]`).exec(data);
     const want = m ? JSON.parse(`[${m[1]}]`).join("") : "?";
@@ -264,7 +265,7 @@ check("ひみつのノートの見方（未発見 104・見つけた 0・ぜん�
   });
   check("仮の章の見出しが、章のファイルの見出しと同じ", bad.length === 0, bad.map((x) => x.id).join("・"));
   const css = read("../secret-later.css");
-  check("仮の章の地の色と高さが、54 章ぶんある", loaders.every((x) => css.includes(`.hs-lz.${x.id} {`)), loaders.filter((x) => !css.includes(`.hs-lz.${x.id} {`)).map((x) => x.id).join("・"));
+  check("仮の章の地の色と高さが、60 章ぶんある", loaders.every((x) => css.includes(`.hs-lz.${x.id} {`)), loaders.filter((x) => !css.includes(`.hs-lz.${x.id} {`)).map((x) => x.id).join("・"));
   check("中身（リズムの舞台・カプセルの機械など）は、はじめの HTML に入れない", !/class="hs-(rh-stage|cp-mach|rv-board|sg-board|ro-view)/.test(next));
 }
 // v0.46.0：16 周目（ユーザー「16 周目も足す」）
@@ -307,6 +308,16 @@ check("しろの ゆきだるまの章（クレープやさんの下・つりぼ
 check("ひみつ「ぜんぶ まわった」と、見つけるまで名前を出さないひみつ（ロケット しろ）", next.includes("ぜんぶ まわった") && next.includes("いっきに いちばん 上へ もどると") && !next.includes("ロケット しろ"));
 const giftKara = await (await fetch(BASE + "/?hs=karakuri", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
 check("おまけの演出「からくりどけい」もリンクで送れる（/?hs=karakuri）", pat(giftKara) === "karakuri" && giftKara.includes("届いた演出「からくりどけい」"), pat(giftKara));
+// v0.51.0：21 周目（ユーザー「21 周目も足す」）
+check("しろの プレゼントくばりの章（ゆきだるまの下・つりぼりの上）と、ひみつ「よぞらの はいたつ」", order("hs-yd-h", "hs-pr-h", "hs-fs-h") && next.includes("よぞらの はいたつ"));
+check("しろの がっしょうだんの章（もちつきの下・ジャンプの上）と、ひみつ「りんしょう」", order("hs-mo-h", "hs-gs-h", "hs-jp-h") && next.includes("りんしょうを さいごまで"));
+check("しろと ホッケーの章（紙ずもうの下・おはじきの上）と、ひみつ「ホッケー名人」", order("hs-sm-h", "hs-hy-h", "hs-oh-h") && next.includes("ホッケー名人"));
+check("白紙かきぞめの章（ねんがじょうの下・ふくわらいの上）と、ひみつ「かきぞめ名人」", order("hs-ng-h", "hs-kg-h", "hs-fk-h") && next.includes("かきぞめ名人"));
+check("白紙おりがみの章（きりえの下・パラパラ工房の上）と、ひみつ「おりがみ名人」", order("hs-kr-h", "hs-og-h", "hs-pp-h") && next.includes("おりがみ名人"));
+check("白紙ころころの章（せんろの下・おせちの上）と、ひみつ「ころころの たつじん」", order("hs-sn-h", "hs-ko-h", "hs-os-h") && next.includes("ころころの たつじん"));
+check("しかけのひみつ「100 m の さんぽ」「8 の 日」「かくれんぼ名人」", next.includes("100\u00a0m の さんぽ") && next.includes("8 の つく 日に 来ると") && next.includes("かくれんぼ名人"));
+const giftTree = await (await fetch(BASE + "/?hs=tree", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
+check("おまけの演出「ツリー」もリンクで送れる（/?hs=tree）", pat(giftTree) === "tree" && giftTree.includes("届いた演出「ツリー」"), pat(giftTree));
 const giftKami = await (await fetch(BASE + "/?hs=kamishibai", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();
 check("おまけの演出「かみしばい」もリンクで送れる（/?hs=kamishibai）", pat(giftKami) === "kamishibai" && giftKami.includes("届いた演出「かみしばい」"), pat(giftKami));
 const giftAburi = await (await fetch(BASE + "/?hs=aburidashi", { cache: "no-store", headers: cookieAt("hs-opened=1") })).text();

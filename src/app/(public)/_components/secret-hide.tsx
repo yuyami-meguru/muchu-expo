@@ -55,6 +55,9 @@ const V49_FROM = "2026-12-11";
 /** v0.50.0 の 6 章（まねっこ ドレミ・もちつき・だるまおとし・ひとふで・どこかな？・ゆきだるま）。12/13 から */
 const SPOTS_V50 = ["hs-mn", "hs-mo", "hs-do", "hs-hf", "hs-dk", "hs-yd"];
 const V50_FROM = "2026-12-13";
+/** v0.51.0 の 6 章（かきぞめ・おりがみ・プレゼントくばり・ころころ・がっしょうだん・ホッケー）。12/17 から */
+const SPOTS_V51 = ["hs-kg", "hs-og", "hs-pr", "hs-ko", "hs-gs", "hs-hy"];
+const V51_FROM = "2026-12-17";
 const V40_FROM = "2026-12-02";
 
 /* ───── 見つけた日（localStorage） ───── */
@@ -129,7 +132,7 @@ type Spot = { el: HTMLElement; name: string; side: "l" | "r" };
  * v0.45.0：あとから組み立てる章は、仮の章（見出しだけ）でも数える（どの章も、下のあきは 56px）
  */
 function findSpot(day: string): Spot | null {
-  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : []), ...(day >= V45_FROM ? SPOTS_V45 : []), ...(day >= V46_FROM ? SPOTS_V46 : []), ...(day >= V47_FROM ? SPOTS_V47 : []), ...(day >= V48_FROM ? SPOTS_V48 : []), ...(day >= V49_FROM ? SPOTS_V49 : []), ...(day >= V50_FROM ? SPOTS_V50 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
+  const list = (day >= V40_FROM ? [...SPOTS, ...SPOTS_V40, ...SPOTS_V41, ...(day >= V42_FROM ? SPOTS_V42 : []), ...(day >= V43_FROM ? SPOTS_V43 : []), ...(day >= V44_FROM ? SPOTS_V44 : []), ...(day >= V45_FROM ? SPOTS_V45 : []), ...(day >= V46_FROM ? SPOTS_V46 : []), ...(day >= V47_FROM ? SPOTS_V47 : []), ...(day >= V48_FROM ? SPOTS_V48 : []), ...(day >= V49_FROM ? SPOTS_V49 : []), ...(day >= V50_FROM ? SPOTS_V50 : []), ...(day >= V51_FROM ? SPOTS_V51 : [])] : SPOTS).map((c) => document.querySelector<HTMLElement>(`section.${c}`)).filter(
     (el): el is HTMLElement => !!el && el.offsetHeight > 0,
   );
   if (!list.length) return null;
@@ -139,7 +142,8 @@ function findSpot(day: string): Spot | null {
   // v0.48.0：12/10 からは、6 章を足して選び直し（同じ章に 11 日以内にまた来ない。.work/v045/hidesalt5.mjs）
   // v0.49.0：12/11 からは、6 章を足して選び直し（同じ章に 9 日以内にまた来ない・新しい 6 章は 12/25 までに。.work/v045/hidesalt6c.mjs）
   // v0.50.0：12/13 からは、6 章を足して選び直し（同じ章に 10 日以内にまた来ない・新しい 6 章は 12/31 までに。.work/v045/hidesalt7.mjs）
-  const h = seedOf(day >= V50_FROM ? `${day}:shiro#1559264` : day >= V49_FROM ? `${day}:shiro#1602009` : day >= V48_FROM ? `${day}:shiro#2484320` : day >= V47_FROM ? `${day}:shiro#4402592` : day >= V46_FROM ? `${day}:shiro#7525520` : day >= V45_FROM ? `${day}:shiro#2096970` : `${day}:shiro`);
+  // v0.51.0：12/17 からは、6 章を足して選び直し（同じ章に 9 日以内にまた来ない・新しい 6 章は 12/28 までに。.work/v045/hidesalt8.mjs）
+  const h = seedOf(day >= V51_FROM ? `${day}:shiro#3358345` : day >= V50_FROM ? `${day}:shiro#1559264` : day >= V49_FROM ? `${day}:shiro#1602009` : day >= V48_FROM ? `${day}:shiro#2484320` : day >= V47_FROM ? `${day}:shiro#4402592` : day >= V46_FROM ? `${day}:shiro#7525520` : day >= V45_FROM ? `${day}:shiro#2096970` : `${day}:shiro`);
   const el = list[h % list.length];
   const name = (el.querySelector("h2")?.textContent ?? "").replace(/\s+/g, " ").trim() || "どこかの章";
   return { el, name, side: (h >>> 7) & 1 ? "r" : "l" };
@@ -186,6 +190,8 @@ export function SecretHide() {
     setCele(day);
     yay();
     unlock("hide");
+    // v0.51.0：ちがう日に 5 回 見つけたら、ひみつ「かくれんぼ名人」（見つけた知らせの あとに）
+    if (n >= 5) window.setTimeout(() => unlock("kakurenbo"), 1400);
     track("hide");
     emit({ type: "toast", title: "しろを見つけた！", sub: n === 1 ? "あしたも、どこかにかくれます" : `見つけた日 ${n} 日。あしたも、どこかにかくれます`, color: "#7fd0f5" });
     window.setTimeout(() => setCele(null), YAY_MS);

@@ -1038,6 +1038,97 @@ const YUKI: Rows = [
   "...kkkkkkk...",
 ];
 
+/** v0.51.0：白紙かきぞめ（ふでと はんこ） */
+const FUDE: Rows = [
+  "..........kkk",
+  ".........kTTk",
+  "........kTTk.",
+  ".......kTTk..",
+  "......kTTk...",
+  ".....kTTk....",
+  "....kllk.....",
+  "...kwwlk.....",
+  "...kwdk..kkkk",
+  "..kddk...krrk",
+  "..kdk....krwk",
+  "..kk.....krrk",
+  ".........kkkk",
+];
+
+/** v0.51.0：白紙おりがみ（おりづる） */
+const ORIGAMI: Rows = [
+  "......k......",
+  ".....khk.....",
+  "....khhhk....",
+  "k..khhhhhk..k",
+  "kk.khhhhhk.kk",
+  "khkkhhhhhkkhk",
+  ".khhhhhhhhhk.",
+  "..khhhhhhhk..",
+  "...kkkkkkk...",
+];
+
+/** v0.51.0：しろの プレゼントくばり（プレゼントの はこ） */
+const PRESENT: Rows = [
+  "..kk.....kk..",
+  ".kyyk...kyyk.",
+  "..kyyk.kyyk..",
+  "...kyykyyk...",
+  "kkkkkkykkkkkk",
+  "krrrrryrrrrrk",
+  "kkkkkkykkkkkk",
+  ".krrrryrrrrk.",
+  ".krrrryrrrrk.",
+  ".kyyyyyyyyyk.",
+  ".krrrryrrrrk.",
+  ".kkkkkkkkkkk.",
+];
+
+/** v0.51.0：白紙ころころ（玉と さかみちと すず） */
+const KOROKORO: Rows = [
+  "..kk.........",
+  ".krrk........",
+  ".krrk........",
+  "..kkkk.......",
+  "....TTkk.....",
+  "......TTkk...",
+  "........TTkk.",
+  ".........kkTT",
+  ".......kkTT..",
+  ".....kkTT....",
+  "..k.kTT......",
+  ".kyk.........",
+  "kyyyk........",
+  "kkkkk........",
+];
+
+/** v0.51.0：しろの がっしょうだん（うたう ふたり） */
+const GASSHO: Rows = [
+  ".kkkkk.kkkkk.",
+  "krrrrrkgggggk",
+  "kwwwwwkwwwwwk",
+  "kwkwkwkwkwkwk",
+  "kwwwwwkwwwwwk",
+  "kwwhwwkwwhwwk",
+  "kwwwwwkwwwwwk",
+  ".kkkkk.kkkkk.",
+];
+
+/** v0.51.0：しろと ホッケー（マレットと パック） */
+const HOCKEY: Rows = [
+  "..kkkkk......",
+  ".kbbbbbk.....",
+  "kbbkkkbbk....",
+  "kbkBBBkbk....",
+  "kbkBBBkbk....",
+  "kbbkkkbbk....",
+  ".kbbbbbk.....",
+  "..kkkkk..kkk.",
+  "........kdddk",
+  "........kdddk",
+  ".........kkk.",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -1100,6 +1191,12 @@ export const SPRITES = {
   hitofude: HITOFUDE,
   dokoka: DOKOKA,
   yuki: YUKI,
+  fude: FUDE,
+  origami: ORIGAMI,
+  present: PRESENT,
+  korokoro: KOROKORO,
+  gassho: GASSHO,
+  hockey: HOCKEY,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

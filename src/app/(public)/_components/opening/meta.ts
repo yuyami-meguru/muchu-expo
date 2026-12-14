@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee", "kamishibai", "glass", "sunae", "shishimai", "karakuri", "hinode"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee", "kamishibai", "glass", "sunae", "shishimai", "karakuri", "hinode", "tree", "chochin"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -69,6 +69,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   // v0.50.0（2026-12-10 ユーザー「20 周目も足す」）。からくりどけいの ひとことは、作り終えてから見直した
   { id: "karakuri", name: "からくりどけい", hint: "白紙が とけいの 塔に。12\u00a0時、白い にんぎょうが ドレミで 8\u00a0色に", color: "#8a5a22", extra: true },
   { id: "hinode", name: "ひので", hint: "白紙の 空に、ひのでが のぼる。8\u00a0色の ひかり", color: "#f39a2b", extra: true },
+  // v0.51.0（2026-12-14 ユーザー「21 周目も足す」）。ひとことは、作り終えてから見直した
+  { id: "tree", name: "ツリー", hint: "白紙が おれて ツリーに。8\u00a0色の かざりと ほし。しろが ばあ！", color: "#2f8f57", extra: true },
+  { id: "chochin", name: "ちょうちん", hint: "白い ちょうちんに 8\u00a0色の あかり。空へ のぼって 白紙に もどる", color: "#e2453c", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */
