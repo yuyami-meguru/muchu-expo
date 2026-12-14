@@ -91,7 +91,7 @@ export function SecretTheater() {
           <span className="keep">ぜんぶで 8 つ。</span>
           <span className="keep">押すと、何回でも見られます。</span>
           <span className="keep">いちばん下に、</span>
-          <span className="keep">おまけの演出も 26 こ。</span>
+          <span className="keep">おまけの演出も 28 こ。</span>
         </p>
         <div className="hs-th-bar">
           <button type="button" className="hm-btn hm-btn--main" onClick={random}>
@@ -284,8 +284,12 @@ function PatternCard({ p, seen }: { p: PatternMeta; seen: number }) {
       onPointerLeave={leave}
     >
       <canvas ref={cv} className="hs-pat-pv" aria-hidden="true" />
-      <span className="hs-pat-name">{p.name}</span>
-      <span className="hs-pat-hint">{p.hint}</span>
+      {/* v0.52.0：--n は 題名の 字の 数（ひみつの 演出は うしろの「 ★」の ぶんも 足す）。長い 題名だけ 字を 小さく して 1 行に おさめる */}
+      <span className="hs-pat-name" style={{ "--n": [...p.name].length + (p.secret ? 1.9 : 0.3) } as CSSProperties}>
+        {p.name}
+      </span>
+      {/* v0.52.0：ことばの 間を あけて 書いた 説明（空白が 2 つ 以上）は、空白の 所で おる（せまい 画面で「もこも｜この」と おれないように） */}
+      <span className={(p.hint.match(/ /g) ?? []).length >= 2 ? "hs-pat-hint is-wakachi" : "hs-pat-hint"}>{p.hint}</span>
       <span className={seen ? "hs-pat-seen is-seen" : "hs-pat-seen"}>{seen ? `見た（${seen} 回）` : "未視聴"}</span>
     </button>
   );

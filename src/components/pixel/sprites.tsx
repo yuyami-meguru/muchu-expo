@@ -1129,6 +1129,90 @@ const HOCKEY: Rows = [
   ".........kkk.",
 ];
 
+/** v0.52.0：しろの おおそうじ（ほうきと ほこり） */
+const HOUKI: Rows = [
+  ".....T.......",
+  ".....T.......",
+  ".....T.......",
+  ".....T.......",
+  "....kkk......",
+  "...kyyyk.....",
+  "..kyyyyyk....",
+  ".kyyyyyyyk...",
+  ".kyOyOyOyk..l",
+  ".kkkkkkkkk.ll",
+];
+
+/** v0.52.0：しろの スケート（スケートぐつ） */
+const ICESKATE: Rows = [
+  "...kkkk......",
+  "...kwwk......",
+  "...kwrk......",
+  "...kwwk......",
+  "...kwrkkkk...",
+  "...kwwwwwwk..",
+  "...kwwwwwwwk.",
+  "...kkkkkkkkk.",
+  ".....m...m...",
+  "..mmmmmmmmmm.",
+];
+
+/** v0.52.0：しろの コップけんばん（水の 量が ちがう コップ） */
+const KOPPU: Rows = [
+  "kwwk.kwwk.kwwk",
+  "kwwk.kwwk.kssk",
+  "kwwk.kssk.kssk",
+  "kssk.kssk.kssk",
+  "kssk.kssk.kssk",
+  "kkkk.kkkk.kkkk",
+];
+
+/** v0.52.0：白紙たけとんぼ（はねと じく） */
+const TAKETOMBO: Rows = [
+  ".kkkkk.kkkkk.",
+  "kwttttkttttwk",
+  ".kkkkkTkkkkk.",
+  "......T......",
+  "......T......",
+  "......T......",
+  "......T......",
+  "......T......",
+  "......T......",
+];
+
+/** v0.52.0：白紙はんこ（はんこと しゅいろの あと） */
+const HANKO: Rows = [
+  "...kkk.......",
+  "..kTtTk......",
+  "..kTtTk......",
+  "..kTtTk......",
+  ".kkkkkkk.....",
+  ".kwwwwwk.....",
+  ".kwwwwwk.....",
+  ".krrrrrk.rrr.",
+  ".kkkkkkkrwwwr",
+  "........rwrwr",
+  "........rwwwr",
+  ".........rrr.",
+];
+
+/** v0.52.0：しろの だんごや（だんご 2 本） */
+const DANGO: Rows = [
+  "..t.....t..",
+  ".kkk...kkk.",
+  "khhhk.krrrk",
+  "khhhk.krrrk",
+  ".kkk...kkk.",
+  "kwwwk.kyyyk",
+  "kwwwk.kyyyk",
+  ".kkk...kkk.",
+  "kgggk.kbbbk",
+  "kgggk.kbbbk",
+  ".kkk...kkk.",
+  "..t.....t..",
+  "..T.....T..",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -1197,6 +1281,12 @@ export const SPRITES = {
   korokoro: KOROKORO,
   gassho: GASSHO,
   hockey: HOCKEY,
+  houki: HOUKI,
+  iceskate: ICESKATE,
+  koppu: KOPPU,
+  taketombo: TAKETOMBO,
+  hanko: HANKO,
+  dango: DANGO,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

@@ -8,16 +8,18 @@
  * 章を足すとき：LOADERS・secret-later-data.ts・secret-later.css（地の色と高さ）の 3 か所
  */
 import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
-import { built, refocus, register, startLater, swapped } from "./secret-later-core";
+import { built, leaving, refocus, register, startLater, swapped } from "./secret-later-core";
 import { LATER, type LaterId } from "./secret-later-data";
 import "../secret-later.css";
 
 const LOADERS: Record<LaterId, () => Promise<ComponentType>> = {
   "hs-kc": () => import("./secret-closet").then((m) => m.SecretCloset),
   "hs-ro": () => import("./secret-room").then((m) => m.SecretRoom),
+  "hs-ok": () => import("./secret-osouji").then((m) => m.SecretOsouji),
   "hs-od": () => import("./secret-odekake").then((m) => m.SecretOdekake),
   "hs-cr": () => import("./secret-crepe").then((m) => m.SecretCrepe),
   "hs-yd": () => import("./secret-yukidaruma").then((m) => m.SecretYukidaruma),
+  "hs-sk": () => import("./secret-skate").then((m) => m.SecretSkate),
   "hs-pr": () => import("./secret-present").then((m) => m.SecretPresent),
   "hs-fs": () => import("./secret-tsuri").then((m) => m.SecretTsuri),
   "hs-st": () => import("./secret-story").then((m) => m.SecretStory),
@@ -27,6 +29,7 @@ const LOADERS: Record<LaterId, () => Promise<ComponentType>> = {
   "hs-mn": () => import("./secret-manekko").then((m) => m.SecretManekko),
   "hs-mo": () => import("./secret-mochi").then((m) => m.SecretMochi),
   "hs-gs": () => import("./secret-gassho").then((m) => m.SecretGassho),
+  "hs-kb": () => import("./secret-koppu").then((m) => m.SecretKoppu),
   "hs-jp": () => import("./secret-jump").then((m) => m.SecretJump),
   "hs-mg": () => import("./secret-micro").then((m) => m.SecretMicro),
   "hs-sm": () => import("./secret-sumo").then((m) => m.SecretSumo),
@@ -41,11 +44,13 @@ const LOADERS: Record<LaterId, () => Promise<ComponentType>> = {
   "hs-tw": () => import("./secret-tower").then((m) => m.SecretTower),
   "hs-pb": () => import("./secret-pinball").then((m) => m.SecretPinball),
   "hs-hk": () => import("./secret-hikouki").then((m) => m.SecretHikouki),
+  "hs-tb": () => import("./secret-taketombo").then((m) => m.SecretTaketombo),
   "hs-tk": () => import("./secret-tako").then((m) => m.SecretTako),
   "hs-paint": () => import("./secret-paint").then((m) => m.SecretPaint),
   "hs-fr": () => import("./secret-frame").then((m) => m.SecretFrame),
   "hs-ng": () => import("./secret-nenga").then((m) => m.SecretNenga),
   "hs-kg": () => import("./secret-kakizome").then((m) => m.SecretKakizome),
+  "hs-hc": () => import("./secret-hanko").then((m) => m.SecretHanko),
   "hs-fk": () => import("./secret-fuku").then((m) => m.SecretFuku),
   "hs-kr": () => import("./secret-kirie").then((m) => m.SecretKirie),
   "hs-og": () => import("./secret-origami").then((m) => m.SecretOrigami),
@@ -55,6 +60,7 @@ const LOADERS: Record<LaterId, () => Promise<ComponentType>> = {
   "hs-cp": () => import("./secret-capsule").then((m) => m.SecretCapsule),
   "hs-mt": () => import("./secret-match").then((m) => m.SecretMatch),
   "hs-ks": () => import("./secret-kasane").then((m) => m.SecretKasane),
+  "hs-dg": () => import("./secret-dango").then((m) => m.SecretDango),
   "hs-mc": () => import("./secret-machigai").then((m) => m.SecretMachigai),
   "hs-dk": () => import("./secret-dokoka").then((m) => m.SecretDokoka),
   "hs-lg": () => import("./secret-logic").then((m) => m.SecretLogic),
@@ -206,5 +212,14 @@ function wants(): LaterId[] {
 /** 段取り（画面には何も出さない） */
 export function LaterBoss() {
   useEffect(() => startLater(wants()), []);
+  return null;
+}
+
+/**
+ * v0.52.0：画面の中で ほかの ページ（下の タブの「ゲーム」など）へ 移る とき、見ていた所を 残す（「戻る」で もどったとき 用。secret-later-core.ts の leaving）。
+ * 章より 前に 置く（ページを 片づける ときは 前から 順に 外すので、章が 画面から 外れる 前に 呼ばれる。LaterBoss は 章より あと なので、間に合わない）
+ */
+export function LaterLeave() {
+  useLayoutEffect(() => leaving, []);
   return null;
 }

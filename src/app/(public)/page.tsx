@@ -9,6 +9,7 @@ import { AWARD_KEY, parseAward } from "./award/award-data";
 import { EVENT, VENUE } from "@/lib/venue";
 import { allSchedule } from "@/lib/schedule";
 import { radioShown } from "@/lib/radio-shop";
+import { homeNow } from "@/lib/home-now";
 import { Countdown } from "./_components/countdown";
 import { DayStrip, HeroCta, HeroSection } from "./_components/hero-parts";
 import { HomeTop } from "./_components/home-top";
@@ -25,18 +26,6 @@ import "./home.css";
 // 学校のサイトにある PDF は、正しくはチラシ（パンフレットではない。2026-11-26 のユーザーの指摘）
 const FLYER = "https://www.kodaikoko.ed.jp/encourage/img/mutyubanpaku_261128.pdf";
 
-/**
- * いまの時刻。手元（next dev）だけ、クッキー dev-now（日時の文字か、ミリ秒の数）で変えられる
- * （ひみつのホームを前もって確かめるため。本番では読まない）
- */
-async function homeNow() {
-  if (process.env.NODE_ENV !== "production") {
-    const v = (await cookies()).get("dev-now")?.value ?? "";
-    const t = /^\d+$/.test(v) ? Number(v) : Date.parse(v);
-    if (!Number.isNaN(t)) return t;
-  }
-  return Date.now();
-}
 
 /**
  * ひみつのホームを開いたときに、演出を出すか・どれを出すか（v0.32.0）。

@@ -348,22 +348,67 @@ function savePos() {
   }
 }
 
-/** このページを読みこんだとき（ほかのページから画面の中で移ってきたときは、しない） */
-let placed = false;
-function place() {
-  if (placed) return;
-  placed = true;
-  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!nav) return;
+/** # の行き先が 章の見出しなら、組み立てて 合わせる */
+function toHash() {
+  const hid = decodeURIComponent(location.hash.slice(1));
+  if (/^hs-[a-z]+-h$/.test(hid) && document.getElementById(hid)) goTo(hid, true);
+}
+
+/**
+ * 画面の中の「戻る」「進む」。v0.52.0：下の タブの「ゲーム」の ページと 行き来するので、
+ * ひみつのホームから 出るときに 見ていた所を 残し、もどってきたら そこへ（# の 章へ 飛ばない）。
+ * 印を つけるのは、ページが 入れかわる 前：移動の 前の 合図（navigate。使えるブラウザ）と、popstate を いちばん先に（capture）。
+ * （popstate は、Next.js が その場で 次の ページを 描くので、ふつうに 待つと 間に合わない）
+ */
+let popAt = -Infinity;
+let popHref = "";
+let popSaved = false;
+let homePath = "";
+const SECS = "main > section[aria-labelledby]";
+function traversing(to: string) {
+  popAt = stamp();
+  popHref = to;
+  // ひみつのホームから 出る：いま 見ている所を 残す（章が 画面に のこって いる ときだけ）
   try {
-    if (new URL(nav.name).pathname !== location.pathname) return;
-    if (nav.type === "navigate") {
-      // # のリンクで開いた：行き先の章を組み立てて、合わせ直す（上のほうの札などが あとから出て、ずれるため）
-      const hid = decodeURIComponent(location.hash.slice(1));
-      if (/^hs-[a-z]+-h$/.test(hid) && document.getElementById(hid)) goTo(hid, true);
-      return;
+    if (running && new URL(to).pathname !== homePath && document.querySelector(SECS)) {
+      savePos();
+      popSaved = true;
     }
-    // 読みこみ直した：見ていた所へ。人が先に動かしていたら、しない
+  } catch {
+    /* 残せないときは、そのまま */
+  }
+}
+if (typeof window !== "undefined") {
+  const nav = (window as unknown as { navigation?: EventTarget }).navigation;
+  nav?.addEventListener("navigate", (e) => {
+    const ev = e as Event & { navigationType?: string; destination?: { url?: string } };
+    if (ev.navigationType === "traverse" && ev.destination?.url) traversing(ev.destination.url);
+  });
+  window.addEventListener(
+    "popstate",
+    () => {
+      // 移動の 前の 合図で 印を つけて あれば、そのまま
+      if (popHref === location.href && stamp() - popAt < 2_000) return;
+      traversing(location.href);
+    },
+    true,
+  );
+}
+
+/** ひみつのホームから、画面の中で ほかの ページへ 移る とき（章が 画面から 外れる 前に 呼ぶ＝secret-later.tsx の LaterLeave） */
+export function leaving() {
+  if (!running) return;
+  // 「戻る」「進む」で 出たときは、popstate で 残してある（いまは もう 行き先の 位置かも しれないので、残し直さない）
+  if (popSaved) {
+    popSaved = false;
+    return;
+  }
+  savePos();
+}
+
+/** 見ていた所（POS_KEY）へ もどす。人が先に動かしていたら、しない。waitLoad：ブラウザが 元の所へ もどす（読みこみ終わるころ）のを 待つ */
+function restorePos(waitLoad: boolean) {
+  try {
     const v = JSON.parse(window.sessionStorage.getItem(POS_KEY) ?? "null") as { h?: unknown; off?: unknown } | null;
     if (!v || typeof v.h !== "string" || typeof v.off !== "number") return;
     const { h, off } = v as { h: string; off: number };
@@ -393,12 +438,43 @@ function place() {
         }, 400);
       });
     };
-    // ブラウザが元の所へもどすのは、読みこみ終わるころ（そのあとで合わせる）
-    if (document.readyState === "complete") go();
+    if (!waitLoad || document.readyState === "complete") go();
     else window.addEventListener("load", () => window.setTimeout(go, 60), { once: true });
   } catch {
     /* 合わせられないときは、そのまま */
   }
+}
+
+/**
+ * このページを読みこんだとき。読みこみ直したら、見ていた所へ。
+ * v0.52.0（2026-12-15 ユーザー「新しく真ん中の予定をゲームに変更して見やすさを上げよっか」）：ほかのページから画面の中で移ってきたとき
+ * （下の タブの「ゲーム」の ページの「/#hs-xx-h」など）も、# の行き先の章へ。# が なければ、何もしない。
+ * 画面の中の「戻る」「進む」で もどってきたときは、# より 見ていた所
+ */
+let placed = false;
+function place() {
+  const first = !placed;
+  placed = true;
+  homePath = location.pathname;
+  if (!first && popHref === location.href && stamp() - popAt < 10_000) {
+    restorePos(false);
+    return;
+  }
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  let here = false;
+  try {
+    here = first && !!nav && new URL(nav.name).pathname === location.pathname;
+  } catch {
+    here = false;
+  }
+  if (!here || !nav) {
+    toHash();
+    return;
+  }
+  // # のリンクで開いた：行き先の章を組み立てて、合わせ直す（上のほうの札などが あとから出て、ずれるため）
+  if (nav.type === "navigate") toHash();
+  // 読みこみ直した：見ていた所へ（ブラウザが元の所へもどすのは、読みこみ終わるころ。そのあとで合わせる）
+  else restorePos(true);
 }
 
 /** 段取りを始める（ひみつのホームに 1 つ。もどり値で、やめる）。wants は、遠くても手が空いたときに組み立てる章 */

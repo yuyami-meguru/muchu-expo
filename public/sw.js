@@ -29,7 +29,8 @@ const OFFLINE_URL = "/offline.html";
 const OFFLINE_STAFF_URL = "/offline-staff.html";
 
 // お客さん側のページ（保存してよいもの）
-const PUBLIC_PAGE = /^\/(|shops(\/[a-z0-9-]+)?|schedule|map|info|survey|radio|award)$/;
+// v0.52.0：下の タブの「ゲーム」（ひみつのホームの ころ）も
+const PUBLIC_PAGE = /^\/(|games|shops(\/[a-z0-9-]+)?|schedule|map|info|survey|radio|award)$/;
 // ページの保存の名前に入れる ? の中身（ほかの ?（広告の印など）は捨てる）
 const PAGE_PARAMS = ["area", "place", "kind"];
 // 名前に版の印が入っていて、ずっと変わらないもの（版をまたいで残す）

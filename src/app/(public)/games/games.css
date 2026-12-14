@@ -1,0 +1,61 @@
+/* v0.52.0：ゲーム（games/page.tsx・games-list.tsx）。下の タブの まんなか。遊びを なかまごとに、絵・名前・1 文の 説明で 大きく 並べる */
+.gm-wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
+.gm-head { padding: 32px 0 4px; }
+.gm-eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 0.22em; color: var(--primary); }
+.gm-h1 { font-weight: 400; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1.25; margin: 2px 0 6px; }
+.gm-lead { margin: 0; color: var(--ink-2); }
+
+/* しぼりこみ と［まよったら おまかせ］（ひみつのホームの メニューと 同じ 形） */
+.gm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 4px; }
+.gm-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.gm-cats button {
+  min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 0.9rem; color: var(--ink); background: var(--surface);
+  border: 2px solid var(--ink); border-radius: 999px; cursor: pointer;
+}
+.gm-cats button[aria-pressed="true"] { color: var(--surface); background: var(--ink); }
+.gm-dice {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 16px 4px 10px; color: #1f2547; background: #f7d03a; cursor: pointer;
+  border: 3px solid #1f2547; border-radius: 999px; box-shadow: 0 3px 0 #1f2547; font: inherit; font-weight: 900; font-size: 0.95rem; line-height: 1.3;
+}
+.gm-dice svg { flex: none; image-rendering: pixelated; }
+.gm-dice:active { translate: 0 3px; box-shadow: none; }
+.gm-cats button:focus-visible, .gm-dice:focus-visible { outline: 3px solid var(--date); outline-offset: 2px; }
+
+/* なかまの まとまり */
+.gm-sec { margin-top: 26px; }
+.gm-h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; line-height: 1.3; }
+.gm-h2 small { font-family: var(--font); font-size: 0.85rem; font-weight: 700; color: var(--ink-3); }
+.gm-sec--new { padding: 14px 14px 16px; margin-left: -14px; margin-right: -14px; border-radius: var(--r-card); background: var(--surface-2); }
+@media (max-width: 380px) {
+  .gm-card { gap: 10px; padding: 12px 10px 10px; }
+  .gm-ico { width: 48px; height: 48px; }
+}
+.gm-sec--new .gm-h2::before { content: "★"; color: #e2453c; }
+
+/* 1 つの 遊び（押すと、ホームの その 遊びへ） */
+.gm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.gm-card {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 100%; min-height: 80px; padding: 12px 12px 10px; color: var(--ink); text-decoration: none;
+  background: var(--surface); border: 3px solid var(--ink); border-radius: var(--r-card); box-shadow: 0 4px 0 var(--c);
+}
+.gm-ico {
+  flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px; border: 2px solid var(--c);
+  background: var(--surface-2); background: color-mix(in srgb, var(--c) 20%, var(--surface));
+}
+.gm-ico svg { image-rendering: pixelated; }
+.gm-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gm-name { font-weight: 900; font-size: 1.08rem; line-height: 1.4; }
+.gm-desc { font-size: 0.82rem; font-weight: 700; line-height: 1.55; color: var(--ink-2); }
+/* 札は、カードの 上の ふちに 貼る シール（説明の 幅を とらない。文字を 大きく しても くずれない） */
+.gm-tags { position: absolute; top: -11px; right: 10px; display: flex; gap: 6px; pointer-events: none; }
+.gm-tags:empty { display: none; }
+.gm-tags small { padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; font-size: 0.72rem; font-weight: 900; line-height: 1.5; white-space: nowrap; }
+.gm-new { color: #fff; background: #e2453c; font-family: var(--font-display); font-weight: 400 !important; letter-spacing: 0.04em; }
+.gm-ask { color: #1f2547; background: #f7d03a; }
+.gm-count { color: var(--surface); background: var(--ink); }
+.gm-card:hover .gm-name { text-decoration: underline; }
+.gm-card:active { translate: 0 3px; box-shadow: 0 1px 0 var(--c); }
+.gm-card:focus-visible { outline: 3px solid var(--date); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .gm-card:active, .gm-dice:active { translate: none; } }
+@media print { .gm-bar { display: none; } .gm-card { box-shadow: none; } }

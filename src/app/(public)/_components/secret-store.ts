@@ -294,7 +294,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey" | "osouji" | "skate" | "koppu" | "taketombo" | "hanko" | "dango";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -326,6 +326,8 @@ const V49_FROM = "2026-12-11";
 const V50_FROM = "2026-12-13";
 /** v0.51.0 で足したおねがい（かきぞめ・おりがみ・プレゼントくばり・ころころ・がっしょうだん・ホッケー）は、12/17 から */
 const V51_FROM = "2026-12-17";
+/** v0.52.0 で足したおねがい（おおそうじ・スケート・コップけんばん・たけとんぼ・はんこ・だんごや）は、12/20 から */
+const V52_FROM = "2026-12-20";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -409,6 +411,13 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "korokoro", need: 1, text: "白紙ころころの コースを 1\u00a0つ クリアする", href: "#hs-ko-h", from: V51_FROM },
   { kind: "gassho", need: 1, text: "しろの がっしょうだんで 1\u00a0きょく うたう", href: "#hs-gs-h", from: V51_FROM },
   { kind: "hockey", need: 1, text: "しろと ホッケーで 1\u00a0点 とる", href: "#hs-hy-h", from: V51_FROM },
+  // v0.52.0（2026-12-15 ユーザー「22 周目も足す」）
+  { kind: "osouji", need: 1, text: "しろの おおそうじで 1\u00a0へや かたづける", href: "#hs-ok-h", from: V52_FROM },
+  { kind: "skate", need: 1, text: "しろの スケートで ほしを 5\u00a0こ あつめる", href: "#hs-sk-h", from: V52_FROM },
+  { kind: "koppu", need: 1, text: "コップけんばんで 1\u00a0きょく えんそうする", href: "#hs-kb-h", from: V52_FROM },
+  { kind: "taketombo", need: 1, text: "白紙たけとんぼを 1\u00a0回 キャッチする", href: "#hs-tb-h", from: V52_FROM },
+  { kind: "hanko", need: 1, text: "白紙はんこを 1\u00a0回 おす", href: "#hs-hc-h", from: V52_FROM },
+  { kind: "dango", need: 1, text: "しろの だんごやで 1\u00a0もん そろえる", href: "#hs-dg-h", from: V52_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -440,6 +449,8 @@ const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V50_FROM, salt: "#964002" },
   // v0.51.0：12/17 から。6 つの新しい章（かきぞめ・おりがみ・プレゼントくばり・ころころ・がっしょうだん・ホッケー）も入れて選び直し（.work/v045/salt51.mjs）
   { from: V51_FROM, salt: "#538378" },
+  // v0.52.0：12/20 から。6 つの新しい章（おおそうじ・スケート・コップけんばん・たけとんぼ・はんこ・だんごや）も入れて選び直し（.work/v045/salt52.mjs）
+  { from: V52_FROM, salt: "#915021" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";

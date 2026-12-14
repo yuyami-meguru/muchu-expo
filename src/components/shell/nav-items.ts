@@ -32,6 +32,16 @@ export const PUBLIC_NAV: NavItem[] = [
   { key: "info", label: "ご来場の方へ", short: "ご案内", href: "/info", icon: "情報" },
 ];
 
+/**
+ * v0.52.0（2026-12-15 ユーザー「新しく真ん中の予定をゲームに変更して見やすさを上げよっか」）：
+ * ひみつのホームの ころ（11/29 から）は、下の タブの まんなか（予定）を「ゲーム」に（遊びの 一覧＝(public)/games）。
+ * タイムテーブルは、いちばん下の 案内から 開ける
+ */
+const GAMES_ITEM: NavItem = { key: "games", label: "ゲーム", href: "/games", icon: "ゲーム" };
+export function publicNav(secret: boolean): NavItem[] {
+  return secret ? PUBLIC_NAV.map((i) => (i.key === "schedule" ? GAMES_ITEM : i)) : PUBLIC_NAV;
+}
+
 export const PUBLIC_FOOTER: FooterColumn[] = [
   {
     title: "見る",
@@ -51,9 +61,10 @@ export const PUBLIC_FOOTER: FooterColumn[] = [
   },
 ];
 
-/** いちばん下の案内。校内ラジオを隠しているとき（radio-shop.ts）は「校内ラジオ」を外す */
-export function publicFooter(radio: boolean): FooterColumn[] {
-  return radio ? PUBLIC_FOOTER : PUBLIC_FOOTER.map((c) => ({ ...c, links: c.links.filter((l) => l.href !== "/radio") }));
+/** いちばん下の案内。校内ラジオを隠しているとき（radio-shop.ts）は「校内ラジオ」を外す。ひみつのホームの ころは、「見る」の はじめに「ゲーム」 */
+export function publicFooter(radio: boolean, secret = false): FooterColumn[] {
+  const cols = radio ? PUBLIC_FOOTER : PUBLIC_FOOTER.map((c) => ({ ...c, links: c.links.filter((l) => l.href !== "/radio") }));
+  return secret ? cols.map((c, i) => (i === 0 ? { ...c, links: [{ label: "ゲーム", href: "/games" }, ...c.links] } : c)) : cols;
 }
 
 /* ───── 従業員側（お店の人・実行委員） ───── */
