@@ -24,6 +24,7 @@ import { SecretShikake } from "./secret-shikake";
 import { SecretShikake48 } from "./secret-shikake48";
 import { SecretShikake49 } from "./secret-shikake49";
 import { SecretShikake50 } from "./secret-shikake50";
+import { SecretShikake51 } from "./secret-shikake51";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
@@ -92,6 +93,8 @@ export function SecretHome({
       <SecretShikake49 />
       {/* v0.50.0：ロケット しろ（かくれたしかけ）・ぜんぶ まわった（章を ぜんぶ 見に行く） */}
       <SecretShikake50 />
+      {/* v0.51.0：100 m の さんぽ・8 の 日（しかけ。かくれんぼ名人は secret-hide.tsx） */}
+      <SecretShikake51 />
       <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
@@ -166,6 +169,9 @@ export function SecretHome({
       {/* v0.50.0：しろの ゆきだるま（ゆきだまを ころがして つみ、かざる） */}
       <Later id="hs-yd" />
 
+      {/* v0.51.0：しろの プレゼントくばり（そりから プレゼントを おとして、えんとつに とどける） */}
+      <Later id="hs-pr" />
+
       {/* v0.46.0：しろのつりぼり（紙の さかなを つる。8 色の さかなの ずかん） */}
       <Later id="hs-fs" />
 
@@ -210,6 +216,9 @@ export function SecretHome({
       {/* v0.50.0：しろと もちつき（リズムに あわせて つく。しろが かえす） */}
       <Later id="hs-mo" />
 
+      {/* v0.51.0：しろの がっしょうだん（8 色の なかまが うたう。りんしょうも） */}
+      <Later id="hs-gs" />
+
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <Later id="hs-jp" />
 
@@ -218,6 +227,9 @@ export function SecretHome({
 
       {/* v0.40.0：紙ずもう（とんとんたたいて、紙のおすもうさんを動かす。1 人でも 2 人でも） */}
       <Later id="hs-sm" />
+
+      {/* v0.51.0：しろと ホッケー（パックを はじいて、しろの ゴールに いれる。ふたりでも） */}
+      <Later id="hs-hy" />
 
       {/* v0.49.0：しろと おはじき（はじいて、おなじ 色に あてる。しろと こうたい） */}
       <Later id="hs-oh" />
@@ -259,10 +271,16 @@ export function SecretHome({
 
       {/* v0.49.0：しろの ねんがじょう（スタンプと 色で つくって、画像で 保存。印刷して 出せる） */}
       <Later id="hs-ng" />
+
+      {/* v0.51.0：白紙かきぞめ（ふでと すみで、白い 紙に 字を 書く。お手本も） */}
+      <Later id="hs-kg" />
       {/* v0.40.0：白紙ふくわらい（目かくしで、しろの顔に目・まゆ・はな・くちをおく） */}
       <Later id="hs-fk" />
       {/* v0.42.0：白紙きりえ（折って、切って、ひらく） */}
       <Later id="hs-kr" />
+
+      {/* v0.51.0：白紙おりがみ（おる 線に そって 白い 紙を おり、かたちを つくる） */}
+      <Later id="hs-og" />
 
       {/* v0.46.0：パラパラ工房（1 まいずつ絵をかいて、うごくアニメに） */}
       <Later id="hs-pp" />
@@ -300,6 +318,9 @@ export function SecretHome({
 
       {/* v0.48.0：白紙せんろ（せんろを まわして つなぎ、でんしゃを えきまで） */}
       <Later id="hs-sn" />
+
+      {/* v0.51.0：白紙ころころ（紙の さかみちを おいて、玉を ゴールへ。すずが なる） */}
+      <Later id="hs-ko" />
 
       {/* v0.49.0：おせちの じゅうばこ（かたちの ちがう ごちそうを、すきまなく つめる パズル） */}
       <Later id="hs-os" />

@@ -87,6 +87,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   hitofude: { sprite: "hitofude", color: "#3b5cc4" },
   dokoka: { sprite: "dokoka", color: "#5fbe85" },
   yukidaruma: { sprite: "yuki", color: "#7fd0f5" },
+  // v0.51.0
+  kakizome: { sprite: "fude", color: "#e2453c" },
+  origami: { sprite: "origami", color: "#ee82b4" },
+  present: { sprite: "present", color: "#5fbe85" },
+  korokoro: { sprite: "korokoro", color: "#f7d03a" },
+  gassho: { sprite: "gassho", color: "#7fd0f5" },
+  hockey: { sprite: "hockey", color: "#3b5cc4" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */

@@ -131,6 +131,17 @@ export const SECRETS = [
   // v0.50.0：かくれたしかけ（ロケット しろ＝secret-shikake50.tsx）と、ぜんぶの章を見に行く（secret-shikake50.tsx）
   { id: "roket", name: "ロケット しろ", hint: "いちばん 下から、いっきに いちばん 上へ もどると…？", hidden: true },
   { id: "zenbu", name: "ぜんぶ まわった", hint: "遊び場の 章を、ぜんぶ 見に行く" },
+  // v0.51.0（2026-12-14 ユーザー「21 周目も足す」）：かきぞめ・おりがみ・プレゼントくばり・ころころ・がっしょうだん・ホッケー
+  { id: "kakizome", name: "かきぞめ名人", hint: "白紙かきぞめで、はなまるを 8\u00a0こ もらう" },
+  { id: "origami", name: "おりがみ名人", hint: "白紙おりがみで、ぜんぶの かたちを おる" },
+  { id: "present", name: "よぞらの はいたつ", hint: "しろの プレゼントくばりで、1\u00a0回で 30\u00a0こ とどける" },
+  { id: "korokoro", name: "ころころの たつじん", hint: "白紙ころころの、さいごの コースまで" },
+  { id: "gassho", name: "りんしょう", hint: "しろの がっしょうだんで、りんしょうを さいごまで きく" },
+  { id: "hockey", name: "ホッケー名人", hint: "しろと ホッケーで、「つよい」しろに かつ" },
+  // v0.51.0：しかけ（100 m の さんぽ・8 の 日＝secret-shikake51.tsx、かくれんぼ名人＝secret-hide.tsx）
+  { id: "kyori", name: "100\u00a0m の さんぽ", hint: "このページを、ぜんぶで 100\u00a0m ぶん スクロールする" },
+  { id: "hachi", name: "8 の 日", hint: "8 の つく 日に 来ると…？" },
+  { id: "kakurenbo", name: "かくれんぼ名人", hint: "かくれている しろを、ちがう日に 5\u00a0回 見つける" },
   { id: "days3", name: "また来たよ", hint: "ちがう日に 3\u00a0回、このページに来る" },
   { id: "qr", name: "館内の地図から", hint: "パンフや館内の地図の QR から開く" },
   { id: "early", name: "早起き", hint: "朝 5\u00a0時から 7\u00a0時のあいだに開く" },
