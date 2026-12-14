@@ -3,7 +3,8 @@ import { SiteAlertBar } from "@/components/live/live-parts";
 import { LiveProvider } from "@/components/live/live-provider";
 import { SignalBanner } from "@/components/live/signal-banner";
 import { SwRegister } from "@/components/live/sw-register";
-import { PUBLIC_NAV, PublicShell, publicFooter } from "@/components/shell";
+import { PublicShell, publicFooter, publicNav } from "@/components/shell";
+import { homeNow, isSecretTime } from "@/lib/home-now";
 import { EMPTY_LIVE, liveOf, type Live } from "@/lib/live";
 import { loadPublicOps } from "@/lib/ops-server";
 import { radioShown } from "@/lib/radio-shop";
@@ -29,6 +30,8 @@ export default async function PublicLayout({ children }: { children: React.React
   } catch (e) {
     console.error("いまの様子を読めませんでした", e);
   }
+  // v0.52.0：ひみつのホームの ころ（11/29 から）は、下の タブの まんなかを「ゲーム」に（nav-items.ts の publicNav）
+  const secret = isSecretTime(await homeNow());
   return (
     <LiveProvider initial={initial}>
       <SwRegister />
@@ -36,8 +39,8 @@ export default async function PublicLayout({ children }: { children: React.React
         <NavPending />
       </Suspense>
       <PublicShell
-        items={PUBLIC_NAV}
-        footer={publicFooter(radioOn)}
+        items={publicNav(secret)}
+        footer={publicFooter(radioOn, secret)}
         top={
           <>
             <SiteAlertBar />

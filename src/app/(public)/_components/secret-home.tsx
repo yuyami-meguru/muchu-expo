@@ -11,7 +11,7 @@ import { SecretGyoji } from "./secret-gyoji";
 import { SecretHide } from "./secret-hide";
 import { DaysChip } from "./secret-days";
 import { SecretKuzure } from "./secret-kuzure";
-import { Later, LaterBoss } from "./secret-later";
+import { Later, LaterBoss, LaterLeave } from "./secret-later";
 import { SecretMenu } from "./secret-menu";
 import { SecretMission } from "./secret-mission";
 import { SecretNewYear } from "./secret-newyear";
@@ -25,6 +25,7 @@ import { SecretShikake48 } from "./secret-shikake48";
 import { SecretShikake49 } from "./secret-shikake49";
 import { SecretShikake50 } from "./secret-shikake50";
 import { SecretShikake51 } from "./secret-shikake51";
+import { SecretShikake52 } from "./secret-shikake52";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
@@ -73,6 +74,8 @@ export function SecretHome({
   const adventYear = jst.getUTCMonth() === 11 ? jst.getUTCFullYear() : null;
   return (
     <>
+      {/* v0.52.0：ほかの ページへ 移る とき、見ていた所を 残す（いちばん 前に 置く＝章が 外れる 前に 呼ばれる） */}
+      <LaterLeave />
       {/* v0.30.0：開いたときの演出「白紙のページに、新しい物語が奏でられる。」。v0.32.0：8 つの演出を、何回でも（白紙の演出の部屋から） */}
       {/* 知らせを先に置く（舞台が開いたときに送る知らせを、取りこぼさないように） */}
       <SecretToast />
@@ -95,6 +98,8 @@ export function SecretHome({
       <SecretShikake50 />
       {/* v0.51.0：100 m の さんぽ・8 の 日（しかけ。かくれんぼ名人は secret-hide.tsx） */}
       <SecretShikake51 />
+      {/* v0.52.0：まいにちの しろ・おうちの しろ・しろの おんどく（かくれたしかけ） */}
+      <SecretShikake52 />
       <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
@@ -160,6 +165,9 @@ export function SecretHome({
       {/* v0.44.0：しろのおへや（夢中コインで 家具を買って かざる） */}
       <Later id="hs-ro" />
 
+      {/* v0.52.0：しろの おおそうじ（おもちゃを おして、おなじ 色の はこへ。しろの へやを かたづける） */}
+      <Later id="hs-ok" />
+
       {/* v0.45.0：しろのおでかけ（おべんとうを持って おでかけ。しばらくすると、絵はがきを持って帰ってくる） */}
       <Later id="hs-od" />
 
@@ -168,6 +176,9 @@ export function SecretHome({
 
       {/* v0.50.0：しろの ゆきだるま（ゆきだまを ころがして つみ、かざる） */}
       <Later id="hs-yd" />
+
+      {/* v0.52.0：しろの スケート（こおりの うえを すべって、ほしを あつめる。こおりに 絵も かける） */}
+      <Later id="hs-sk" />
 
       {/* v0.51.0：しろの プレゼントくばり（そりから プレゼントを おとして、えんとつに とどける） */}
       <Later id="hs-pr" />
@@ -219,6 +230,9 @@ export function SecretHome({
       {/* v0.51.0：しろの がっしょうだん（8 色の なかまが うたう。りんしょうも） */}
       <Later id="hs-gs" />
 
+      {/* v0.52.0：しろの コップけんばん（コップの 水の 量で 音を あわせて、えんそうする） */}
+      <Later id="hs-kb" />
+
       {/* v0.38.0：夢中ジャンプ（走って、8 色の絵の具を集める） */}
       <Later id="hs-jp" />
 
@@ -261,6 +275,9 @@ export function SecretHome({
       {/* v0.48.0：とべ！紙ひこうき（なげて、風にのって、8 色の わを くぐる） */}
       <Later id="hs-hk" />
 
+      {/* v0.52.0：白紙たけとんぼ（てのひらで まわして とばし、おちてきたら うけとめる） */}
+      <Later id="hs-tb" />
+
       {/* v0.49.0：白紙だこ（ぬって、あげる。風に のって 空 たかく） */}
       <Later id="hs-tk" />
 
@@ -274,6 +291,9 @@ export function SecretHome({
 
       {/* v0.51.0：白紙かきぞめ（ふでと すみで、白い 紙に 字を 書く。お手本も） */}
       <Later id="hs-kg" />
+
+      {/* v0.52.0：白紙はんこ（けしゴムを ほって はんこを つくり、おす。おすと 左右が はんたい） */}
+      <Later id="hs-hc" />
       {/* v0.40.0：白紙ふくわらい（目かくしで、しろの顔に目・まゆ・はな・くちをおく） */}
       <Later id="hs-fk" />
       {/* v0.42.0：白紙きりえ（折って、切って、ひらく） */}
@@ -297,6 +317,9 @@ export function SecretHome({
 
       {/* v0.45.0：いろかさね（同じ色の紙を重ねて、次の色へ） */}
       <Later id="hs-ks" />
+
+      {/* v0.52.0：しろの だんごや（だんごを うつして、くしを 1 本ずつ 1 色に そろえる） */}
+      <Later id="hs-dg" />
 
       {/* v0.41.0：まちがいさがし（ドット絵の 2 まいを見くらべる） */}
       <Later id="hs-mc" />

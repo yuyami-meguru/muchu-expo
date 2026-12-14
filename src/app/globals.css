@@ -261,14 +261,14 @@ p, li, dd, blockquote { text-wrap: pretty; }
 .mx-logo--dark { color: #7fd6a2; }
 
 /* ドット文字の題字（パンフの「エンカレ夢中万博」：緑・こい緑のふち・右下に影）。各ページの大見出しも同じ */
-.px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1 {
+.px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .gm-h1 {
   font-family: var(--font-display); font-weight: 400; color: var(--title); letter-spacing: 0.02em;
   text-shadow: 2px 0 var(--title-edge), -2px 0 var(--title-edge), 0 2px var(--title-edge), 0 -2px var(--title-edge),
     2px 2px var(--title-edge), -2px 2px var(--title-edge), 2px -2px var(--title-edge), -2px -2px var(--title-edge), 4px 5px 0 var(--title-edge);
 }
 /* 32px より小さいときは、ふちを細く・影を短く（字がつぶれないように）。(public)/public.css にも同じ決まりがある（.sc-h1 はここだけ） */
 @media (max-width: 459px) {
-  .hm-h2.px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .rd-h1.px-title {
+  .hm-h2.px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .gm-h1, .rd-h1.px-title {
     text-shadow: 1px 0 var(--title-edge), -1px 0 var(--title-edge), 0 1px var(--title-edge), 0 -1px var(--title-edge), 2px 2px 0 var(--title-edge);
   }
 }
@@ -306,7 +306,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
   :root { --shadow-card: none; --shadow-pop: none; }
   body { background: #fff; }
   /* 題字の緑のふち・影は、紙では黒い塊や、字が何重にも重なった形になる → 影なしの濃い緑 */
-  .px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .mx-logo > span { text-shadow: none !important; }
+  .px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .gm-h1, .mx-logo > span { text-shadow: none !important; }
   .px-title, .sp-h1, .mp-h1, .if-h1, .if-h2, .sv-h1, .sc-h1, .mx-logo { color: var(--title-edge) !important; }
   /* 画面の操作のためのもの（本文へ・知らせ・電波の帯）は紙に出さない */
   .skip, .ui-toast-region, .ui-offline { display: none !important; }

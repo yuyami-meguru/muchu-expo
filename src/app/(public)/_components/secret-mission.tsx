@@ -94,6 +94,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   korokoro: { sprite: "korokoro", color: "#f7d03a" },
   gassho: { sprite: "gassho", color: "#7fd0f5" },
   hockey: { sprite: "hockey", color: "#3b5cc4" },
+  // v0.52.0
+  osouji: { sprite: "houki", color: "#5fbe85" },
+  skate: { sprite: "iceskate", color: "#7fd0f5" },
+  koppu: { sprite: "koppu", color: "#3b5cc4" },
+  taketombo: { sprite: "taketombo", color: "#f39a2b" },
+  hanko: { sprite: "hanko", color: "#e2453c" },
+  dango: { sprite: "dango", color: "#ee82b4" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */
