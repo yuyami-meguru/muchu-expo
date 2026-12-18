@@ -757,9 +757,9 @@ export function SecretMeiro() {
           白紙<wbr />めいろ
         </h2>
         <p className="hm-lead">
-          <span className="keep">{"しろを 出口まで"}</span>
+          <span className="keep">{"しろを 出口まで"}</span>{" "}
           <span className="keep">{"つれていこう。"}</span>
-          <span className="keep">{"8\u00a0色の しずくも"}</span>
+          <span className="keep">{"8\u00a0色の しずくも"}</span>{" "}
           <span className="keep">{"ひろえるかな？"}</span>
         </p>
 

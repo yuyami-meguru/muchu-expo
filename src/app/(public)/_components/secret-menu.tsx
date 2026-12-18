@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { Sprite } from "@/components/pixel/sprites";
 import { SECRET_TOTAL } from "./secret-found";
+import { touchGame } from "./games-memo";
 import { autoScrolling, goTo } from "./secret-later-core";
 import { useDay } from "./secret-day";
 import { playNote } from "./secret-sound";
@@ -81,7 +82,10 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
       spinT.current.push(
         window.setTimeout(() => setSpin(null), WIN_MS),
         // 札が消えて、下がつまってから飛ぶ
-        window.setTimeout(() => goTo(pick.href.slice(1)), WIN_MS + 50),
+        window.setTimeout(() => {
+          touchGame(pick.href);
+          goTo(pick.href.slice(1));
+        }, WIN_MS + 50),
       );
     };
     spinT.current = [];
@@ -255,10 +259,13 @@ export function SecretMenu({ advent = false }: { advent?: boolean }) {
                   href={x.href}
                   className={spin?.item.href === x.href ? (spin.won ? "is-won" : "is-hot") : undefined}
                   style={{ "--c": x.color, "--i": i } as CSSProperties}
-                  onClick={(e) => jumpTo(e, x.href)}
+                  onClick={(e) => {
+                    touchGame(x.href); // v0.53.0：ゲームの ページの「さいきん」
+                    jumpTo(e, x.href);
+                  }}
                 >
                   <Sprite name={x.sprite} size={36} style={x.sprite === "bandana" ? { color: x.color } : undefined} />
-                  <span>
+                  <span className={x.label.some((w) => w.length >= 6) ? "is-long" : undefined}>
                     {x.label.map((w) => (
                       <span key={w} className="keep">
                         {w}

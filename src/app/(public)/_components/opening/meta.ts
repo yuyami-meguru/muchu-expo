@@ -5,7 +5,7 @@
  * 9 つ目（ありがとう）は、ひみつのノートを全部うめた人だけが見られる（secret-found.ts）
  */
 
-export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee", "kamishibai", "glass", "sunae", "shishimai", "karakuri", "hinode", "tree", "chochin", "hitsuji", "hatsuyume"] as const;
+export const PATTERN_IDS = ["nijimi", "sumi", "shibori", "fubuki", "dot", "gosen", "page", "shabon", "arigato", "yuki", "hanabi", "hikouki", "parapara", "fusen", "kusha", "shoji", "kakizome", "kazaguruma", "makimono", "orizuru", "ehon", "mangekyo", "domino", "scratch", "jigsaw", "aburidashi", "kagee", "kamishibai", "glass", "sunae", "shishimai", "karakuri", "hinode", "tree", "chochin", "hitsuji", "hatsuyume", "popcorn", "shishu"] as const;
 export type PatternId = (typeof PATTERN_IDS)[number];
 
 export type PatternMeta = {
@@ -75,6 +75,9 @@ export const PATTERNS: readonly PatternMeta[] = [
   // v0.52.0（2026-12-15 ユーザー「22 周目も足す」）。ひとことは作り終えてから見直す
   { id: "hitsuji", name: "ひつじ", hint: "白紙が もこもこの ひつじに。8\u00a0色の さくを とびこえて、雲に なる", color: "#f7d03a", extra: true },
   { id: "hatsuyume", name: "はつゆめ", hint: "白紙が ひらいて はつゆめ。ふじさん・たか・なすびと 8\u00a0色の にじ", color: "#3b5cc4", extra: true },
+  // v0.53.0（2026-12-18 ユーザー「23 周目も足す」）。ひとことは作り終えてから見直す
+  { id: "popcorn", name: "ポップコーン", hint: "白紙の つぶが ポン！ 8\u00a0色の ポップコーンを しろが ぱくり", color: "#f39a2b", extra: true },
+  { id: "shishu", name: "ししゅう", hint: "白い バンダナに 8\u00a0色の 糸で 花の ししゅう。さいごは するっと 白紙に", color: "#e2453c", extra: true },
 ];
 
 /** ふつうに選べる 8 つ（バンダナの 8 色に 1 つずつ。ひみつの演出・おまけの演出を除く） */

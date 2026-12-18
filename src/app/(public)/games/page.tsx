@@ -34,7 +34,8 @@ export default async function GamesPage() {
         <p className="gm-lead">
           <span className="keep">ひみつのホームの 遊びが、</span>
           <span className="keep">{`ぜんぶで ${total} こ。`}</span> <span className="keep">押すと、</span>
-          <span className="keep">その 遊びの 所へ 行けます。</span>
+          <span className="keep">その 遊びの 所へ 行けます。</span> <span className="keep">ひみつを 見つけると、</span>
+          <span className="keep">トロフィーが つきます。</span>
         </p>
       </header>
       <GamesList advent={advent} serverDay={day} />

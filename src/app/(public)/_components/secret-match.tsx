@@ -392,7 +392,9 @@ export function SecretMatch() {
     <section className="hm-sec hs-mt" aria-labelledby="hs-mt-h">
       <div className="hm-wrap">
         <h2 id="hs-mt-h" className="hm-h2 px-title">
-          ドット絵あわせ
+          ドット絵
+          <wbr />
+          あわせ
         </h2>
         <p className="hm-lead">
           <span className="keep">カードをめくって、</span>

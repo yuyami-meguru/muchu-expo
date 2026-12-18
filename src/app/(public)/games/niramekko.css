@@ -1,0 +1,19 @@
+/* v0.53.0：ゲームの ページの いちばん 下の「にらめっこ」（niramekko.tsx） */
+.gm-nira { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 44px 0 0; padding: 22px 14px 24px; text-align: center; border: 3px dashed var(--line); border-radius: var(--r-card); }
+.gm-nira-h { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; line-height: 1.45; }
+.gm-nira-say { position: relative; margin: 4px 0 2px; padding: 6px 16px; min-height: 2.5em; display: grid; place-items: center; font-weight: 900; line-height: 1.5; color: #1f2547; background: #fff; border: 3px solid #1f2547; border-radius: 16px; }
+.gm-nira-say::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: #fff; border: solid #1f2547; border-width: 0 3px 3px 0; }
+/* おさえて いる あいだに 画面が 動いたり、字が えらばれたり しないように（この 小さな 絵だけ） */
+.gm-nira-btn { width: 136px; height: 136px; padding: 8px; display: grid; place-items: center; background: none; border: 0; border-radius: 24px; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.gm-nira-btn:focus-visible { outline: 3px solid var(--date); outline-offset: 2px; }
+.gm-nira-face { width: 112px; height: 112px; transition: transform .18s ease-out; }
+.gm-nira-btn:active .gm-nira-face { transform: scale(.97); }
+.gm-nira-btn .gm-nira-face.is-long { transform: scale(.78, 1.22); }
+.gm-nira-btn .gm-nira-face.is-flip { transform: rotate(180deg); }
+.gm-nira-face.is-laugh { animation: gm-nira-laugh .22s steps(2) 10; }
+@keyframes gm-nira-laugh { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(0, -5px) rotate(4deg); } }
+.gm-nira-dots { display: flex; gap: 7px; margin: 0; }
+.gm-nira-dots i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.gm-nira-note { margin: 0; min-height: 3.2em; font-size: 0.9rem; font-weight: 700; line-height: 1.6; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .gm-nira-face { transition: none; } .gm-nira-face.is-laugh { animation: none; } }
+@media print { .gm-nira { display: none !important; } }

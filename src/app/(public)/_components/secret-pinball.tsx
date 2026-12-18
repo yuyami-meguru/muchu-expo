@@ -717,7 +717,7 @@ export function SecretPinball() {
         </h2>
         <p className="hm-lead">
           <span className="keep">{"紙の 玉を はじいて、"}</span>
-          <span className="keep">{"8\u00a0色の バンパーを"}</span>
+          <span className="keep">{"8\u00a0色の バンパーを"}</span>{" "}
           <span className="keep">{"ぜんぶ 光らせよう。"}</span>
         </p>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sprite } from "@/components/pixel/sprites";
+import { LostShiro } from "./lost-shiro";
 
 /**
  * 「ページが見つかりません」の中身（お客さん側の枠の中と、枠のないページの両方で使う。枠のないページでも崩れないよう、形はここに直接書く）。
@@ -8,7 +8,8 @@ import { Sprite } from "@/components/pixel/sprites";
 export function NotFoundBody() {
   return (
     <div>
-      <Sprite name="controller" size={96} />
+      {/* v0.53.0：まいごの しろ（かくれたしかけ）。それまでは コントローラーの 絵 */}
+      <LostShiro />
       <h1 className="px-title" style={{ fontSize: "clamp(2rem, 9vw, 3rem)", margin: "16px 0 8px", wordBreak: "auto-phrase" }}>
         ページが見つかりません
       </h1>

@@ -7,6 +7,7 @@
  * - 合図：［もう一度見る］→ 舞台（secret-opening.tsx）、ひみつを見つけた → 知らせ（secret-toast.tsx）
  */
 import { useSyncExternalStore } from "react";
+import { touchGame } from "./games-memo";
 import { EXTRA_PATTERNS, PUBLIC_PATTERNS, type PatternId } from "./opening/meta";
 import { SECRETS, titleOf, UNLOCK_AT, type SecretId } from "./secret-found";
 import { playNote, unlockAudio } from "./secret-sound";
@@ -294,7 +295,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey" | "osouji" | "skate" | "koppu" | "taketombo" | "hanko" | "dango";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey" | "osouji" | "skate" | "koppu" | "taketombo" | "hanko" | "dango" | "unten" | "mogura" | "mangekyo" | "kagee" | "neko" | "tejina";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -328,6 +329,8 @@ const V50_FROM = "2026-12-13";
 const V51_FROM = "2026-12-17";
 /** v0.52.0 で足したおねがい（おおそうじ・スケート・コップけんばん・たけとんぼ・はんこ・だんごや）は、12/20 から */
 const V52_FROM = "2026-12-20";
+/** v0.53.0 で足したおねがい（でんしゃ・もぐら・まんげきょう・かげえ・ねこが ねてるよ・てじな）は、12/23 から */
+const V53_FROM = "2026-12-23";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -418,6 +421,13 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "taketombo", need: 1, text: "白紙たけとんぼを 1\u00a0回 キャッチする", href: "#hs-tb-h", from: V52_FROM },
   { kind: "hanko", need: 1, text: "白紙はんこを 1\u00a0回 おす", href: "#hs-hc-h", from: V52_FROM },
   { kind: "dango", need: 1, text: "しろの だんごやで 1\u00a0もん そろえる", href: "#hs-dg-h", from: V52_FROM },
+  // v0.53.0（2026-12-18 ユーザー「23 周目も足す」）
+  { kind: "unten", need: 1, text: "しろの でんしゃで 1\u00a0回 ぴったり とまる", href: "#hs-un-h", from: V53_FROM },
+  { kind: "mogura", need: 1, text: "もぐもぐ もぐらで 1\u00a0回に 10\u00a0こ あげる", href: "#hs-mr-h", from: V53_FROM },
+  { kind: "mangekyo", need: 1, text: "白紙まんげきょうの もようを 1\u00a0まい とる", href: "#hs-my-h", from: V53_FROM },
+  { kind: "kagee", need: 1, text: "しろの かげえを 1\u00a0つ つくる", href: "#hs-ke-h", from: V53_FROM },
+  { kind: "neko", need: 1, text: "「ねこが ねてるよ」を 1\u00a0めん クリアする", href: "#hs-nk-h", from: V53_FROM },
+  { kind: "tejina", need: 1, text: "しろの てじなを 1\u00a0つ 見る", href: "#hs-tj-h", from: V53_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -451,6 +461,8 @@ const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V51_FROM, salt: "#538378" },
   // v0.52.0：12/20 から。6 つの新しい章（おおそうじ・スケート・コップけんばん・たけとんぼ・はんこ・だんごや）も入れて選び直し（.work/v045/salt52.mjs）
   { from: V52_FROM, salt: "#915021" },
+  // v0.53.0：12/23 から。6 つの新しい章（でんしゃ・もぐら・まんげきょう・かげえ・ねこが ねてるよ・てじな）も入れて選び直し（.work/v045/salt53.mjs）
+  { from: V53_FROM, salt: "#1516013" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";
@@ -481,6 +493,9 @@ export const missionBonus = () => {
 export function track(kind: MissionKind, n = 1) {
   if (typeof window === "undefined" || n <= 0) return;
   coinForPlay();
+  // v0.53.0：ゲームの ページの「さいきん」（games-memo.ts）。おねがいの 日で なくても 覚える（演出を 見た だけ・空や 小物は 数えない）
+  const played = kind === "plays" ? undefined : MISSION_DEFS.find((d) => d.kind === kind);
+  if (played?.href.endsWith("-h")) touchGame(played.href);
   const day = todayKey();
   const defs = missionsOf(day);
   const def = defs.find((d) => d.kind === kind);

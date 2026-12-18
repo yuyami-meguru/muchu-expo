@@ -5,16 +5,22 @@
  * なかまごとの まとまりで 大きく 並べる。それぞれ 絵・名前・その 章の 説明の はじめの 1 文（secret-later-data.ts）。
  * 札：NEW（いちばん 新しい 回の 遊び）・おねがい（きょうの おねがいで、かなえて いない もの）・ひみつの ノートの 見つけた 数。
  * いちばん上に「いちばん 新しい 遊び」（NEW の 札の うち、いちばん 新しい 回の もの）。［まよったら おまかせ］は、いま 見えている 中から 1 つ
+ * v0.53.0（2026-12-18 ユーザー「23 周目も足す」。遊びが 76 こに なったので）：カードの 右の ☆ で「おきにいり」。その 上の 帯に、おきにいりと
+ * 「さいきん」（行った・遊んだ もの 6 つまで）が 小さく 横に ならぶ（games-memo.ts。この 端末だけ）。帯の 高さは いつも 同じ（あとから 出ても、下が ずれない）。
+ * その 遊びの ひみつを 見つけて いたら、絵の 角に トロフィー（なかまの 見出しにも 数）。ひみつの ない 遊び（12 月の まど・ひみつのノート）には つかない
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { Sprite } from "@/components/pixel/sprites";
 import { useDay } from "../_components/secret-day";
-import { SECRET_TOTAL } from "../_components/secret-found";
+import { gameId, toggleFav, touchGame, useGames } from "../_components/games-memo";
+import { SECRET_TOTAL, type SecretId } from "../_components/secret-found";
 import { LATER } from "../_components/secret-later-data";
 import { ADVENT_ITEM, CATS, ITEMS, NEW_UNTIL, isFresh, type Cat, type Item } from "../_components/secret-menu-data";
 import { foundCount, missionsOf, useSaved } from "../_components/secret-store";
+import { trophyOf } from "../_components/secret-where";
+import { Niramekko } from "./niramekko";
 
 /** 組み立てる 章で ない 5 つの 説明（ほかは、その 章の 説明＝secret-later-data.ts の lead） */
 const OWN_LEAD: Record<string, readonly string[]> = {
@@ -26,18 +32,41 @@ const OWN_LEAD: Record<string, readonly string[]> = {
 };
 const LEADS = LATER as Record<string, { lead: readonly string[] } | undefined>;
 
-/** 説明の はじめの 1 文（。！？で おわる まとまりまで） */
+const LEAD_MIN = 8;
+/** 説明の はじめの 1 文（。！？で おわる まとまりまで。「しーっ！」のように LEAD_MIN 字より みじかい ときは、つぎの 文も） */
 function leadOf(href: string): readonly string[] {
   const id = href.slice(1).replace(/-h$/, "");
   const all = LEADS[id]?.lead ?? OWN_LEAD[id] ?? [];
   const out: string[] = [];
   for (const p of all) {
-    out.push(p.trim());
-    if (/[。！？]$/.test(p.trim())) break;
+    out.push(p);
+    if (/[。！？]$/.test(p.trim()) && out.join("").length >= LEAD_MIN) break;
   }
   return out;
 }
+/** 1 かたまりを ことばごとに 分ける（間の 空白と「 の 前でだけ 折れる。数字と つぎの ことばは 離さない）。あけて いない 説明は 1 つの まま＝ブラウザの 文節わけ */
+const wordsOf = (p: string) =>
+  p
+    .replace(/(\d) /g, "$1\u00a0")
+    .split(/( )|(?=「)/)
+    .filter(Boolean);
 const freshUntil = (x: Item) => (x.fresh === true ? NEW_UNTIL : (x.fresh ?? ""));
+/** 帯に 出す「さいきん」の 数（ひみつのノートは 遊びでは ないので 出さない） */
+const LAST_SHOWN = 6;
+const randInt = (n: number) => Math.floor(Math.random() * n);
+const iconStyle = (x: Item): CSSProperties | undefined => (x.sprite === "bandana" ? { color: x.color } : undefined);
+const nameOf = (x: Item) => x.label.join("");
+
+const TROPHY = new Map<string, SecretId | undefined>([ADVENT_ITEM, ...ITEMS].map((x) => [x.href, trophyOf(x.href)]));
+
+/** ★（押していない ときは ふちだけ） */
+function Star({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className={on ? "is-on" : undefined}>
+      <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: string }) {
   const items = advent ? [ADVENT_ITEM, ...ITEMS] : ITEMS;
@@ -61,41 +90,93 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
   const newHrefs = new Set(latest.map((x) => x.href));
   const groups = CATS.filter((c) => c.id !== "all" && (cat === "all" || cat === c.id)).map((c) => ({ ...c, list: items.filter((x) => x.cat === c.id) }));
   const shown = cat === "all" ? items : items.filter((x) => x.cat === cat);
+  // v0.53.0：おきにいり と さいきん（読みこんで すぐは null＝帯の 中は 空のまま）
+  const memo = useGames();
+  const byId = new Map(items.map((x) => [gameId(x.href), x]));
+  const pickItems = (list: readonly string[]) => list.map((id) => byId.get(id)).filter((x): x is Item => !!x);
+  const favs = memo ? pickItems(memo.fav) : [];
+  const lasts = memo ? pickItems(memo.last.filter((id) => id !== "hs-nb" && !memo.fav.includes(id))).slice(0, LAST_SHOWN) : [];
+  // v0.53.0：おまかせは、さいきん 遊んだ ものと ひみつのノートを さける（のこりが なければ、いま 見えている ぜんぶから）
   const omakase = () => {
-    const x = shown[Math.floor(Math.random() * shown.length)];
-    if (x) router.push(`/${x.href}`);
+    const left = shown.filter((x) => x.href !== "#hs-nb-h" && !memo?.last.includes(gameId(x.href)));
+    const from = left.length ? left : shown;
+    const x = from[randInt(from.length)];
+    if (!x) return;
+    touchGame(x.href);
+    router.push(`/${x.href}`);
   };
+  /** その 遊びの ひみつを 見つけたか（記録は この 端末に あるので、読みこんでから） */
+  const cup = (x: Item) => {
+    const id = TROPHY.get(x.href);
+    return !!myDay && !!id && !!saved.found[id];
+  };
+  const [poppedId, setPopped] = useState("");
+  const star = (x: Item) => setPopped(toggleFav(x.href) ? gameId(x.href) : "");
 
-  const card = (x: Item, key: string) => (
-    <li key={key}>
-      <Link href={`/${x.href}`} prefetch={false} className="gm-card" style={{ "--c": x.color } as CSSProperties}>
-        <span className="gm-ico" aria-hidden="true">
-          <Sprite name={x.sprite} size={40} style={x.sprite === "bandana" ? { color: x.color } : undefined} />
+  const chip = (x: Item, fav: boolean) => (
+    <li key={x.href}>
+      <Link href={`/${x.href}`} prefetch={false} className="gm-chip" style={{ "--c": x.color } as CSSProperties} onClick={() => touchGame(x.href)}>
+        <Sprite name={x.sprite} size={36} style={iconStyle(x)} />
+        <span className="gm-chip-n">
+          {x.label.map((w) => (
+            <span key={w} className="keep">
+              {w}
+            </span>
+          ))}
         </span>
-        <span className="gm-txt">
-          <span className="gm-name">
-            {x.label.map((w) => (
-              <span key={w} className="keep">
-                {w}
-              </span>
-            ))}
-          </span>
-          <span className="gm-desc">
-            {leadOf(x.href).map((p, i) => (
-              <span key={i} className="keep">
-                {p}
-              </span>
-            ))}
-          </span>
-        </span>
-        <span className="gm-tags">
-          {newHrefs.has(x.href) && <small className="gm-new">NEW</small>}
-          {asks.has(x.href) && <small className="gm-ask">おねがい</small>}
-          {x.href === "#hs-nb-h" && found > 0 && <small className="gm-count">{`${found} / ${SECRET_TOTAL}`}</small>}
-        </span>
+        <small className={fav ? "gm-chip-t is-fav" : "gm-chip-t"}>{fav ? "★" : "さいきん"}</small>
       </Link>
     </li>
   );
+
+  const card = (x: Item, key: string) => {
+    const on = !!memo?.fav.includes(gameId(x.href));
+    return (
+      <li key={key}>
+        <Link href={`/${x.href}`} prefetch={false} className="gm-card" style={{ "--c": x.color } as CSSProperties} onClick={() => touchGame(x.href)}>
+          <span className="gm-ico" aria-hidden="true">
+            <Sprite name={x.sprite} size={40} style={iconStyle(x)} />
+            {cup(x) && <Sprite name="trophy" size={22} className="gm-cup" />}
+          </span>
+          <span className="gm-txt">
+            <span className="gm-name">
+              {x.label.map((w) => (
+                <span key={w} className="keep">
+                  {w}
+                </span>
+              ))}
+            </span>
+            <span className="gm-desc">
+              {leadOf(x.href).map((p, i) => (
+                <Fragment key={i}>
+                  {i > 0 && p.startsWith(" ") && " "}
+                  <span className="keep">
+                    {wordsOf(p.trim()).map((w, j) =>
+                      w === " " ? (
+                        " "
+                      ) : (
+                        <span key={j} className="keep">
+                          {w}
+                        </span>
+                      ),
+                    )}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          </span>
+          <span className="gm-tags">
+            {newHrefs.has(x.href) && <small className="gm-new">NEW</small>}
+            {asks.has(x.href) && <small className="gm-ask">おねがい</small>}
+            {x.href === "#hs-nb-h" && found > 0 && <small className="gm-count">{`${found} / ${SECRET_TOTAL}`}</small>}
+          </span>
+        </Link>
+        <button type="button" className={poppedId === gameId(x.href) ? "gm-star is-pop" : "gm-star"} aria-pressed={on} aria-label={`「${nameOf(x)}」を おきにいりに する`} onClick={() => star(x)}>
+          <Star on={on} />
+        </button>
+      </li>
+    );
+  };
 
   return (
     <>
@@ -114,6 +195,28 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
           </span>
         </button>
       </div>
+      {cat === "all" && (
+        <section className="gm-mine" aria-labelledby="gm-mine-h">
+          <h2 id="gm-mine-h" className="gm-mine-t">
+            おきにいりと さいきん
+          </h2>
+          <div className="gm-mine-box">
+            {memo &&
+              (favs.length + lasts.length > 0 ? (
+                <ul className="gm-mine-list">
+                  {favs.map((x) => chip(x, true))}
+                  {lasts.map((x) => chip(x, false))}
+                </ul>
+              ) : (
+                <p className="gm-mine-none">
+                  <span>
+                    <span className="keep">すきな 遊びの ☆ を おすと、</span> <span className="keep">ここに ならぶよ。</span>
+                  </span>
+                </p>
+              ))}
+          </div>
+        </section>
+      )}
       {cat === "all" && latest.length > 0 && (
         <section className="gm-sec gm-sec--new" aria-labelledby="gm-new-h">
           <h2 id="gm-new-h" className="gm-h2">
@@ -127,10 +230,19 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
           <h2 id={`gm-${g.id}-h`} className="gm-h2">
             {g.name}
             <small>{`${g.list.length} こ`}</small>
+            {g.list.some(cup) && (
+              <small className="gm-cups">
+                <Sprite name="trophy" size={18} />
+                <span className="sr-only">ひみつを 見つけた 遊び </span>
+                {g.list.filter(cup).length}
+              </small>
+            )}
           </h2>
           <ul className="gm-list">{g.list.map((x) => card(x, x.href))}</ul>
         </section>
       ))}
+      {/* v0.53.0：いちばん 下の しろ（かくれたしかけ「にらめっこ」） */}
+      <Niramekko />
     </>
   );
 }

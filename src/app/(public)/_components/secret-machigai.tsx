@@ -485,7 +485,9 @@ export function SecretMachigai() {
     <section className="hm-sec hs-mc" aria-labelledby="hs-mc-h">
       <div className="hm-wrap">
         <h2 id="hs-mc-h" className="hm-h2 px-title">
-          まちがいさがし
+          まちがい
+          <wbr />
+          さがし
         </h2>
         <p className="hm-lead">
           <span className="keep">{"2\u00a0まいの絵を見くらべて、"}</span>
