@@ -101,6 +101,13 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   taketombo: { sprite: "taketombo", color: "#f39a2b" },
   hanko: { sprite: "hanko", color: "#e2453c" },
   dango: { sprite: "dango", color: "#ee82b4" },
+  // v0.53.0
+  unten: { sprite: "densha", color: "#3b5cc4" },
+  mogura: { sprite: "mogura", color: "#f39a2b" },
+  mangekyo: { sprite: "mangekyo", color: "#8e7cf0" },
+  kagee: { sprite: "kagee", color: "#f7d03a" },
+  neko: { sprite: "neko", color: "#7fd0f5" },
+  tejina: { sprite: "tejina", color: "#ee82b4" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */

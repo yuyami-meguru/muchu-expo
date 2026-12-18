@@ -672,7 +672,7 @@ export function SecretOsechi() {
           おせちの<wbr />じゅうばこ
         </h2>
         <p className="hm-lead">
-          <span className="keep">{"ごちそうを ぴったり"}</span>
+          <span className="keep">{"ごちそうを ぴったり"}</span>{" "}
           <span className="keep">{"つめられるかな？"}</span>
         </p>
 

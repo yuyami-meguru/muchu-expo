@@ -215,7 +215,9 @@ export function SecretMikuji() {
     <section className="hm-sec hs-mk" aria-labelledby="hs-mk-h">
       <div className="hm-wrap">
         <h2 id="hs-mk-h" className="hm-h2 px-title">
-          夢中いろみくじ
+          夢中
+          <wbr />
+          いろみくじ
         </h2>
         <p className="hm-lead">
           <span className="keep">今日のあなたの色は？</span>{" "}

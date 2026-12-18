@@ -26,6 +26,7 @@ import { SecretShikake49 } from "./secret-shikake49";
 import { SecretShikake50 } from "./secret-shikake50";
 import { SecretShikake51 } from "./secret-shikake51";
 import { SecretShikake52 } from "./secret-shikake52";
+import { SecretShikake53 } from "./secret-shikake53";
 import { SecretTheater } from "./secret-theater";
 import { SecretSky } from "./secret-sky";
 import { SecretToast } from "./secret-toast";
@@ -100,6 +101,8 @@ export function SecretHome({
       <SecretShikake51 />
       {/* v0.52.0：まいにちの しろ・おうちの しろ・しろの おんどく（かくれたしかけ） */}
       <SecretShikake52 />
+      {/* v0.53.0：まいごの しろ・おおきな しろ（かくれたしかけ。にらめっこは ゲームの ページ） */}
+      <SecretShikake53 />
       <SecretYuka />
       <SecretStage auto={opening} />
       <section className="hs-hero" aria-labelledby="hs-title">
@@ -170,6 +173,9 @@ export function SecretHome({
 
       {/* v0.45.0：しろのおでかけ（おべんとうを持って おでかけ。しばらくすると、絵はがきを持って帰ってくる） */}
       <Later id="hs-od" />
+
+      {/* v0.53.0：しろの でんしゃ うんてん（レバーで 走らせて、えきの 線に ぴったり とまる） */}
+      <Later id="hs-un" />
 
       {/* v0.48.0：しろの クレープやさん（お客さんの ちゅうもんどおりに、クレープを つくる） */}
       <Later id="hs-cr" />
@@ -260,6 +266,9 @@ export function SecretHome({
       {/* v0.48.0：紙けんだま（ふって のせる。8 つの わざ） */}
       <Later id="hs-kd" />
 
+      {/* v0.53.0：もぐもぐ もぐら（かおを だした もぐらに おいもを あげる） */}
+      <Later id="hs-mr" />
+
       {/* v0.49.0：しろと はねつき（はねを うちかえす。まけると ほっぺに 色の まる） */}
       <Later id="hs-hn" />
 
@@ -307,6 +316,9 @@ export function SecretHome({
 
       {/* v0.48.0：白紙ごま（色を ぬって まわす。まわすと 色が まざって 見える） */}
       <Later id="hs-gm" />
+
+      {/* v0.53.0：白紙まんげきょう（色の 紙を いれて、まわして 見る） */}
+      <Later id="hs-my" />
       <Later id="hs-mk" />
 
       {/* v0.36.0：夢中カプセル（1 日 3 回。当日のドット絵を集める） */}
@@ -333,8 +345,14 @@ export function SecretHome({
       {/* v0.49.0：白紙タングラム（7 まいの 紙を ならべて、かげと おなじ かたちに） */}
       <Later id="hs-tn" />
 
+      {/* v0.53.0：しろの かげえ（宙に うかぶ 紙の かけらを まわして、かげを 絵に する） */}
+      <Later id="hs-ke" />
+
       {/* v0.47.0：白紙めいろ（しろを出口まで。8 色のしずく） */}
       <Later id="hs-mz" />
+
+      {/* v0.53.0：ねこが ねてるよ（数字を ヒントに、ねこを おこさずに ゆきを どかす） */}
+      <Later id="hs-nk" />
 
       {/* v0.50.0：白紙ひとふで（えんぴつを はなさずに、ぜんぶの 線を 1 回ずつ なぞる） */}
       <Later id="hs-hf" />
@@ -360,6 +378,9 @@ export function SecretHome({
       {/* v0.46.0：しろのなぞとき（8 つのなぞと、さいごのなぞ） */}
       <Later id="hs-nz" />
 
+      {/* v0.53.0：しろの てじな（心を あてる てじなと、たねあかし） */}
+      <Later id="hs-tj" />
+
       {/* v0.47.0：しろと しりとり（絵の札で） */}
       <Later id="hs-sr" />
 
@@ -370,7 +391,9 @@ export function SecretHome({
       <section className="hm-sec hs-rec" aria-labelledby="hs-rec-h">
         <div className="hm-wrap">
           <h2 id="hs-rec-h" className="hm-h2 px-title">
-            あの日のきろく
+            あの日の
+            <wbr />
+            きろく
           </h2>
           <ul className="hs-stats">
             <li>

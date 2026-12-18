@@ -458,7 +458,9 @@ export function SecretCloset() {
     >
       <div className="hm-wrap">
         <h2 id="hs-kc-h" ref={headRef} className="hm-h2 px-title">
-          しろのおきがえ
+          しろの
+          <wbr />
+          おきがえ
         </h2>
         <p className="hm-lead">
           <span className="keep">遊んで ためた「夢中コイン」で、</span>

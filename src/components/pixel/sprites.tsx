@@ -1213,6 +1213,91 @@ const DANGO: Rows = [
   "..T.....T..",
 ];
 
+/** v0.53.0：しろの でんしゃ（でんしゃの 正面） */
+const DENSHA: Rows = [
+  "..kkkkkkkk..",
+  ".kwwwyywwwk.",
+  "kwkkkkkkkkwk",
+  "kwksskksskwk",
+  "kwksskksskwk",
+  "kwkkkkkkkkwk",
+  "kbbbbbbbbbbk",
+  "krrrrrrrrrrk",
+  "kywwwwwwwwyk",
+  "kkkkkkkkkkkk",
+  ".kk.k..k.kk.",
+];
+
+/** v0.53.0：もぐもぐ もぐら（あなから かおを だした もぐら） */
+const MOGURA: Rows = [
+  "....kkkkk....",
+  "...kTTTTTk...",
+  "..kTkTTTkTk..",
+  "..kTTThTTTk..",
+  "..kTTwwwTTk..",
+  "..kTTTTTTTk..",
+  ".khkTTTTTkhk.",
+  "kkkkkkkkkkkkk",
+  "kGGGGGGGGGGGk",
+  ".kkkkkkkkkkk.",
+];
+
+/** v0.53.0：白紙まんげきょう（のぞいた もよう） */
+const MANGEKYO: Rows = [
+  "...kkkkk...",
+  ".kkrsysrkk.",
+  ".kryswsyrk.",
+  "krsyghgysrk",
+  "kyswgwgwsyk",
+  "kswhwywhwsk",
+  "kyswgwgwsyk",
+  "krsyghgysrk",
+  ".kryswsyrk.",
+  ".kkrsysrkk.",
+  "...kkkkk...",
+];
+
+/** v0.53.0：しろの かげえ（あかりと うさぎの かげ） */
+const KAGEE: Rows = [
+  "......yyyyyyyy",
+  "....yyyykyykyy",
+  "kk.yyyyykyykyy",
+  "kykyyyyykkkkyy",
+  "kyykyyyykkkkyy",
+  "kykyyyyykkkkky",
+  "kk.yyyyykkkkkk",
+  "....yyyykkkkkk",
+  "......yyyyyyyy",
+];
+
+/** v0.53.0：ねこが ねてるよ（まるく なって ねている ねこ） */
+const NEKO: Rows = [
+  "..........bbb.",
+  "...........b..",
+  ".kk..kk...bbb.",
+  ".kwkkwk.......",
+  "kwwwwwwkkkk...",
+  "kwkwwkwwwwwk..",
+  "kwwhhwwwwwwwk.",
+  ".kwwwwwwwwwkwk",
+  "..kkkkkkkkkkk.",
+];
+
+/** v0.53.0：しろの てじな（ぼうしと ほしと つえ） */
+const TEJINA: Rows = [
+  "......y......",
+  ".....yyy..l..",
+  "......y..l...",
+  "..kkkkkkk....",
+  "..kpppppk....",
+  "..kpppppk....",
+  "..krrrrrk....",
+  "..kpppppk....",
+  "kkkkkkkkkkk..",
+  "kpppppppppk..",
+  ".kkkkkkkkk...",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -1287,6 +1372,12 @@ export const SPRITES = {
   taketombo: TAKETOMBO,
   hanko: HANKO,
   dango: DANGO,
+  densha: DENSHA,
+  mogura: MOGURA,
+  mangekyo: MANGEKYO,
+  kagee: KAGEE,
+  neko: NEKO,
+  tejina: TEJINA,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

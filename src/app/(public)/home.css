@@ -257,8 +257,8 @@
 .hs-badge svg { flex: none; image-rendering: pixelated; }
 .hs-title { margin: 0; line-height: 1.12; }
 .hs-title span { display: block; width: fit-content; }
-.hs-title .t1 { font-size: clamp(1.7rem, 8.4vw, 3.4rem); }
-.hs-title .t2 { font-size: clamp(2.6rem, 13.5vw, 6.4rem); }
+.hs-title .t1 { font-size: min(clamp(1.7rem, 8.4vw, 3.4rem), 11vw); }
+.hs-title .t2 { font-size: min(clamp(2.6rem, 13.5vw, 6.4rem), 14.6vw); }
 .hs-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 22px 0 0; font-family: var(--font-display); color: var(--date); font-size: clamp(1.4rem, 6.4vw, 2.2rem); line-height: 1.2; }
 .hs-when-t { font-size: 0.62em; }
 .hs-letter {
@@ -304,7 +304,7 @@
   background: var(--surface); border: 3px solid var(--ink); border-radius: var(--r-card); box-shadow: 0 4px 0 var(--ink);
 }
 .hs-stats b { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1.1; color: var(--date); }
-.hs-stats span { font-weight: 900; font-size: 0.92rem; line-height: 1.4; word-break: auto-phrase; }
+.hs-stats span { font-weight: 900; font-size: min(0.92rem, 5vw); line-height: 1.4; word-break: auto-phrase; }
 .hs-stats small { display: block; font-weight: 700; font-size: 0.78rem; color: var(--ink-2); }
 
 /* 開いたときの演出（_components/secret-opening.tsx）：白紙が画面をおおい、8 色がにじんで広がって、下のホームが見えてくる。

@@ -36,6 +36,8 @@
 /* 時刻・日付・住所は、globals.css の .nowrap（折り返さない・短い時刻だけ）と .keep（入れば 1 行、長ければ中で折る）を付けて書く */
 /* 見出しは言葉の切れ目で折り返す（「茶屋部｜門」「万｜博ってなに？」にしない。対応していないブラウザは今までどおり） */
 .hm-h2, .hm-pav-head h3, .hm-door-t, .sp-h1, .sp-dept-h, .sp-card-name, .sd-name, .sc-h1, .if-h1, .if-h2, .sv-h1, .rd-h1, .aw-h1, .aw-name { word-break: auto-phrase; }
+/* <wbr> の ある 見出しは、そこでだけ 折る（自動の 分け方だと「しろとも／ちつき」に なる。v0.53.0） */
+.hm-h2:has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* ───── 画面を移るあいだの知らせ（_components/nav-pending.tsx） ───── */
 .mx-navbar { position: fixed; inset: 0 0 auto; z-index: 60; pointer-events: none; }

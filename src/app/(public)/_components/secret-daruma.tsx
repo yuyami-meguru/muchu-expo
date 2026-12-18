@@ -1286,7 +1286,7 @@ export function SecretDaruma() {
           だるまさんがころんだ
         </h2>
         <p className="hm-lead">
-          <span className="keep">しろが うしろを向いているあいだに、</span>
+          <span className="keep">しろが うしろを 向いている あいだに、</span>
           <span className="keep">そーっと 近づこう。</span>
           <span className="keep">ふり向いたら、</span>
           <span className="keep">ピタッと とまってね。</span>

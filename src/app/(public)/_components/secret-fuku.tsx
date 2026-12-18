@@ -1023,7 +1023,9 @@ export function SecretFuku() {
     <section className="hm-sec hs-fk" aria-labelledby="hs-fk-h">
       <div className="hm-wrap">
         <h2 id="hs-fk-h" ref={headRef} className="hm-h2 px-title">
-          白紙ふくわらい
+          白紙
+          <wbr />
+          ふくわらい
         </h2>
         <p className="hm-lead">
           <span className="keep">お正月のあそび「ふくわらい」。</span>

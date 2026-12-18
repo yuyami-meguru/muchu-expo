@@ -4,12 +4,15 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Sprite } from "@/components/pixel/sprites";
 import { SecretCert } from "./secret-cert";
 import { SECRETS, SECRET_TOTAL, titleOf, UNLOCK_AT } from "./secret-found";
+import { jumpTo } from "./secret-menu";
 import { foundCount, todayKey, update, useSaved } from "./secret-store";
+import { whereOf } from "./secret-where";
 
 /*
  * ひみつのノート：ひみつのホームにかくれている「ひみつ」の一覧と、見つけた数。
  * 2026-11-30 ユーザー「終わった後でもずっと面白さを求めて限界まで面白さやギミックの追加をお願いします！！」
  * 見つけたひみつは、その端末のブラウザにだけ残る（secret-store.ts）。UNLOCK_AT こで 9 つ目の演出が開く
+ * v0.53.0：未発見の ヒントを 押すと、その 遊びの 所へ 行ける（secret-where.ts。きまった 所が ない ものは 押せない＝右の しるしが ない）
  */
 
 const fmt = (ms: number) => {
@@ -86,11 +89,17 @@ export function SecretNotebook() {
             </button>
           ))}
         </div>
+        {view !== "found" && n < SECRET_TOTAL && (
+          <p className="hs-nb-tip">
+            <span className="keep">右に しるしの ある ヒントを 押すと、</span> <span className="keep">その 遊びへ 行けます。</span>
+          </p>
+        )}
         <ol className="hs-nb-list">
           {rows.map(({ s, at, show }) => {
             const hidden = "hidden" in s && s.hidden;
-            return (
-              <li key={s.id} className={at ? "is-found" : ""} hidden={!show}>
+            const go = at ? undefined : whereOf(s.id);
+            const body = (
+              <>
                 {/* 番号は出さない（「8 つの白紙」などの数と並んで読みにくい） */}
                 <span className="hs-nb-no" aria-hidden="true">
                   {at ? "★" : "？"}
@@ -100,6 +109,17 @@ export function SecretNotebook() {
                   <span className="sr-only">{at ? "（見つけた）" : "（未発見）"}</span>
                 </span>
                 <span className="hs-nb-hint">{at ? `${fmt(at)} に見つけた` : s.hint}</span>
+              </>
+            );
+            return (
+              <li key={s.id} className={at ? "is-found" : ""} hidden={!show}>
+                {go ? (
+                  <a className="hs-nb-row is-go" href={go} onClick={(e) => jumpTo(e, go)}>
+                    {body}
+                  </a>
+                ) : (
+                  <div className="hs-nb-row">{body}</div>
+                )}
               </li>
             );
           })}

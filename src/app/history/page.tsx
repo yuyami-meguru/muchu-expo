@@ -54,7 +54,11 @@ export default function HistoryPage() {
       <section className="hx-hero" aria-labelledby="hx-title">
         <p className="hx-kicker">The making of</p>
         <h1 id="hx-title" className="hx-title">
-          <span>夢中万博サイトの</span>
+          <span>
+            夢中万博
+            <wbr />
+            サイトの
+          </span>
           <span>あゆみ</span>
         </h1>
         <p className="hx-range">

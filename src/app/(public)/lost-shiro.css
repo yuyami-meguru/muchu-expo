@@ -1,0 +1,27 @@
+/* v0.53.0：ない ページ（404）の「まいごの しろ」（_components/lost-shiro.tsx） */
+.nf-lost { position: relative; display: grid; justify-items: center; gap: 8px; width: min(300px, 100%); margin: 0 auto; }
+.nf-lost-say { position: relative; margin: 0; padding: 4px 14px; font-weight: 900; font-size: 0.95rem; line-height: 1.5; color: #1f2547; background: #fff; border: 3px solid #1f2547; border-radius: 14px; }
+.nf-lost-say::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 11px; height: 11px; translate: -50% 0; rotate: 45deg; background: #fff; border: solid #1f2547; border-width: 0 3px 3px 0; }
+.nf-lost-btn { padding: 4px 10px; background: none; border: 0; border-radius: 18px; cursor: pointer; }
+.nf-lost-btn:focus-visible { outline: 3px solid var(--date); outline-offset: 2px; }
+/* きょろきょろ（右を 見て、左を 見て） */
+.nf-lost-btn svg { display: block; image-rendering: pixelated; animation: nf-lost-look 4.2s steps(1, end) infinite; }
+@keyframes nf-lost-look { 0%, 46% { transform: none; } 50%, 96% { transform: scaleX(-1); } }
+.nf-lost.is-go .nf-lost-btn svg { animation: nf-lost-walk 1.9s linear forwards; }
+@keyframes nf-lost-walk {
+  0% { transform: translate(0, 0); } 8% { transform: translate(0, -14px); } 16% { transform: translate(0, 0); }
+  28% { transform: translate(18px, -7px); } 36% { transform: translate(30px, 0); } 48% { transform: translate(48px, -7px); } 56% { transform: translate(60px, 0); }
+  68% { transform: translate(78px, -7px); } 76% { transform: translate(90px, 0); } 88% { transform: translate(108px, -7px); opacity: 1; } 100% { transform: translate(124px, 0); opacity: 0; }
+}
+/* 8 色の あしあと（歩きだしてから、左から じゅんに） */
+.nf-lost-steps { display: flex; gap: 12px; height: 10px; margin: 0; }
+.nf-lost-steps i { width: 14px; height: 8px; border-radius: 50%; opacity: 0; }
+.nf-lost.is-go .nf-lost-steps i { animation: nf-lost-step .2s steps(2, end) forwards; }
+@keyframes nf-lost-step { to { opacity: 1; } }
+/* 暗い 画面では、紺の ふちが 見えなく なるので、明るい ふちを 足す */
+@media screen and (prefers-color-scheme: dark) { .nf-lost-btn svg { filter: drop-shadow(1.5px 0 0 #9fb3e0) drop-shadow(-1.5px 0 0 #9fb3e0) drop-shadow(0 1.5px 0 #9fb3e0); } }
+@media (prefers-reduced-motion: reduce) {
+  .nf-lost-btn svg, .nf-lost.is-go .nf-lost-btn svg { animation: none; }
+  .nf-lost.is-go .nf-lost-steps i { animation: none; opacity: 1; }
+}
+@media print { .nf-lost { display: none !important; } }

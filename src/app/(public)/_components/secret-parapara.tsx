@@ -36,7 +36,7 @@ const SPEEDS: { fps: Fps; name: string }[] = [
   { fps: 8, name: "ふつう" },
   { fps: 12, name: "はやい" },
 ];
-const HELLO = "1\u00a0まいずつ 絵を かいて、［うごかす！］を おしてね";
+const HELLO = "1\u00a0まいずつ 絵を かいて、［うごかす！］\u2060を おしてね";
 /** うごかしているあいだに出す字（とまったら、この字に もどる＝ほかのタブ・遠くへ・演出で とまったときも） */
 const STOPPED = "とめました。もう一度 おすと、また うごくよ";
 
@@ -377,7 +377,7 @@ export function SecretParapara() {
     loadExample(k);
     setArmDel(false);
     [0, 4, 7, 12].forEach((m, j) => tone(m, "box", 0.3, j * 0.06));
-    setMsg(`おてほん「${EXAMPLES[k].name}」を 入れました。［うごかす！］を おしてみよう。かきたしても いいよ`);
+    setMsg(`おてほん「${EXAMPLES[k].name}」を 入れました。［うごかす！］\u2060を おしてみよう。かきたしても いいよ`);
   };
   const restore = () => {
     stop();
