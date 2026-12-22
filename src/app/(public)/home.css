@@ -121,7 +121,7 @@
 .hm-doors { display: grid; gap: 14px; }
 @media (min-width: 600px) { .hm-doors { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .hm-doors { grid-template-columns: repeat(4, 1fr); } }
-/* 校内ラジオを隠しているときは入口が 3 つ：2 列の幅では 3 つ目を横いっぱいに、広い画面は 3 列 */
+/* 入口が 3 つのとき（校内ラジオを隠しているときの表紙・ひみつのホーム）：2 列の幅では 3 つ目を横いっぱいに、広い画面は 3 列 */
 @media (min-width: 600px) { .hm-doors--3 > :last-child { grid-column: 1 / -1; } }
 @media (min-width: 1024px) { .hm-doors--3 { grid-template-columns: repeat(3, 1fr); } .hm-doors--3 > :last-child { grid-column: auto; } }
 .hm-door {
@@ -161,8 +161,6 @@
   border: 4px dashed var(--line); border-radius: 28px; padding: 28px 22px 24px;
 }
 .hm-about p { font-size: 1.05rem; line-height: 1.9; }
-.hm-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin: 16px 0 0; }
-.hm-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 900; }
 .hm-about-sp { position: absolute; right: -10px; bottom: -22px; transform: rotate(12deg); }
 /* タブレット：題字・ボタンと重ならないよう、小物は右はしだけに（カメラ・ボールは左下だとボタンの裏に入るので出さない） */
 @media (min-width: 760px) and (max-width: 1099px) {

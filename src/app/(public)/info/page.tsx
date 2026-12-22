@@ -80,8 +80,8 @@ export default async function InfoPage() {
           行き：大原駅前バス停留所<span className="nowrap">（フレスタ側）発</span>
         </p>
         <BusTimes times={BUS_FROM_STATION} label="大原駅前バス停留所発の時刻" />
-        <p className="if-sub">帰り：{VENUE.name}発</p>
-        <BusTimes times={BUS_FROM_SCHOOL} label={`${VENUE.name}発の時刻`} showNext />
+        <p className="if-sub">帰り：会場発</p>
+        <BusTimes times={BUS_FROM_SCHOOL} label="会場発の時刻" showNext />
         <p className="if-note">天候や交通状況により、時間が前後する場合があります。</p>
       </div>
 
@@ -102,11 +102,7 @@ export default async function InfoPage() {
       </div>
 
       <dl className="if-addr">
-        <dt>会場</dt>
-        <dd>
-          <Words text={VENUE.name} />
-        </dd>
-        <dt>住所</dt>
+        <dt>会場の住所</dt>
         <dd>
           <span className="nowrap">〒{VENUE.postal}</span>{" "}
           {ADDRESS.map((a) => (
@@ -192,7 +188,7 @@ export default async function InfoPage() {
         <p className="if-when">
           <strong className="keep">{EVENT.date}</strong> <span className="nowrap">{EVENT.hours}</span>
           <br />
-          {VENUE.name}
+          {VENUE.area}
         </p>
         <InfoJump />
       </header>
@@ -220,11 +216,6 @@ export default async function InfoPage() {
             </IfSurveyOpen>
           }
         />
-        <li>
-          <a href={EVENT.instagram} target="_blank" rel="noopener noreferrer">
-            準備の様子や出し物のくわしいことは、学校の Instagram にも載っています（別の画面で開きます）
-          </a>
-        </li>
       </ul>
     </div>
   );

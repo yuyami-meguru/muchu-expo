@@ -127,11 +127,6 @@ html.mx-navigating .shell-pub-main { opacity: 0.55; transition: opacity 0.2s 0.2
 .mx-notice { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin: 8px 0 0; padding: 8px 12px; border-radius: var(--r-md); background: var(--blue-soft); font-weight: 700; }
 .mx-notice-k { flex: none; font-size: 0.75rem; font-weight: 900; color: var(--blue); }
 
-/* 学校のロゴ（下の帯）。札にのせず、白一色の版を帯の中に */
-.mx-school { display: flex; align-items: center; min-height: var(--tap); width: fit-content; max-width: calc(100% - 40px); margin: 28px auto 0; opacity: 0.92; }
-.mx-school:hover { opacity: 1; }
-.mx-school img { display: block; width: min(380px, 100%); height: auto; }
-
 /* 夢中アワードの発表の帯（_components/award-banner.tsx。発表したときだけ） */
 .aw-banner {
   display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r-card); text-decoration: none;

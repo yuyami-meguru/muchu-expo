@@ -23,8 +23,6 @@ import { FIRST_PATTERN, isPatternId, patternOf, pickPattern, type PatternId } fr
 import { cardIndex } from "./_components/secret-card-data";
 import "./home.css";
 
-// 学校のサイトにある PDF は、正しくはチラシ（パンフレットではない。2026-11-26 のユーザーの指摘）
-const FLYER = "https://example.com/mutyubanpaku_261128.pdf";
 
 
 /**
@@ -83,7 +81,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <Sprite name="note" size={40} className="sp sp-note" />
         </div>
         <div className="hm-wrap hm-hero-in">
-          {/* 主催・学校名は区切り（空白）ごとにまとめて折り返す（「エン｜カレッジ」のように途中で切れないように） */}
+          {/* 主催は区切り（空白）ごとにまとめて折り返す（「エン｜カレッジ」のように途中で切れないように） */}
           <p className="hm-org">
             {EVENT.organizer.split(" ").map((w, i) => (
               <Fragment key={i}>
@@ -113,12 +111,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div>
               <dt>場所</dt>
               <dd className="hm-place">
-                {VENUE.name.split(" ").map((w, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && " "}
-                    <span className="keep">{w}</span>
-                  </Fragment>
-                ))}
+                <span className="keep">{VENUE.area}</span>
               </dd>
             </div>
           </dl>
@@ -239,14 +232,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
             <p>体験・エンカレ茶屋・地域の 3 つの部門に分かれた全体での取り組みだけでなく、演奏、絵画、工作、昆虫、古銭など、個人の夢中もさまざまなカタチで表現する予定です。</p>
             <p>エンカレ夢中万博を通して、生徒たちのさまざまな夢中をぜひご覧ください。</p>
-            <p className="hm-links">
-              <a href={FLYER} target="_blank" rel="noopener noreferrer">
-                チラシ（PDF・別の画面で開きます）
-              </a>
-              <a href={EVENT.instagram} target="_blank" rel="noopener noreferrer">
-                準備の様子（Instagram・別の画面で開きます）
-              </a>
-            </p>
             <ShareButton path="/" title={`エンカレ夢中万博 ${EVENT.date} ${EVENT.hours}`} className="hm-share" />
             <Sprite name="paint" size={56} className="hm-about-sp" />
           </div>

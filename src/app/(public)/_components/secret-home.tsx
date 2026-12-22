@@ -450,7 +450,7 @@ export function SecretHome({
             あの日のページ
           </h2>
           <p className="hm-lead">お店・出し物やマップは、当日のまま見られます。</p>
-          <div className="hm-doors">
+          <div className="hm-doors hm-doors--3">
             <Link href="/shops" className="hm-door tone-green">
               <Sprite name="cube" size={40} />
               <span className="hm-door-t">お店・出し物</span>
@@ -461,11 +461,6 @@ export function SecretHome({
               <span className="hm-door-t">マップ</span>
               <span className="hm-door-s">どこで何をしていたか（外・知育館の各階）</span>
             </Link>
-            <a href={EVENT.instagram} target="_blank" rel="noopener noreferrer" className="hm-door tone-purple">
-              <Sprite name="camera" size={44} />
-              <span className="hm-door-t">Instagram</span>
-              <span className="hm-door-s">エンカレッジコースの Instagram（別の画面で開きます）</span>
-            </a>
             {/* v0.28.0：このサイトの更新の記録（万博とは別の見た目のページ） */}
             <Link href="/history" className="hm-door tone-orange">
               <Sprite name="paint" size={44} />

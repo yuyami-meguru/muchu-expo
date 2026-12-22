@@ -52,7 +52,7 @@ export function ShopListDoc({ groups, where, asOf }: { groups: { d: Dept; list: 
       <DocHead
         kicker={`受付・本部の控え ・ ${asOf}`}
         title="エンカレ夢中万博　お店・出し物の一覧"
-        meta={`${DOT_DATE} ${EVENT.hours} ・ ${VENUE.name} ・ 値段は予定です`}
+        meta={`${DOT_DATE} ${EVENT.hours} ・ ${VENUE.area} ・ 値段は予定です`}
       />
       {groups.length === 0 && <p>出しているお店・出し物は、まだありません。</p>}
       {groups.map(({ d, list }) => (
@@ -135,7 +135,7 @@ export function TimetableDoc({ timed, other, placeOf, asOf }: { timed: TimedRow[
       <DocHead
         kicker={`受付・本部の控え ・ ${asOf}`}
         title="エンカレ夢中万博　タイムテーブル"
-        meta={`${DOT_DATE} ${EVENT.hours} ・ ${VENUE.name} ・ 時刻は変わることがあります`}
+        meta={`${DOT_DATE} ${EVENT.hours} ・ ${VENUE.area} ・ 時刻は変わることがあります`}
       />
       {timed.length === 0 && other.length === 0 && <p>予定は、まだありません。決まりしだいお知らせします。</p>}
       {timed.length > 0 && <TimeTable rows={timed} placeOf={placeOf} />}

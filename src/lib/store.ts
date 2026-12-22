@@ -1259,6 +1259,29 @@ function tidy1127Fix(r: Raw): { shop: Record<string, string>; dept: Record<strin
   return Object.keys(shop).length || Object.keys(dept).length ? { shop, dept, log } : null;
 }
 
+/** v0.53.1〜：お店の説明から会場の校舎の名前を外したか（このサーバーの中で） */
+let schoolNameTried = false;
+/** お店の説明の「会場である（校舎の名前）で」。学校名をここに書かないよう、名前の所は形で探す（2026-12-22 に本番で 1 つ見つけた） */
+const VENUE_IN_DESC = /会場である[^\s、。「」（）]{1,8}校舎で/g;
+/**
+ * 2026-12-22 ユーザー「学校名を全部消して」：お店の人が書いた「どんなお店？」に残っていた会場の校舎の名前を、1 度だけ「会場の学校で」にする（無ければ null）。
+ * 変更の記録にも残す（前の文は学校名が入るので残さない）
+ */
+function schoolNameFix(r: Raw): { shop: Record<string, string>; log: LogEntry[] } | null {
+  const at = Date.now();
+  const shop: Record<string, string> = {};
+  const log: LogEntry[] = [];
+  for (const [sid, raw] of Object.entries(r.shop)) {
+    const o = objOf(raw);
+    const d = o ? str(o.description) : "";
+    if (!o || !d.match(VENUE_IN_DESC)) continue;
+    const next = d.replace(VENUE_IN_DESC, "会場の学校で");
+    shop[sid] = JSON.stringify({ ...o, description: next, updatedAt: at });
+    log.push({ at, by: "admin", shop: sid, shopName: str(o.name) || sid, field: "どんなお店？", before: "（会場の校舎の名前が入った文）", after: `${next}（学校名を外す。サイトの更新 v0.53.1 で）` });
+  }
+  return Object.keys(shop).length ? { shop, log } : null;
+}
+
 /** Redis から全部の表を読む（はじめのデータがまだなら入れる） */
 async function loadRaw(): Promise<Raw> {
   const b = backend();
@@ -1475,6 +1498,20 @@ async function loadRaw(): Promise<Raw> {
       r = await b.readAll();
       try {
         if (fix.log.length) await addLog(fix.log);
+      } catch (e) {
+        console.error("変更の記録に失敗", e);
+      }
+    }
+  }
+  // v0.53.1（2026-12-22）：お店の説明に残っていた会場の校舎の名前を外す（schoolNameFix、目印 muchu:fix:school-name-1222。変更の記録にも残す）
+  if (!schoolNameTried && storeReady()) {
+    schoolNameTried = true;
+    const fix = schoolNameFix(r);
+    if (fix && (await b.flagOnce("fix:school-name-1222"))) {
+      await b.hset("shop", fix.shop);
+      r = await b.readAll();
+      try {
+        await addLog(fix.log);
       } catch (e) {
         console.error("変更の記録に失敗", e);
       }

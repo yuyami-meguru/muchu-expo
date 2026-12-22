@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons";
-import { appleMapsUrl, embedMapUrl, googleMapsUrl, VENUE } from "@/lib/venue";
+import { appleMapsUrl, embedMapUrl, googleMapsUrl } from "@/lib/venue";
 import "./access.css";
 
 /**
@@ -34,7 +34,7 @@ export function AccessMap() {
         (show ? (
           <>
             <div className="ac-embed">
-              <iframe src={embed} title={`${VENUE.name}の地図`} loading="lazy" />
+              <iframe src={embed} title="会場の地図" loading="lazy" />
             </div>
             <p className="ac-note">地図の印はだいたいの位置です。くわしくは上のボタンで地図アプリを開いてください。</p>
           </>

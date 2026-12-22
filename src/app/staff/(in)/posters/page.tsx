@@ -46,8 +46,6 @@ function nameClass(name: string) {
 /** 1 枚目の部門の札に出さない部門（運営の部門は、お客さんに見せる「出し物の分け方」ではないので） */
 const isStaffDept = (name: string) => /実行委員|運営/.test(name);
 
-const LOGO_ALT = "学校のロゴ";
-
 /** 控えの紙の種類（名前付きのページと、2 ページ目からの欄外の題） */
 const DOC_PAGES = [
   { page: "pdoc-shops", title: "お店・出し物の一覧（受付・本部の控え）" },
@@ -233,7 +231,7 @@ export default async function StaffPostersPage() {
                   <p className="pst-date">
                     {DOT_DATE} {EVENT.hours}
                     <br />
-                    {VENUE.name}
+                    {VENUE.area}
                   </p>
                   <div className="pst-qr" dangerouslySetInnerHTML={{ __html: topQr }} role="img" aria-label="サイトのトップの QR コード" />
                   <p className="pst-lead">
@@ -250,10 +248,8 @@ export default async function StaffPostersPage() {
                     ))}
                   </ul>
                 </div>
-                {/* 学校のロゴは札にのせず、パンフの裏面のようにいちばん下に小さく */}
+                {/* いちばん下にサイトのアドレス（v0.53.1 で学校のロゴは外した） */}
                 <div className="pst-foot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/school-logo.svg" alt={LOGO_ALT} />
                   <p className="pst-url">{host}</p>
                 </div>
               </div>
@@ -281,8 +277,6 @@ export default async function StaffPostersPage() {
                   <p className="pst-sub">この QR コードを、スマホのカメラで読み取ってください。お名前や連絡先はうかがいません</p>
                 </div>
                 <div className="pst-foot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/school-logo.svg" alt={LOGO_ALT} />
                   <p className="pst-url">{host}/survey</p>
                 </div>
               </div>
