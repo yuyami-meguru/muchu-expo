@@ -27,6 +27,8 @@ const NEW51 = "2026-12-31";
 const NEW52 = "2027-01-03";
 /** v0.53.0 の 6 つ（でんしゃ・もぐら・まんげきょう・かげえ・ねこが ねてるよ・てじな） */
 const NEW53 = "2027-01-06";
+/** v0.54.0 の 2 つ（じょやの かね・しろと はつもうで） */
+const NEW54 = "2027-01-08";
 /** v0.45.0：しぼりこみ（遊びが 30 をこえたので。はじめは ぜんぶ） */
 export const CATS: { id: Cat | "all"; name: string }[] = [
   { id: "all", name: "ぜんぶ" },
@@ -66,6 +68,7 @@ export const ITEMS: Item[] = [
   { href: "#hs-oa-h", sprite: "bell", label: ["ドレミ", "あてっこ"], color: "#f7d03a", cat: "sound", fresh: NEW47 },
   { href: "#hs-mn-h", sprite: "bells", label: ["まねっこ", "ドレミ"], color: "#8e7cf0", cat: "sound", fresh: NEW50 },
   { href: "#hs-mo-h", sprite: "usu", label: ["しろと", "もちつき"], color: "#f39a2b", cat: "sound", fresh: NEW50 },
+  { href: "#hs-jk-h", sprite: "kane", label: ["じょやの", "かね"], color: "#5fbe85", cat: "sound", fresh: NEW54 },
   { href: "#hs-gs-h", sprite: "gassho", label: ["しろの", "がっしょう", "だん"], color: "#7fd0f5", cat: "sound", fresh: NEW51 },
   { href: "#hs-kb-h", sprite: "koppu", label: ["コップ", "けんばん"], color: "#3b5cc4", cat: "sound", fresh: NEW52 },
   { href: "#hs-jp-h", sprite: "sneaker", label: ["夢中", "ジャンプ"], color: "#5fbe85", cat: "move" },
@@ -96,6 +99,7 @@ export const ITEMS: Item[] = [
   { href: "#hs-pp-h", sprite: "flip", label: ["パラパラ", "工房"], color: "#e2453c", cat: "make", fresh: NEW46 },
   { href: "#hs-gm-h", sprite: "koma", label: ["白紙ごま"], color: "#8e7cf0", cat: "make", fresh: NEW48 },
   { href: "#hs-my-h", sprite: "mangekyo", label: ["白紙", "まんげきょう"], color: "#8e7cf0", cat: "make", fresh: NEW53 },
+  { href: "#hs-hm-h", sprite: "torii", label: ["しろと", "はつもうで"], color: "#e2453c", cat: "shiro", fresh: NEW54 },
   { href: "#hs-mk-h", sprite: "crown", label: ["みくじ"], color: "#f7d03a", cat: "else" },
   { href: "#hs-cp-h", sprite: "cube", label: ["夢中", "カプセル"], color: "#7fd0f5", cat: "else" },
   { href: "#hs-mt-h", sprite: "controller", label: ["ドット絵", "あわせ"], color: "#5fbe85", cat: "think" },

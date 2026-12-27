@@ -295,7 +295,7 @@ export const ninthOpen = (s: Saved) => foundCount(s) >= UNLOCK_AT;
  * 毎日（その端末の日づけで）ちがう 3 つの小さなおねがい。それぞれの遊びが track() で数える。
  * 3 つともかなえると、ひみつ「きょうのおねがい」と、夢中カプセルがその日だけ +1 回（secret-capsule.tsx の limit）
  */
-export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey" | "osouji" | "skate" | "koppu" | "taketombo" | "hanko" | "dango" | "unten" | "mogura" | "mangekyo" | "kagee" | "neko" | "tejina";
+export type MissionKind = "mikuji" | "capsule" | "notes" | "drops" | "plays" | "rhythm" | "match" | "box" | "copy" | "jam" | "sky" | "toys" | "jump" | "radio" | "advent" | "hide" | "sumo" | "story" | "fuku" | "quiz" | "machigai" | "daruma" | "kirie" | "sugoroku" | "closet" | "micro" | "hoi" | "reversi" | "room" | "garden" | "odekake" | "golf" | "kasane" | "logic" | "tsuri" | "tower" | "anime" | "nazo" | "oto" | "pinball" | "meiro" | "shiritori" | "crepe" | "kendama" | "hikouki" | "koma" | "senro" | "karuta" | "tako" | "hane" | "ohajiki" | "osechi" | "tangram" | "nenga" | "manekko" | "mochi" | "otoshi" | "hitofude" | "dokoka" | "yukidaruma" | "kakizome" | "origami" | "present" | "korokoro" | "gassho" | "hockey" | "osouji" | "skate" | "koppu" | "taketombo" | "hanko" | "dango" | "unten" | "mogura" | "mangekyo" | "kagee" | "neko" | "tejina" | "joya" | "hatsumode";
 /**
  * v0.38.0 で足したおねがいは、この日から出す（公開した日のおねがいが、とちゅうで変わらないように。
  * 前の日までは、前と同じ 12 種類から同じ 3 つが選ばれる）
@@ -331,6 +331,17 @@ const V51_FROM = "2026-12-17";
 const V52_FROM = "2026-12-20";
 /** v0.53.0 で足したおねがい（でんしゃ・もぐら・まんげきょう・かげえ・ねこが ねてるよ・てじな）は、12/23 から */
 const V53_FROM = "2026-12-23";
+/** v0.54.0：お正月（じょやの かね・しろと はつもうで）。くじには 大みそかから 入る */
+const V54_FROM = "2026-12-31";
+/**
+ * v0.54.0（2026-12-27 ユーザー「お正月モードとか新年とかの準備も始めようか」）：年末と お正月は、その日の あそびを 1 つめの おねがいに
+ * （お正月の 札の「きょうの あそび」と 同じ＝oshogatsu-panel.tsx）。のこりの 2 つは いつもどおり。12/28 から（出した 日の おねがいは 変えない）
+ */
+export const NY_FIRST: Readonly<Record<string, MissionKind>> = {
+  "12-28": "mochi", "12-29": "nenga", "12-30": "osechi", "12-31": "joya",
+  "01-01": "hatsumode", "01-02": "kakizome", "01-03": "hane", "01-04": "karuta", "01-05": "tako", "01-06": "fuku", "01-07": "koma",
+};
+const NY_FIRST_FROM = "2026-12-28";
 /** 12 月 1 日から 25 日（12 月のまどが開ける日） */
 export const inAdvent = (day: string) => day.slice(5, 7) === "12" && Number(day.slice(8, 10)) <= 25;
 export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href: string; from?: string; only?: (day: string) => boolean }[] = [
@@ -428,6 +439,8 @@ export const MISSION_DEFS: { kind: MissionKind; need: number; text: string; href
   { kind: "kagee", need: 1, text: "しろの かげえを 1\u00a0つ つくる", href: "#hs-ke-h", from: V53_FROM },
   { kind: "neko", need: 1, text: "「ねこが ねてるよ」を 1\u00a0めん クリアする", href: "#hs-nk-h", from: V53_FROM },
   { kind: "tejina", need: 1, text: "しろの てじなを 1\u00a0つ 見る", href: "#hs-tj-h", from: V53_FROM },
+  { kind: "joya", need: 1, text: "じょやの かねを 1\u00a0回 つく", href: "#hs-jk-h", from: V54_FROM },
+  { kind: "hatsumode", need: 1, text: "しろと はつもうでに 行く", href: "#hs-hm-h", from: V54_FROM },
 ];
 /** 重いゲーム（1 日のおねがいに 1 つまで） */
 // v0.41.0：まちがいさがしも（ドット絵あわせと同じくらいかかる）
@@ -463,6 +476,8 @@ const PICK_SALTS: { from: string; salt: string }[] = [
   { from: V52_FROM, salt: "#915021" },
   // v0.53.0：12/23 から。6 つの新しい章（でんしゃ・もぐら・まんげきょう・かげえ・ねこが ねてるよ・てじな）も入れて選び直し（.work/v045/salt53.mjs）
   { from: V53_FROM, salt: "#1516013" },
+  // v0.54.0：大みそかから。2 つの新しい章（じょやの かね・しろと はつもうで）も入れて選び直し（1/24 まで、同じ おねがいが 5 日以内に また 来ない。.work/v0540/salt54.mjs）
+  { from: V54_FROM, salt: "#6245842" },
 ];
 /** その日に使う印（あとのものほど優先。無ければ空） */
 const pickSaltOf = (day: string) => PICK_SALTS.filter((x) => day >= x.from).pop()?.salt ?? "";
@@ -477,6 +492,8 @@ export function missionsOf(day: string) {
   };
   const left = MISSION_DEFS.filter((d) => (!d.from || day >= d.from) && (!d.only || d.only(day)));
   const out: typeof MISSION_DEFS = [];
+  const first = day >= NY_FIRST_FROM ? left.findIndex((d) => d.kind === NY_FIRST[day.slice(5)]) : -1;
+  if (first >= 0) out.push(...left.splice(first, 1));
   while (out.length < 3 && left.length) {
     const m = left.splice(Math.floor(r() * left.length), 1)[0];
     if (HEAVY.includes(m.kind) && out.some((x) => HEAVY.includes(x.kind))) continue;

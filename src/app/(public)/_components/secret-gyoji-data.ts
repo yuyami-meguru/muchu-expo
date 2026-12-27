@@ -1,7 +1,7 @@
 /*
  * v0.45.0（2026-12-03 ユーザー「15 周目も足す」）：行事の日（secret-gyoji.tsx）の一覧。
  * 見る人の端末の日づけで、その日（期間）にだけ、メニューの下に札が出る。ふだんは「つぎの 行事」の 1 行だけ。
- * - own：札は別の部品が出す（クリスマス secret-xmas.tsx）。ここでは日にちだけ
+ * - own：札は別の部品が出す（クリスマス secret-xmas.tsx・お正月と 鏡びらき oshogatsu-panel.tsx）。ここでは日にちだけ
  * - 節分・十五夜・冬至は、年によって日が変わる（節分は 4 でわって 1 あまる年だけ 2/2。十五夜と冬至は、わかっている年だけの表）
  * ドット絵は 1 文字 1 マス。色は sprites.tsx の PAL と同じ文字
  */
@@ -55,8 +55,9 @@ const SOBA: Rows = ["....l...l....", "...l...l.....", "....l...l....", ".kkkkkkk
 
 /** 1 年の行事（1 月から） */
 export const GYOJI: readonly Gyoji[] = [
-  { id: "shogatsu", name: "お正月", on: days("01-01", "01-02", "01-03"), say: ["あけまして おめでとう！", "ことしも、", "すきな 色で いこう。"], art: MOCHI, color: "#e2453c", fall: { c: ["#e2453c", "#ffffff", "#f7d03a"], r: "2px" }, gift: 20 },
+  { id: "shogatsu", name: "お正月", on: days("01-01", "01-02", "01-03"), say: ["あけまして おめでとう！", "ことしも、", "すきな 色で いこう。"], art: MOCHI, color: "#e2453c", fall: { c: ["#e2453c", "#ffffff", "#f7d03a"], r: "2px" }, gift: 20, own: true },
   { id: "nanakusa", name: "七草", on: days("01-07"), say: ["せり・なずな・", "ごぎょう・はこべら・", "ほとけのざ・", "すずな・すずしろ。", "ぜんぶ 言えるかな？"], art: KAYU, color: "#2f8f57", fall: { c: ["#5fbe85", "#2f8f57", "#b7e6c6"], r: "60% 0" }, gift: 10 },
+  { id: "kagami", name: "鏡びらき", on: days("01-11"), say: [], art: MOCHI, color: "#e2453c", fall: { c: ["#ffffff", "#c9d3e6", "#8a5a22"], r: "50%" }, gift: 0, own: true },
   { id: "setsubun", name: "節分", on: setsubun, say: ["おには そと！", "ふくは うち！"], art: ONI, color: "#e2453c", fall: { c: ["#c99a52", "#e0bd83", "#8a5a22"], r: "50%" }, gift: 10 },
   { id: "choco", name: "バレンタイン", on: days("02-14"), say: ["しろからも、", "チョコを どうぞ。", "いつも 来てくれて、", "ありがとう。"], art: CHOCO, color: "#8a5a22", fall: { c: ["#e2453c", "#ee82b4", "#8a5a22"], r: "50% 50% 4px 50%" }, gift: 10 },
   { id: "neko", name: "ねこの日", on: days("02-22"), say: ["にゃん・にゃん・にゃん。", "きょうは、しろも ねこ。"], art: NEKO, color: "#f39a2b", fall: { c: ["#ee82b4", "#f39a2b", "#c9d3e6"], r: "50% 50% 40% 40%" }, gift: 22 },

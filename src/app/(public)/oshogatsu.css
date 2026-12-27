@@ -1,0 +1,256 @@
+/* お正月モード（v0.54.0。_components/oshogatsu-dana.tsx・oshogatsu-panel.tsx。お正月モードの 日にだけ 読みこむ）。
+   nyx- で はじめる（hs-ny- は 大みそかの カウントダウンが 使って いる）。
+   白い 字を のせる 赤は #c4332b（#e2453c だと、小さな 白い 字が 読みにくい） */
+
+/* ───── かざりだな（表紙の すぐ下。地は 表紙と おなじ 空の 色が つづく） ───── */
+.nyx-dana {
+  --px: clamp(2.3px, calc((100vw - 52px) / 114), 3.6px); --fuji: clamp(300px, 92vw, 380px); --row: calc(28 * var(--px)); --air: 0.4;
+  position: relative; overflow: hidden; color: var(--ink);
+}
+@media (min-width: 760px) { .nyx-dana { --px: 3.8px; --fuji: 480px; --air: 0.34; } }
+@media (min-width: 1100px) { .nyx-dana { --px: 4px; --fuji: 512px; } }
+.nyx-dana svg { display: block; image-rendering: pixelated; }
+
+/* 金の びょうぶ：ふじさん・初日の出・かすみ・なみの 絵。白い 紙の びょうぶの 上に、色の ある 絵を 重ねる（おる 線は いちばん 上） */
+.nyx-stage { position: relative; }
+.nyx-scene { --n: 4; position: absolute; top: 14px; bottom: 0; left: 50%; width: min(100% - 16px, 960px); transform: translateX(-50%); overflow: hidden; border: 3px solid #1f2547; border-bottom: 0; background: #fbfaf6; pointer-events: none; }
+@media (min-width: 760px) { .nyx-scene { --n: 6; } }
+.nyx-scene::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(31 37 71 / 60%) 0 2px, rgb(255 255 255 / 55%) 2px 5px, transparent 5px 52%, rgb(31 37 71 / 14%)); background-size: calc(100% / var(--n)) 100%;
+}
+.nyx-scene-w, .nyx-scene-c { position: absolute; inset: 0; }
+.nyx-scene-c { background: linear-gradient(rgb(255 255 255 / 34%) 0 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(90deg, rgb(255 255 255 / 34%) 0 2px, transparent 2px) 0 0 / 26px 26px, #f3cb62; }
+.nyx-scene-w { background: linear-gradient(rgb(201 211 230 / 45%) 0 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(90deg, rgb(201 211 230 / 45%) 0 2px, transparent 2px) 0 0 / 26px 26px, #fbfaf6; }
+/* 色は お日さまの 所から ひろがる（かざり 1 つで 1/5 ずつ） */
+.is-shitaku .nyx-scene-c, .is-misoka .nyx-scene-c { clip-path: circle(calc(var(--p) * 135%) at 66% 46%); transition: clip-path 1.4s steps(18, end); }
+.nyx-scene svg, .nyx-nami { position: absolute; }
+.nyx-fuji { left: 50%; bottom: calc(var(--row) * 0.42); width: calc(var(--fuji) * 1.344); height: auto; margin-left: calc(var(--fuji) * -0.743); }
+.nyx-hi { left: 50%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.13); width: calc(var(--fuji) * 0.242); height: auto; margin-left: calc(var(--fuji) * 0.13); }
+.nyx-ka { width: calc(var(--fuji) * 0.34); height: auto; }
+.nyx-ka--1 { left: 50%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.1); margin-left: calc(var(--fuji) * -0.42); }
+.nyx-ka--2 { left: 50%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.17); margin-left: calc(var(--fuji) * 0.2); }
+.nyx-ka--3 { left: 3%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.26); }
+.nyx-ka--4 { right: 2%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.05); }
+.nyx-ka--5 { left: 8%; bottom: calc(var(--row) * 0.42 + var(--fuji) * 0.03); }
+@media (max-width: 759px) { .nyx-ka--3, .nyx-ka--4, .nyx-ka--5 { display: none; } }
+.nyx-nami {
+  left: 0; right: 0; bottom: 0; height: calc(var(--row) * 0.46); background-color: #3b5cc4; background-repeat: repeat; background-position: 50% 0; background-size: 48px 24px; image-rendering: pixelated;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' width='24' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M5 0h1v1h-1zM9 0h6v1h-6zM18 0h1v1h-1zM0 1h3v1h-3zM8 1h8v1h-8zM21 1h3v1h-3zM0 2h5v1h-5zM8 2h3v1h-3zM13 2h3v1h-3zM19 2h5v1h-5zM0 3h7v1h-7zM17 3h7v1h-7zM3 4h5v1h-5zM16 4h5v1h-5zM5 5h4v1h-4zM15 5h4v1h-4zM0 6h3v1h-3zM6 6h1v1h-1zM17 6h1v1h-1zM21 6h3v1h-3zM0 7h4v1h-4zM9 7h6v1h-6zM20 7h4v1h-4zM1 8h3v1h-3zM7 8h10v1h-10zM20 8h3v1h-3zM5 9h14v1h-14zM4 10h5v1h-5zM15 10h5v1h-5zM3 11h4v1h-4zM17 11h4v1h-4z'/%3E%3C/svg%3E");
+}
+.nyx-scene-w .nyx-nami { background-color: #dfe6f2; }
+/* つる（かざりが そろうと、絵の 中を わたる） */
+.nyx-tsuru { position: absolute; left: 0; width: calc(var(--px) * 16); top: 14%; animation: nyx-tobu 26s linear infinite; }
+.nyx-tsuru svg { width: 100%; height: auto; animation: nyx-haneru 0.9s steps(2, end) infinite; }
+.nyx-tsuru--2 { top: 26%; width: calc(var(--px) * 12); animation-duration: 34s; animation-delay: -15s; }
+@keyframes nyx-tobu { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes nyx-haneru { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+
+/* かざり（おせる）。けしきの 上に、たなに のせて ならべる */
+.nyx-row { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: calc(var(--fuji) * var(--air)) 8px 0; }
+.nyx-item {
+  position: relative; flex: none; width: calc(var(--w) * var(--px) + 6px); min-width: 46px; min-height: 60px; margin: 0; padding: 6px 3px 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; display: flex; align-items: flex-end; justify-content: center;
+}
+.nyx-item-in { position: relative; display: block; width: calc(var(--w) * var(--px)); transform-origin: 50% 100%; }
+.nyx-item-in svg { width: 100%; height: auto; }
+.nyx-item .nyx-col { position: absolute; inset: 0; clip-path: circle(0 at 50% 62%); transition: clip-path 0.7s steps(10, end); }
+.nyx-item.is-on .nyx-col { clip-path: circle(100% at 50% 62%); }
+.is-shogatsu .nyx-item .nyx-col { position: static; clip-path: none; }
+.nyx-item:focus-visible { outline: 3px dashed var(--ink); outline-offset: 0; border-radius: 8px; }
+@media (hover: hover) { .nyx-item:hover .nyx-item-in { translate: 0 -4px; } }
+/* 白い かざりは、ときどき ぴょこっと（おせる しるし） */
+.nyx-item:not(.is-on) .nyx-item-in { animation: nyx-pyoko 3.6s steps(4, end) infinite; }
+.nyx-item[data-id="shime"] .nyx-item-in { animation-delay: 0.25s; }
+.nyx-item[data-id="kagami"] .nyx-item-in { animation-delay: 0.5s; }
+.nyx-item[data-id="hago"] .nyx-item-in { animation-delay: 0.75s; }
+.nyx-item[data-id="eto"] .nyx-item-in { animation-delay: 1s; }
+@keyframes nyx-pyoko { 0%, 84%, 100% { translate: 0 0; } 92% { translate: 0 -7px; } }
+/* おした ときの 動き（つづけて おしても はじめからに なるように、おなじ 動きを 2 つの 名前で） */
+.nyx-item.is-on .nyx-item-in { animation-delay: 0s; }
+.nyx-item-in.act-kado1 { animation: nyx-kado-a 0.6s steps(8, end); }
+.nyx-item-in.act-kado0 { animation: nyx-kado-b 0.6s steps(8, end); }
+@keyframes nyx-kado-a { 0%, 100% { scale: 1 1; } 25% { scale: 1.1 0.84; } 55% { scale: 0.93 1.13; } 80% { scale: 1.03 0.97; } }
+@keyframes nyx-kado-b { 0%, 100% { scale: 1 1; } 25% { scale: 1.1 0.84; } 55% { scale: 0.93 1.13; } 80% { scale: 1.03 0.97; } }
+.nyx-item-in.act-shime1 { animation: nyx-shime-a 0.9s steps(10, end); transform-origin: 50% 0; }
+.nyx-item-in.act-shime0 { animation: nyx-shime-b 0.9s steps(10, end); transform-origin: 50% 0; }
+@keyframes nyx-shime-a { 0%, 100% { rotate: 0deg; } 20% { rotate: 13deg; } 45% { rotate: -10deg; } 70% { rotate: 6deg; } 88% { rotate: -3deg; } }
+@keyframes nyx-shime-b { 0%, 100% { rotate: 0deg; } 20% { rotate: 13deg; } 45% { rotate: -10deg; } 70% { rotate: 6deg; } 88% { rotate: -3deg; } }
+.nyx-item-in.act-kagami1 { animation: nyx-mochi-a 0.7s steps(9, end); }
+.nyx-item-in.act-kagami0 { animation: nyx-mochi-b 0.7s steps(9, end); }
+@keyframes nyx-mochi-a { 0%, 100% { scale: 1 1; } 20% { scale: 1.12 0.8; } 45% { scale: 0.94 1.1; } 65% { scale: 1.06 0.92; } 85% { scale: 0.98 1.03; } }
+@keyframes nyx-mochi-b { 0%, 100% { scale: 1 1; } 20% { scale: 1.12 0.8; } 45% { scale: 0.94 1.1; } 65% { scale: 1.06 0.92; } 85% { scale: 0.98 1.03; } }
+.nyx-item-in.act-hago1 { animation: nyx-hago-a 0.55s steps(8, end); }
+.nyx-item-in.act-hago0 { animation: nyx-hago-b 0.55s steps(8, end); }
+@keyframes nyx-hago-a { 0%, 100% { rotate: 0deg; } 25% { rotate: -20deg; } 50% { rotate: 16deg; } 75% { rotate: -5deg; } }
+@keyframes nyx-hago-b { 0%, 100% { rotate: 0deg; } 25% { rotate: -20deg; } 50% { rotate: 16deg; } 75% { rotate: -5deg; } }
+.nyx-item-in.act-eto1 { animation: nyx-eto-a 0.6s steps(9, end); }
+.nyx-item-in.act-eto0 { animation: nyx-eto-b 0.6s steps(9, end); }
+@keyframes nyx-eto-a { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.08 0.88; } 50% { translate: 0 -26px; scale: 0.96 1.05; } 85% { translate: 0 0; scale: 1.07 0.9; } }
+@keyframes nyx-eto-b { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.08 0.88; } 50% { translate: 0 -26px; scale: 0.96 1.05; } 85% { translate: 0 0; scale: 1.07 0.9; } }
+/* ひつじを 数えて ねむく なる */
+.nyx-zz { position: absolute; right: 2px; bottom: 100%; width: 0; height: 0; pointer-events: none; }
+.nyx-zz i { position: absolute; right: 0; bottom: 0; font: 400 1.1rem/1 var(--font-display); color: var(--ink); animation: nyx-zz 2.4s ease-out infinite both; }
+.nyx-zz i:nth-child(2) { animation-delay: 0.7s; font-size: 1.4rem; }
+.nyx-zz i:nth-child(3) { animation-delay: 1.4s; font-size: 1.7rem; }
+@keyframes nyx-zz { 0% { opacity: 0; translate: 0 6px; } 25% { opacity: 1; } 100% { opacity: 0; translate: -10px -42px; } }
+/* 広い 画面だけ：両がわの かどまつ（かざり） */
+.nyx-side { display: none; }
+@media (min-width: 760px) {
+  .nyx-side { display: block; flex: none; width: calc(20 * 1.35 * var(--px)); }
+  .nyx-side svg { width: 100%; height: auto; }
+  .nyx-side:first-child { margin-right: clamp(12px, 4vw, 90px); }
+  .nyx-side:last-child { margin-left: clamp(12px, 4vw, 90px); transform: scaleX(-1); }
+}
+/* たなと、下の ぬの（ことばが 出る）。できあがるまでは 白い 紙 */
+.nyx-shelf { position: relative; height: 14px; border-block: 3px solid #1f2547; background: linear-gradient(#fff 0 0) 0 0 / 100% 2px no-repeat, #fff; transition: background-color 0.6s; }
+.is-full .nyx-shelf { background-color: #e2453c; background-image: linear-gradient(#f0685c 0 0); }
+.nyx-cloth { position: relative; display: grid; align-items: center; padding: 10px 16px 12px; border-bottom: 3px solid #1f2547; color: #1f2547; background: #fbfaf6; transition: background-color 0.6s, color 0.6s; }
+.is-full .nyx-cloth { color: #fff; background: #c4332b; }
+.nyx-say { grid-area: 1 / 1; margin: 0; text-align: center; font-weight: 900; font-size: 1rem; line-height: 1.6; }
+.nyx-say.is-ghost { visibility: hidden; }
+
+/* ───── 札 ───── */
+.nyx-panel { padding: 18px 0 10px; }
+.nyx-card {
+  --title: #e2453c; --title-edge: #7d1f18;
+  position: relative; padding: 26px 16px 12px; color: var(--ink); background: var(--surface); border: 3px solid #1f2547; border-radius: var(--r-card); box-shadow: 0 5px 0 #1f2547; overflow: hidden;
+}
+@media (min-width: 900px) {
+  .nyx-card { padding-inline: 28px; }
+  .nyx-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; align-items: start; }
+  .nyx-two > .nyx-b > .nyx-h3:first-child { margin-top: 4px; }
+}
+.is-kagami .nyx-card { max-width: 560px; }
+/* 紅白の まく */
+.nyx-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 11px; border-bottom: 3px solid #1f2547; background: repeating-linear-gradient(90deg, #e2453c 0 18px, #fff 18px 36px); }
+.nyx-card svg { image-rendering: pixelated; }
+/* 文は 間（空白）でだけ 折る（ことばの とちゅうで 折らない） */
+.nyx-card, .nyx-card :is(h2, h3, p, dt, small, .keep) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 字が 大きくて 題（5 文字）が 入らない ときは、日めくりの 下へ */
+.nyx-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.nyx-top > div:last-child { flex: 1 1 8.5rem; min-width: 0; }
+.nyx-h { margin: 0 0 6px; font-size: clamp(1.5rem, 6.6vw, 2.2rem); }
+.nyx-h.is-center { text-align: center; }
+.nyx-h3 { margin: 16px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 1.08rem; line-height: 1.5; }
+.nyx-lead { margin: 0; font-weight: 700; line-height: 1.6; }
+/* 日めくり */
+.nyx-hime { flex: none; display: grid; justify-items: center; width: 5.2rem; color: #1f2547; background: #fffdf7; border: 3px solid #1f2547; border-radius: 8px; box-shadow: 0 3px 0 #1f2547, 0 7px 0 -1px #fffdf7, 0 7px 0 2px #1f2547; margin-bottom: 7px; overflow: visible; }
+.nyx-hime small { font-weight: 900; font-size: 0.74rem; line-height: 1.7; }
+.nyx-hime small:first-child { justify-self: stretch; text-align: center; color: #fff; background: #c4332b; border-radius: 4px 4px 0 0; }
+.nyx-hime b { font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.nyx-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; font-weight: 700; font-size: 0.92rem; line-height: 1.6; }
+.nyx-dots { display: inline-flex; gap: 4px; }
+.nyx-dots i { width: 14px; height: 14px; border: 2px solid #1f2547; border-radius: 3px; background: #fff; transition: background-color 0.4s; }
+.nyx-dots .is-on:nth-child(1) { background: #5fbe85; }
+.nyx-dots .is-on:nth-child(2) { background: #f39a2b; }
+.nyx-dots .is-on:nth-child(3) { background: #e2453c; }
+.nyx-dots .is-on:nth-child(4) { background: #ee82b4; }
+.nyx-dots .is-on:nth-child(5) { background: #7fd0f5; }
+/* 大きな 行き先 */
+.nyx-go {
+  display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px 8px 8px; color: var(--ink); background: var(--surface-2); border: 3px solid var(--ink); border-radius: var(--r-md); box-shadow: 0 4px 0 var(--ink); text-decoration: none;
+}
+.nyx-go:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+.nyx-go:focus-visible, .nyx-tile:focus-visible, .nyx-off:focus-visible, .nyx-pochi:focus-visible, .nyx-note a:focus-visible { outline: 3px solid var(--date); outline-offset: 2px; }
+.nyx-go-i { flex: none; display: grid; place-items: center; width: 60px; height: 56px; background: #fbfaf6; border: 2px solid #1f2547; border-radius: 8px; box-shadow: inset 0 -5px 0 var(--c); }
+.nyx-go-t { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.nyx-go-t b { font-family: var(--font-display); font-weight: 400; font-size: 1.18rem; line-height: 1.35; }
+.nyx-go-t small { font-weight: 700; font-size: 0.86rem; line-height: 1.5; color: var(--ink-2); }
+.nyx-go-a { flex: none; }
+/* 小さな 行き先 */
+.nyx-tiles { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.nyx-tiles.is-5 { grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); }
+.nyx-tiles.is-row { display: flex; margin: 0 -16px; padding: 4px 16px 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding: 0 16px; scrollbar-width: thin; }
+.nyx-tiles.is-row li { flex: none; width: 6.4rem; }
+@media (min-width: 900px) { .nyx-tiles.is-row { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } .nyx-tiles.is-row li { flex: 1 1 5.6rem; max-width: 7.2rem; } }
+.nyx-tile {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; height: 100%; min-height: 84px; padding: 8px 4px 7px; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-bottom: 5px solid var(--c); border-radius: var(--r-md); text-align: center; text-decoration: none;
+}
+.nyx-tile small { font-weight: 900; font-size: 0.76rem; line-height: 1.3; color: var(--ink-2); }
+.nyx-tile > span { font-weight: 900; font-size: 0.8rem; line-height: 1.35; }
+.nyx-tile.is-now { border-color: var(--ink); border-bottom-color: var(--c); background: var(--surface-2); }
+.nyx-tile.is-now small { color: #fff; background: #c4332b; padding: 0 8px; border-radius: 999px; }
+/* ふりかえり */
+/* 3 つ ならび。字が 大きくて「夢中コイン」が 入らない ときは 2 つ ならび */
+.nyx-furi dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(calc((100% - 17px) / 3), calc(3.9rem + 12px)), 1fr)); gap: 8px; margin: 0; }
+.nyx-furi dl > div { display: grid; align-content: space-between; gap: 2px; padding: 8px 4px; text-align: center; background: var(--surface-2); border: 2px solid var(--line); border-radius: var(--r-md); }
+.nyx-furi dt { font-weight: 700; font-size: 0.76rem; line-height: 1.4; color: var(--ink-2); }
+.nyx-furi dd { margin: 0; line-height: 1.2; }
+.nyx-furi dd b { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 6.4vw, 2rem); color: var(--date); font-variant-numeric: tabular-nums; }
+.nyx-furi dd small { margin-left: 4px; font-weight: 700; font-size: 0.74rem; }
+.nyx-shiro { display: flex; align-items: center; gap: 12px; min-height: 58px; margin: 12px 0 0; }
+.nyx-shiro svg { flex: none; }
+.nyx-shiro > span { position: relative; flex: 0 1 auto; min-height: 2.6em; padding: 8px 14px; font-weight: 900; font-size: 0.94rem; line-height: 1.6; border: 2px solid var(--ink); border-radius: 12px; background: var(--surface); }
+.nyx-shiro > span:empty { visibility: hidden; }
+
+/* おとしだま */
+.nyx-pochis { display: flex; justify-content: center; gap: clamp(8px, 4vw, 28px); margin: 12px 0 0; }
+.nyx-pochi { flex: 0 1 112px; min-width: 0; display: grid; justify-items: center; gap: 6px; margin: 0; padding: 8px 2px 6px; border: 0; border-radius: var(--r-md); background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.nyx-pochi-in { display: flex; align-items: flex-end; width: clamp(56px, 19vw, 80px); aspect-ratio: 16 / 24; transform-origin: 50% 100%; }
+.nyx-pochi-in svg { display: block; width: 100%; height: auto; }
+.nyx-pochi:not(:disabled) .nyx-pochi-in { animation: nyx-yura 2.4s steps(8, end) infinite; }
+.nyx-pochi:nth-child(2) .nyx-pochi-in { animation-delay: -0.8s !important; }
+.nyx-pochi:nth-child(3) .nyx-pochi-in { animation-delay: -1.6s !important; }
+@keyframes nyx-yura { 0%, 100% { rotate: -3deg; translate: 0 0; } 50% { rotate: 3deg; translate: 0 -5px; } }
+@media (hover: hover) { .nyx-pochi:not(:disabled):hover { background: var(--surface-2); } }
+.nyx-pochi-n { font-family: var(--font-display); font-size: 1.08rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.nyx-pochi:disabled { cursor: default; opacity: 1; }
+.nyx-pochis.is-done .nyx-pochi:not(.is-mine) .nyx-pochi-in { opacity: 0.45; }
+.nyx-pochis.is-done .nyx-pochi:not(.is-mine) .nyx-pochi-n { color: var(--ink-2); }
+.nyx-pochi.is-mine .nyx-pochi-n { color: #fff; background: #c4332b; padding: 0 12px; border-radius: 999px; }
+.is-just .is-mine .nyx-pochi-in { animation: nyx-pon 0.7s steps(9, end); }
+.is-just .nyx-pochi:not(.is-mine) .nyx-pochi-n { animation: nyx-ato 1.5s steps(1, end); }
+@keyframes nyx-pon { 0% { scale: 0.8 1.1; } 25% { scale: 1.3 0.8; translate: 0 0; } 50% { scale: 0.95 1.15; translate: 0 -16px; } 75% { scale: 1.08 0.93; translate: 0 0; } 100% { scale: 1 1; } }
+@keyframes nyx-ato { 0% { opacity: 0; } 100% { opacity: 1; } }
+.nyx-res { min-height: 3.4rem; margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 0 8px; text-align: center; font-weight: 700; line-height: 1.6; }
+.nyx-res b { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; }
+.nyx-stamps { list-style: none; display: flex; justify-content: center; gap: clamp(4px, 1.6vw, 10px); margin: 4px 0 0; padding: 0; }
+.nyx-stamps li { display: grid; place-items: center; width: clamp(30px, 10.4vw, 40px); aspect-ratio: 1; border: 2px dashed var(--ink-3); border-radius: 50%; font-family: var(--font-display); font-size: 1rem; line-height: 1; color: var(--ink-2); }
+.nyx-stamps .is-now { border: 3px solid var(--ink); color: var(--ink); }
+.nyx-stamps .is-got { color: #fff; background: #c4332b; border: 3px double #fff; outline: 2px solid #c4332b; }
+.nyx-note { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 0.86rem; line-height: 1.7; color: var(--ink-2); }
+.nyx-note a { display: inline-block; padding: 10px 2px; margin: -10px 0; font-weight: 900; color: var(--date); }
+
+/* 鏡びらき */
+.nyx-kb { display: grid; justify-items: center; }
+.nyx-kb-b { display: grid; justify-items: center; gap: 10px; margin: 0; padding: 6px 16px 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.nyx-kb-b:disabled { cursor: default; opacity: 1; }
+.nyx-kb-b:focus-visible { outline: none; }
+.nyx-kb-b:focus-visible .nyx-btn { outline: 3px solid var(--date); outline-offset: 3px; }
+.nyx-kb-art { position: relative; display: block; width: 236px; height: 164px; }
+.nyx-kb-art svg { display: block; width: 100%; height: auto; }
+.nyx-kb-m { position: absolute; left: 50%; bottom: 0; width: 144px; margin-left: -72px; transform-origin: 50% 100%; }
+.nyx-kb-m.is-hit { animation: nyx-mochi-a 0.5s steps(7, end); }
+.nyx-kb-h { position: absolute; inset: 0; clip-path: inset(0 0 calc(100% - 26% - var(--q) * 44%) 0); opacity: calc(var(--q) * 40); }
+.nyx-kb-z { position: absolute; right: 0; top: 0; width: 92px; transform-origin: 86% 96%; rotate: 14deg; }
+.nyx-kb-z.is-hit { animation: nyx-kozuchi 0.42s steps(6, end); }
+@keyframes nyx-kozuchi { 0% { rotate: 34deg; } 40% { rotate: -34deg; translate: -34px 14px; } 100% { rotate: 14deg; } }
+.nyx-kb-s { position: absolute; left: 50%; bottom: 0; width: 176px !important; margin-left: -88px; animation: nyx-pon 0.7s steps(9, end); }
+.nyx-btn { display: grid; place-items: center; min-height: 52px; padding: 0 26px; font-family: var(--font-display); font-size: 1.12rem; color: #fff; background: #c4332b; border: 3px solid #1f2547; border-radius: 999px; box-shadow: 0 4px 0 #1f2547; }
+.nyx-kb-b:not(:disabled):active .nyx-btn { translate: 0 3px; box-shadow: 0 1px 0 #1f2547; }
+.is-open .nyx-btn { color: var(--ink); background: none; border-color: transparent; box-shadow: none; }
+
+/* しまう・出す */
+.nyx-foot { margin: 6px 0 0; text-align: right; }
+.nyx-off { min-height: 44px; margin: 0; padding: 0 8px; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 700; font-size: 0.82rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nyx-shut p { margin: 0; padding: 4px 0; font-weight: 700; font-size: 0.86rem; line-height: 1.6; color: var(--ink-2); }
+
+/* ───── 見本の 帯（/?oshogatsu=…） ───── */
+.nyx-pv { padding: 8px 16px; color: #fff; background: #1f2547; }
+.nyx-pv p { max-width: var(--content-max); margin: 0 auto 6px; font-weight: 700; font-size: 0.82rem; line-height: 1.6; }
+.nyx-pv b { margin-right: 8px; font-family: var(--font-display); font-weight: 400; font-size: 1rem; color: #f7d03a; }
+.nyx-pv ul { display: flex; flex-wrap: wrap; gap: 6px; max-width: var(--content-max); margin: 0 auto; padding: 0; list-style: none; }
+.nyx-pv a { display: grid; place-items: center; min-height: 44px; padding: 0 14px; font-weight: 900; font-size: 0.88rem; color: #1f2547; background: #fff; border-radius: 999px; text-decoration: none; }
+.nyx-pv a[aria-current] { background: #f7d03a; }
+.nyx-pv a.is-end { color: #fff; background: none; border: 2px solid #fff; }
+.nyx-pv a:focus-visible { outline: 3px solid #f7d03a; outline-offset: 2px; }
+
+@media (prefers-color-scheme: dark) {
+  .nyx-card { --title: #ff9d90; --title-edge: #5a1710; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyx-dana *, .nyx-card * { animation: none !important; transition: none !important; }
+  .nyx-tsuru { transform: translateX(16vw); }
+  .nyx-tsuru--2 { transform: translateX(78vw); }
+}
+@media print { .nyx-dana, .nyx-panel, .nyx-shut, .nyx-pv { display: none !important; } }

@@ -40,6 +40,15 @@
 .gm-chip:focus-visible { outline: 3px solid var(--date); outline-offset: -2px; }
 .gm-mine-none { display: grid; place-content: center; height: 100%; margin: 0; padding: 4px 12px; text-align: center; font-size: 0.86rem; font-weight: 700; line-height: 1.5; color: var(--ink-2); }
 
+/* v0.54.0：お正月の あそび（12/27〜1/7。上の ふちが 紅白） */
+.gm-ny .gm-mine-t::before { content: "●"; color: #e2453c; }
+.gm-ny .gm-mine-box { position: relative; height: 5.4rem; border-color: var(--ink); }
+.gm-ny .gm-mine-box::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: repeating-linear-gradient(90deg, #e2453c 0 14px, #fff 14px 28px); }
+.gm-ny .gm-mine-list { padding-top: 18px; }
+/* ひろい 画面では、横に ながさず ぜんぶ ならべる（マウスだけの 人も、ぜんぶ 見えるように） */
+@media (min-width: 760px) { .gm-ny .gm-mine-box { height: auto; } .gm-ny .gm-mine-list { flex-wrap: wrap; gap: 14px 10px; height: auto; padding: 22px 14px 14px; overflow: visible; } }
+.gm-chip-t.is-today { color: #fff; background: #c4332b; }
+
 /* なかまの まとまり */
 .gm-sec { margin-top: 26px; }
 .gm-h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; line-height: 1.3; }

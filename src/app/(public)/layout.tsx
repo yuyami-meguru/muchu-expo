@@ -1,12 +1,14 @@
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { SiteAlertBar } from "@/components/live/live-parts";
 import { LiveProvider } from "@/components/live/live-provider";
 import { SignalBanner } from "@/components/live/signal-banner";
 import { SwRegister } from "@/components/live/sw-register";
 import { PublicShell, publicFooter, publicNav } from "@/components/shell";
-import { homeNow, isSecretTime } from "@/lib/home-now";
+import { homeNow, isSecretTime, jstDay } from "@/lib/home-now";
 import { EMPTY_LIVE, liveOf, type Live } from "@/lib/live";
 import { loadPublicOps } from "@/lib/ops-server";
+import { NY_OFF_COOKIE, nyPhaseOf } from "@/lib/oshogatsu";
 import { radioShown } from "@/lib/radio-shop";
 import { loadAll } from "@/lib/store";
 import { NavPending } from "./_components/nav-pending";
@@ -31,7 +33,10 @@ export default async function PublicLayout({ children }: { children: React.React
     console.error("いまの様子を読めませんでした", e);
   }
   // v0.52.0：ひみつのホームの ころ（11/29 から）は、下の タブの まんなかを「ゲーム」に（nav-items.ts の publicNav）
-  const secret = isSecretTime(await homeNow());
+  const now = await homeNow();
+  const secret = isSecretTime(now);
+  // v0.54.0：お正月（1/1〜7）は、上の帯の下のふちを紅白に（かざりを しまった 人には 出さない。ひみつのホームでは oshogatsu-core.tsx が つけはずしする）
+  const festive = secret && nyPhaseOf(jstDay(now)) === "shogatsu" && (await cookies()).get(NY_OFF_COOKIE)?.value !== "1";
   return (
     <LiveProvider initial={initial}>
       <SwRegister />
@@ -39,6 +44,7 @@ export default async function PublicLayout({ children }: { children: React.React
         <NavPending />
       </Suspense>
       <PublicShell
+        festive={festive}
         items={publicNav(secret)}
         footer={publicFooter(radioOn, secret)}
         top={

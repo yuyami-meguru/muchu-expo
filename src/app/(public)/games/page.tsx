@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { homeNow, isSecretTime } from "@/lib/home-now";
+import { NY_OFF_COOKIE } from "@/lib/oshogatsu";
 import { ITEMS } from "../_components/secret-menu-data";
 import { GamesList } from "./games-list";
 import "./games.css";
@@ -24,6 +26,8 @@ export default async function GamesPage() {
   const advent = jst.getUTCMonth() === 11;
   const day = jst.toISOString().slice(0, 10);
   const total = ITEMS.length + (advent ? 1 : 0);
+  // v0.54.0：お正月の かざりを しまって いる 人には、「お正月の あそび」の 帯も 出さない
+  const nyOff = (await cookies()).get(NY_OFF_COOKIE)?.value === "1";
   return (
     <div className="gm-wrap">
       <header className="gm-head">
@@ -38,7 +42,7 @@ export default async function GamesPage() {
           <span className="keep">トロフィーが つきます。</span>
         </p>
       </header>
-      <GamesList advent={advent} serverDay={day} />
+      <GamesList advent={advent} serverDay={day} nyOff={nyOff} />
     </div>
   );
 }

@@ -8,11 +8,13 @@
  * v0.53.0（2026-12-18 ユーザー「23 周目も足す」。遊びが 76 こに なったので）：カードの 右の ☆ で「おきにいり」。その 上の 帯に、おきにいりと
  * 「さいきん」（行った・遊んだ もの 6 つまで）が 小さく 横に ならぶ（games-memo.ts。この 端末だけ）。帯の 高さは いつも 同じ（あとから 出ても、下が ずれない）。
  * その 遊びの ひみつを 見つけて いたら、絵の 角に トロフィー（なかまの 見出しにも 数）。ひみつの ない 遊び（12 月の まど・ひみつのノート）には つかない
+ * v0.54.0（お正月モード）：12/27〜1/7 は、おきにいりの 下に「お正月の あそび」の 帯（きょうの したく・きょうの あそびが はじめ＝oshogatsu.ts）
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState, type CSSProperties } from "react";
 import { Sprite } from "@/components/pixel/sprites";
+import { NY_GAMES, NY_TODAY, nyPhaseOf } from "@/lib/oshogatsu";
 import { useDay } from "../_components/secret-day";
 import { gameId, toggleFav, touchGame, useGames } from "../_components/games-memo";
 import { SECRET_TOTAL, type SecretId } from "../_components/secret-found";
@@ -68,7 +70,7 @@ function Star({ on }: { on: boolean }) {
   );
 }
 
-export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: string }) {
+export function GamesList({ advent, serverDay, nyOff }: { advent: boolean; serverDay: string; nyOff: boolean }) {
   const items = advent ? [ADVENT_ITEM, ...ITEMS] : ITEMS;
   const [cat, setCat] = useState<Cat | "all">("all");
   const router = useRouter();
@@ -96,6 +98,10 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
   const pickItems = (list: readonly string[]) => list.map((id) => byId.get(id)).filter((x): x is Item => !!x);
   const favs = memo ? pickItems(memo.fav) : [];
   const lasts = memo ? pickItems(memo.last.filter((id) => id !== "hs-nb" && !memo.fav.includes(id))).slice(0, LAST_SHOWN) : [];
+  // v0.54.0：お正月の あそび（12/27〜1/7。きょうの ものを はじめに。鏡びらきの 日は 出さない）
+  const nyPhase = nyPhaseOf(day);
+  const nyToday = NY_TODAY[day.slice(5)]?.id ?? "";
+  const nyGames = nyOff || nyPhase === "none" || nyPhase === "kagami" ? [] : pickItems([nyToday, ...NY_GAMES.filter((id) => id !== nyToday)]);
   // v0.53.0：おまかせは、さいきん 遊んだ ものと ひみつのノートを さける（のこりが なければ、いま 見えている ぜんぶから）
   const omakase = () => {
     const left = shown.filter((x) => x.href !== "#hs-nb-h" && !memo?.last.includes(gameId(x.href)));
@@ -113,7 +119,7 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
   const [poppedId, setPopped] = useState("");
   const star = (x: Item) => setPopped(toggleFav(x.href) ? gameId(x.href) : "");
 
-  const chip = (x: Item, fav: boolean) => (
+  const chip = (x: Item, tag: "★" | "さいきん" | "きょう" | null) => (
     <li key={x.href}>
       <Link href={`/${x.href}`} prefetch={false} className="gm-chip" style={{ "--c": x.color } as CSSProperties} onClick={() => touchGame(x.href)}>
         <Sprite name={x.sprite} size={36} style={iconStyle(x)} />
@@ -124,7 +130,7 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
             </span>
           ))}
         </span>
-        <small className={fav ? "gm-chip-t is-fav" : "gm-chip-t"}>{fav ? "★" : "さいきん"}</small>
+        {tag && <small className={tag === "★" ? "gm-chip-t is-fav" : tag === "きょう" ? "gm-chip-t is-today" : "gm-chip-t"}>{tag}</small>}
       </Link>
     </li>
   );
@@ -204,8 +210,8 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
             {memo &&
               (favs.length + lasts.length > 0 ? (
                 <ul className="gm-mine-list">
-                  {favs.map((x) => chip(x, true))}
-                  {lasts.map((x) => chip(x, false))}
+                  {favs.map((x) => chip(x, "★"))}
+                  {lasts.map((x) => chip(x, "さいきん"))}
                 </ul>
               ) : (
                 <p className="gm-mine-none">
@@ -214,6 +220,16 @@ export function GamesList({ advent, serverDay }: { advent: boolean; serverDay: s
                   </span>
                 </p>
               ))}
+          </div>
+        </section>
+      )}
+      {cat === "all" && nyGames.length > 0 && (
+        <section className="gm-mine gm-ny" aria-labelledby="gm-ny-h">
+          <h2 id="gm-ny-h" className="gm-mine-t">
+            お正月の あそび
+          </h2>
+          <div className="gm-mine-box">
+            <ul className="gm-mine-list">{nyGames.map((x, i) => chip(x, i === 0 ? "きょう" : null))}</ul>
           </div>
         </section>
       )}

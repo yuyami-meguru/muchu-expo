@@ -7,7 +7,7 @@
  * - 夕方（16〜19 時）：低いオレンジの夕日と、あたたかい色の空
  * - 夜（19〜5 時）：三日月・またたく星・ときどき流れ星。クリスマス（12/24・25）の夜は、サンタのそりが空を横切る
  * - 季節・日にち（時刻の飾りに重ねる）：雪（12/1〜2 月末）・雪だるま（12/1〜1/31）・クリスマスツリー（12/20〜25）・
- *   「あけましておめでとう」（1/1〜7）・桜の花びら（3/25〜4/15）・2027 年からの 11/27〜29 は「〇 周年」の旗と紙ふぶき
+ *   桜の花びら（3/25〜4/15）・2027 年からの 11/27〜29 は「〇 周年」の旗と紙ふぶき
  * - 押せる：お日さま（光る。続けて 3 回でサングラス）・お月さま（三日月 → 半月 → 満月。流れ星が流れる）・
  *   雪だるま（マフラーが 8 色に変わる。音はドレミ）・ツリー（ライトが光って、ジングルベルを 1 節ずつ）・旗（紙ふぶき）。
  *   どれかを押すと、ひみつ「空のひみつ」。音は［音を出す］がオンのときだけ
@@ -17,10 +17,13 @@
  * 手元（next dev）だけ：?hsSky=2026-12-24T21:00 のように、時刻を変えて見られる（撮って確かめるため）
  * v0.48.0（2026-12-07 ユーザー「思いっきりすぐできるよ」＝18 周目）：本当の満月の夜（月の満ち欠けを計算。前後 1 日くらい）は、
  *   お月さまが はじめから満月（うさぎつき）で、知らせ「こんやは まんげつ！」と、かくれたひみつ「まんげつの よる」（mangetsu）
+ * v0.54.0：お正月（1/1〜7）の「あけましておめでとう」は、表紙の 題字に なった（oshogatsu-parts.tsx）ので、空の 札は やめた。
+ *   表紙の すぐ下に かざりだなが 出る あいだは、雪だるまは 手紙の 上に（地面が なくなるので）。見本の 時計にも あわせる
  */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { Pixels } from "@/components/pixel/sprites";
 import { SCALE } from "./opening/util";
+import { previewNow, useNy } from "./oshogatsu-core";
 import { DYES } from "./secret-paint-engine";
 import { playNote } from "./secret-sound";
 import { emit, getSaved, primeAudio, track, unlock } from "./secret-store";
@@ -224,7 +227,6 @@ type Scene = {
   snow: boolean;
   snowman: boolean;
   xmas: boolean;
-  newYear: boolean;
   sakura: boolean;
   /** 何周年か（0 は出さない） */
   years: number;
@@ -258,7 +260,6 @@ function sceneOf(d: Date): Scene {
     snow: m === 12 || m <= 2,
     snowman: m === 12 || m === 1,
     xmas: m === 12 && day >= 20 && day <= 25,
-    newYear: m === 1 && day <= 7,
     sakura: (m === 3 && day >= 25) || (m === 4 && day <= 15),
     // 開催日（2026-11-28）から何年。2027 年から、毎年 11/27〜29 の 3 日間
     years: m === 11 && day >= 27 && day <= 29 && d.getFullYear() >= 2027 ? d.getFullYear() - 2026 : 0,
@@ -270,6 +271,8 @@ function sceneOf(d: Date): Scene {
 
 /** いまの時刻（手元だけ、?hsSky= で変えられる） */
 function clock(): Date {
+  const pv = previewNow();
+  if (pv !== null) return new Date(pv);
   if (process.env.NODE_ENV !== "production") {
     const q = new URLSearchParams(window.location.search).get("hsSky");
     const t = q ? Date.parse(q) : NaN;
@@ -377,7 +380,7 @@ const mk = (x: number, y: number, w: number, h: number): Box => ({ x, y, r: x + 
 const meets = (a: Box, o: Box, mx: number, my = mx) => a.x < o.r + mx && a.r > o.x - mx && a.y < o.b + my && a.b > o.y - my;
 
 /**
- * 前の層の飾り（data-slot）を置く。順に、お日さま・お月さま → 札（あけましておめでとう・〇 周年）→ 雪だるま → ツリー。
+ * 前の層の飾り（data-slot）を置く。順に、お日さま・お月さま → 旗（〇 周年）→ 雪だるま → ツリー。
  * 入る所がなければ出さない（data-place="none"）。お日さま・お月さまの場所は、うしろの層の流れ星の出どころにも使う
  */
 function layout(hero: HTMLElement, front: HTMLElement, back: HTMLElement | null, eve: boolean) {
@@ -464,7 +467,8 @@ function layout(hero: HTMLElement, front: HTMLElement, back: HTMLElement | null,
       const w = W < 760 ? 40 : W < 1100 ? 48 : 54;
       const h = Math.round(w * Number(el.dataset.ar ?? 1.3));
       width = w;
-      at = pick(scan(H - h - 4, w, h, (slot === "man" ? 0.5 : 0.62) * W - w / 2, 4, W - 4));
+      // お正月の かざりだなが 下に 出て いる あいだは、地面が ないので 手紙の 上に
+      if (!hero.classList.contains("has-dana")) at = pick(scan(H - h - 4, w, h, (slot === "man" ? 0.5 : 0.62) * W - w / 2, 4, W - 4));
       if (!at && letter) at = pick(scan(letter.y + 3 - h, w, h, letter.r - w - 12, letter.x + 8, letter.r - 8), 12);
       if (!at && t1) {
         // 題字の字の上のはし（行の箱の上から 1 割ほど下）に足をのせる
@@ -488,10 +492,11 @@ function layout(hero: HTMLElement, front: HTMLElement, back: HTMLElement | null,
 
 export function SecretSky() {
   const key = useSyncExternalStore(subscribe, snapshot, () => null);
+  const { on, phase } = useNy();
   // サーバーと、画面が動き出す前は描かない（見る人の時刻が分からないので）
   if (!key) return null;
-  // 空が変わったら（昼 → 夕方 など）、作り直す
-  return <Sky key={key} scene={JSON.parse(key) as Scene} />;
+  // 空が変わったら（昼 → 夕方 など）・お正月の かざりが 出たり しまわれたり したら、作り直す（置き場所も 決め直す）
+  return <Sky key={`${key}${on ? phase : ""}`} scene={JSON.parse(key) as Scene} />;
 }
 
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
@@ -725,12 +730,6 @@ function Sky({ scene }: { scene: Scene }) {
           </button>
         )}
 
-        {scene.newYear && (
-          <p className="hs-sky-item hs-sky-sign hs-sky-sign--ny" data-slot="sign">
-            <span>あけまして</span>
-            <span>おめでとう</span>
-          </p>
-        )}
         {scene.years > 0 && (
           <button type="button" className="hs-sky-item hs-sky-sign hs-sky-flag" data-slot="sign" aria-label={`${scene.years} 周年の旗（押すと紙ふぶき）`} onClick={tapFlag}>
             <span className={act("act-flag", acts.flag)}>

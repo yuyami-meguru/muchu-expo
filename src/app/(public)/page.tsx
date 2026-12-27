@@ -9,7 +9,8 @@ import { AWARD_KEY, parseAward } from "./award/award-data";
 import { EVENT, VENUE } from "@/lib/venue";
 import { allSchedule } from "@/lib/schedule";
 import { radioShown } from "@/lib/radio-shop";
-import { homeNow } from "@/lib/home-now";
+import { homeNow, jstDay } from "@/lib/home-now";
+import { NY_OFF_COOKIE, NY_SEEN_COOKIE, nyOpeningOf, nyPhaseOf, nyPreviewOf, nyYearOf } from "@/lib/oshogatsu";
 import { Countdown } from "./_components/countdown";
 import { DayStrip, HeroCta, HeroSection } from "./_components/hero-parts";
 import { HomeTop } from "./_components/home-top";
@@ -17,27 +18,29 @@ import { NowSection } from "./_components/now-section";
 import { ShareButton } from "./_components/share-button";
 import { SurveyEntry } from "./_components/survey-entry";
 import { InPhase } from "./_components/in-phase";
-import { SecretHome } from "./_components/secret-home";
+import { SecretHome, type HomeOpening } from "./_components/secret-home";
 import { OPENING_COOKIE, OPENING_EVERY_COOKIE, OPENING_LAST_COOKIE, SECRET_FROM } from "@/lib/ops";
-import { FIRST_PATTERN, isPatternId, patternOf, pickPattern, type PatternId } from "./_components/opening/meta";
+import { FIRST_PATTERN, isPatternId, patternOf, pickPattern } from "./_components/opening/meta";
 import { cardIndex } from "./_components/secret-card-data";
 import "./home.css";
 
-
+type Jar = Awaited<ReturnType<typeof cookies>>;
 
 /**
  * ひみつのホームを開いたときに、演出を出すか・どれを出すか（v0.32.0）。
  * 館内の地図の QR から来たとき（?qr=）・［開くたびに演出を見る］の人（hs-every）はいつも、ふつうはブラウザを閉じるまでに 1 回（hs-opened）。
  * はじめての人は「にじみ」、前に見たことがある人（hs-last）は、前とちがう演出をおまかせで
  */
-function chooseOpening(qr: unknown, hs: unknown, m: unknown, jar: Awaited<ReturnType<typeof cookies>>): { id: PatternId; fromQr: boolean; gift?: boolean; msg?: number } | undefined {
+function chooseOpening(qr: unknown, hs: unknown, m: unknown, jar: Jar, day: string, nyOff: boolean): HomeOpening | undefined {
   const fromQr = typeof qr === "string" && qr !== "";
   // v0.32.1：［この演出を送る］のリンク（/?hs=<演出>）から来たときは、いつもその演出を出す（ひみつの 9 つ目は送れない）
   // v0.34.0：白紙のメッセージカード（&m=<ことばの番号>）なら、白紙にそのことばを出す
   if (isPatternId(hs) && !patternOf(hs).secret) return { id: hs, fromQr, gift: true, msg: cardIndex(m) };
+  // v0.54.0：お正月（1/1〜7）に はじめて 開いた ときは、日ごとの お正月の 演出を、その 年に 1 回（かざりを しまった 人には いつもどおり）
+  const last = jar.get(OPENING_LAST_COOKIE)?.value;
+  if (nyPhaseOf(day) === "shogatsu" && !nyOff && jar.get(NY_SEEN_COOKIE)?.value !== String(nyYearOf(day))) return { id: nyOpeningOf(day, last), fromQr, ny: nyYearOf(day) };
   const every = jar.get(OPENING_EVERY_COOKIE)?.value === "1";
   if (!fromQr && !every && jar.get(OPENING_COOKIE)?.value === "1") return undefined;
-  const last = jar.get(OPENING_LAST_COOKIE)?.value;
   return { id: isPatternId(last) ? pickPattern(last, Math.random()) : FIRST_PATTERN, fromQr };
 }
 
@@ -54,8 +57,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     const deptCount = depts.filter((d) => visible.some((s) => s.dept === d.id)).length;
     // 白紙から色が広がる演出：館内の地図の QR から来たとき（?qr=。proxy.ts・docs/2f・3f）はいつも、ふつうはブラウザを閉じるまでに 1 回
     const [sp, jar] = await Promise.all([searchParams, cookies()]);
-    const opening = chooseOpening(sp.qr, sp.hs, sp.m, jar);
-    return <SecretHome now={now} shopNames={visible.map((s) => s.name)} deptCount={deptCount} awardTitle={award.title} opening={opening} />;
+    // v0.54.0：お正月モードの 見本（/?oshogatsu=ganjitsu など。lib/oshogatsu.ts）。その 日の その 時刻として 描く。演出は 元日の ときだけ
+    const preview = nyPreviewOf(sp.oshogatsu, jstDay(now));
+    const at = preview ? Date.parse(`${preview.day}T${preview.time}+09:00`) : now;
+    const nyOff = !preview && jar.get(NY_OFF_COOKIE)?.value === "1";
+    const opening = !preview ? chooseOpening(sp.qr, sp.hs, sp.m, jar, jstDay(now), nyOff) : preview.id === "ganjitsu" ? { id: nyOpeningOf(preview.day), fromQr: false, ny: "try" as const } : undefined;
+    return <SecretHome now={at} ny={{ day: jstDay(at), preview: preview?.id ?? null, off: nyOff }} shopNames={visible.map((s) => s.name)} deptCount={deptCount} awardTitle={award.title} opening={opening} />;
   }
   // 校内ラジオを隠しているあいだは、入口のカードを出さない（radio-shop.ts）
   const radioOn = radioShown(shops);

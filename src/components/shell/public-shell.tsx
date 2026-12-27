@@ -18,22 +18,25 @@ import { MADE_BY_GROUP, MadeBy } from "./made-by";
  * いちばん下は紺の帯（主催・版）。印刷では、行事の名前・日時・場所・アドレスの 1 行だけになる（shell.css）。
  * top は上の帯のすぐ下に出すもの（全体の帯・電波が弱いときの帯）。本文に重ねず、本文を下へ押す。
  * 本文（main）の先頭に置くので、「本文へ」で飛んでも読み飛ばされない。
+ * festive：お正月だけ、上の帯の下のふちを紅白に（v0.54.0。public.css の .is-nyx）
  */
 export function PublicShell({
   active,
   items,
   footer,
   top,
+  festive = false,
   children,
 }: {
   active?: string;
   items: NavItem[];
   footer: FooterColumn[];
   top?: ReactNode;
+  festive?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="shell-pub mx-pub">
+    <div className={festive ? "shell-pub mx-pub is-nyx" : "shell-pub mx-pub"}>
       <header className="shell-ptop">
         <div className="shell-ptop-inner">
           <Logo href="/" label="エンカレ夢中万博 ホームへ" />

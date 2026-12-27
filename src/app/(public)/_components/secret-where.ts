@@ -12,7 +12,7 @@ const OWN: Partial<Record<SecretId, string | null>> = {
   dye: "#hs-band-h", notes8: "#hs-band-h", up: "#hs-band-h", down: "#hs-band-h", compose: "#hs-band-h", copy8: "#hs-band-h",
   paint: "#hs-paint-h", save: "#hs-paint-h", mikuji8: "#hs-mk-h", badge: "#hs-title", music: "#hs-mb-h", mysong: "#hs-mb-h",
   zukan: "#hs-cp-h", mission: "#hs-ms-h", card: "#hs-card-h", onair: "#hs-bc-h", frame: "#hs-fr-h", story9: "#hs-st-h",
-  tcap: "#hs-tc-h", clover: "#hs-gd-h", menuwave: "#hs-menu-t", copy: null,
+  tcap: "#hs-tc-h", clover: "#hs-gd-h", menuwave: "#hs-menu-t", hyakuhachi: "#hs-jk-h", copy: null,
 };
 
 const WHERE = new Map<SecretId, string>();

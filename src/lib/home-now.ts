@@ -16,5 +16,8 @@ export async function homeNow(): Promise<number> {
   return Date.now();
 }
 
+/** 日本時間の 日づけ（YYYY-MM-DD） */
+export const jstDay = (now: number) => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
+
 /** ひみつのホームの ころ（開催日の 次の日 11/29 0:00 から）か */
 export const isSecretTime = (now: number) => now >= SECRET_FROM;

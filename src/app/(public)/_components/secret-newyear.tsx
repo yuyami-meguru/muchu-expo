@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite } from "@/components/pixel/sprites";
+import { nyIsOff, previewNow } from "./oshogatsu-core";
 import { emit, getSaved } from "./secret-store";
 import { playNote } from "./secret-sound";
 import "../secret-newyear.css";
@@ -13,9 +14,10 @@ import "../secret-newyear.css";
  * - メニューの下に札「2027 年まで あと 12:34」（1 秒ごと）
  * - 23:59:50 から：画面いっぱいに大きな数字 10 → 1（押すと閉じる）。音を出す人には、1 秒ごとに小さな音
  * - 0:00：「2027」「あけましておめでとう！」→ 花火の演出（おまけの演出「はなび」）が始まる（そのとき画面を見ていて、動きを減らす設定でない人だけ）
- * - 0:00〜0:30：札は「あけましておめでとう！」。1 月 1〜7 日の空の札（secret-sky.tsx）は、そのまま
+ * - 0:00〜0:30：札は「あけましておめでとう！」。v0.54.0 からは、0 時に 表紙と 札も お正月に かわる（oshogatsu-parts.tsx）
  * ひみつ（ノート）は増やさない（1 年に 1 回しか来ない時刻なので、ほかの日に来た人が全部そろえられなくなる）
  * ふだんは何も出さない（15 秒ごとに時計を見るだけ。23 時からの 1 時間半だけ、もっと細かく見る）
+ * v0.54.0：かざりを しまって いる 人（クッキー hs-ny-off）には 出さない。見本（/?oshogatsu=count）は 23:59:40 から
  * 手元（next dev）だけ：?hsNy=2026-12-31T23:59:40 のように、時刻を変えて見られる
  */
 
@@ -31,8 +33,10 @@ const AFTER_MS = 30 * 60_000;
 
 const stamp = () => Date.now();
 
-/** 手元だけ：?hsNy= で時計をずらす（本番では 0） */
+/** 見本の 時計・手元だけの ?hsNy= で時計をずらす（ふだんは 0） */
 function devOffset() {
+  const pv = previewNow();
+  if (pv !== null) return pv - stamp();
   if (process.env.NODE_ENV === "production") return 0;
   const q = new URLSearchParams(window.location.search).get("hsNy");
   if (!q) return 0;
@@ -64,13 +68,15 @@ export function SecretNewYear() {
 
   useEffect(() => {
     const off = devOffset();
+    const demo = previewNow() !== null;
     let timer = 0;
     let last: View | null = null;
     let lastSec = -1;
     let fired = false;
     const tick = () => {
       const now = stamp() + off;
-      const v = viewAt(now);
+      const real = viewAt(now);
+      const v: View = !demo && real.phase !== "none" && nyIsOff() ? { ...real, phase: "none" } : real;
       // 0 時：花火の演出（見ている人だけ。動きを減らす設定の人には出さない）
       if (v.phase === "zero" && last && last.phase === "final" && !fired) {
         fired = true;

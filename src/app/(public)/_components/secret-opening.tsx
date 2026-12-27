@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OPENING_COOKIE, OPENING_EVERY_COOKIE, OPENING_LAST_COOKIE } from "@/lib/ops";
+import { NY_SEEN_COOKIE } from "@/lib/oshogatsu";
 import { loadPattern } from "./opening/load";
 import { isPatternId, patternOf, type PatternId } from "./opening/meta";
 import type { Env, MakeScene, Scene } from "./opening/types";
@@ -51,6 +52,8 @@ type Run = {
   fromQr?: boolean;
   /** 送られたリンク（/?hs=<演出>）から来た */
   gift?: boolean;
+  /** v0.54.0：お正月に はじめて 開いた（その 年。見本は "try"＝おぼえない）。「もう見た」のしるしが あっても 出す */
+  ny?: number | "try";
   /** 白紙のメッセージカードのことば（secret-card-data.ts の番号。白紙に、いつもの文の代わりに出す） */
   msg?: number;
   /** つづけてのとき、とちゅうで飛ばしていないか（白紙のマラソン） */
@@ -70,9 +73,9 @@ const hasCookie = (name: string) => new RegExp(`(?:^|;\\s*)${name}=1`).test(docu
 /** 押したものとして数えないキー（Shift・⌘ などだけ。アプリの切りかえやスクショの操作） */
 const MODIFIERS = new Set(["Shift", "Meta", "Control", "Alt", "AltGraph", "CapsLock", "Fn", "OS", "Hyper", "Super"]);
 
-export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean; gift?: boolean; msg?: number } }) {
+export function SecretStage({ auto }: { auto?: { id: PatternId; fromQr: boolean; gift?: boolean; msg?: number; ny?: number | "try" } }) {
   const [run, setRun] = useState<Run | null>(() =>
-    auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, gift: auto.gift, msg: auto.msg, clean: true } : null,
+    auto ? { key: 0, ids: [auto.id], i: 0, mode: "auto", fromQr: auto.fromQr, gift: auto.gift, msg: auto.msg, ny: auto.ny, clean: true } : null,
   );
 
   // ひみつ：館内の地図の QR から来た・朝 5〜7 時に開いた（演出を出さないとき＝動きを減らす設定でも）。
@@ -177,7 +180,7 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       // 開発中の React は効果を 2 回動かす（同じ紙で 2 回目なら、続けて動かす）
       // 送られたリンクは「もう見た」のクッキーがあっても出す。ただし同じ読みこみの中（戻る・進む）では、もう出さない
       // （v0.35.0 の見直し：戻るたびに、届いたカードがまた出ていた）
-      const always = every || !!run.gift;
+      const always = every || !!run.gift || !!run.ny;
       if (!started.current && ((playedHere && !every) || reduce || (hasCookie(OPENING_COOKIE) && !run.fromQr && !always) || age > 4400)) {
         onDone("none");
         return;
@@ -187,6 +190,8 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
     playedHere = true;
     const secure = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${OPENING_COOKIE}=1; path=/; SameSite=Lax${secure}`;
+    // お正月の 演出は 1 年に 1 回（流れはじめたら おぼえる）
+    if (typeof run.ny === "number") document.cookie = `${NY_SEEN_COOKIE}=${run.ny}; path=/; max-age=2592000; SameSite=Lax${secure}`;
     // 押したボタンに、あとで戻す（キーボードで使う人のため）
     if (!auto && !backRef.current) backRef.current = document.activeElement as HTMLElement | null;
     const back = backRef.current;
@@ -512,9 +517,10 @@ function Overlay({ run, onDone }: { run: Run; onDone: (how: End) => void }) {
       ) : (
         <p className="hs-open-t">
           <span>白紙のページに、</span>
-          <span>新しい物語が奏でられる。</span>
+          <span>{run.ny ? "新しい一年が奏でられる。" : "新しい物語が奏でられる。"}</span>
           {!auto && <small className="hs-open-name">{run.mode === "seq" ? `1 / ${n}　${meta.name}` : meta.name}</small>}
           {auto && run.gift && <small className="hs-open-name">{`届いた演出「${meta.name}」`}</small>}
+          {auto && !!run.ny && <small className="hs-open-name">{`お正月の演出「${meta.name}」`}</small>}
         </p>
       )}
       {run.mode === "jam" && (

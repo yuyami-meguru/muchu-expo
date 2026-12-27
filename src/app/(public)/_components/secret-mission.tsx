@@ -108,6 +108,8 @@ const LOOK: Record<MissionKind, { sprite: SpriteName; color: string }> = {
   kagee: { sprite: "kagee", color: "#f7d03a" },
   neko: { sprite: "neko", color: "#7fd0f5" },
   tejina: { sprite: "tejina", color: "#ee82b4" },
+  joya: { sprite: "kane", color: "#5fbe85" },
+  hatsumode: { sprite: "torii", color: "#e2453c" },
 };
 
 /** 日づけの道具は secret-day.ts（v0.45.0 で分けた。ほかの章は、ここからも読める） */

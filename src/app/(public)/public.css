@@ -6,6 +6,9 @@
   .mx-pub .shell-ptop-inner { min-height: 68px; gap: 24px; }
   .mx-pub .shell-pnav { display: block !important; }
 }
+/* お正月（1/1〜7）：上の帯の下のふちが紅白に（v0.54.0。帯の高さは変えない＝ふちの外にかける） */
+.shell-pub.is-nyx > .shell-ptop::after { content: ""; position: absolute; inset: 100% 0 auto; height: 6px; border-bottom: 1px solid rgb(31 37 71 / 35%); background: repeating-linear-gradient(90deg, #e2453c 0 20px, #fff 20px 40px); pointer-events: none; }
+@media print { .shell-pub.is-nyx > .shell-ptop::after { display: none; } }
 /* 下のメニューにかからないよう、スマホでは下をあける */
 @media (max-width: 1023px) {
   .mx-pub .shell-pfoot { padding-bottom: calc(40px + var(--tabbar-h) + env(safe-area-inset-bottom)); }

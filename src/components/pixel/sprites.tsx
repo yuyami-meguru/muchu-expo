@@ -1298,6 +1298,52 @@ const TEJINA: Rows = [
   ".kkkkkkkkk...",
 ];
 
+// v0.54.0（2026-12-27 ユーザー「お正月モードとか新年とかの準備も始めようか」）：じょやの かね・とりい・かどまつ
+const KANE: Rows = [
+  "....kkkkk....",
+  "....k...k....",
+  "...kkkkkkk...",
+  "..kgGGGGGGk..",
+  "..kgGyGyGGk..",
+  "..kgGGGGGGk..",
+  "..kkkkkkkkk..",
+  "..kgGGGGGGk..",
+  "..kgGyyyGGk..",
+  "..kgGyyyGGk..",
+  ".kgGGGGGGGGk.",
+  ".kkkkkkkkkkk.",
+];
+const TORII: Rows = [
+  "k...........k",
+  "kkkkkkkkkkkkk",
+  "krrrrrrrrrrrk",
+  ".kkkrkkkrkkk.",
+  "...krk.krk...",
+  ".kkkrkkkrkkk.",
+  ".krrrrrrrrrk.",
+  ".kkkrkkkrkkk.",
+  "...krk.krk...",
+  "...krk.krk...",
+  "...krk.krk...",
+  "..kkkk.kkkk..",
+];
+const KADOMATSU: Rows = [
+  "......kk.....",
+  ".....kwgk....",
+  "..kk.kggk....",
+  ".kwgkkggkkk..",
+  ".kggkkggkwgk.",
+  ".kggkkggkggk.",
+  "kGggkkggkggGk",
+  "GGggGkggGggGG",
+  ".GGGGGGGGGGG.",
+  "..krrrrrrrk..",
+  "..kttttttTk..",
+  "..kyyyyyyyk..",
+  "..kttttttTk..",
+  "..kkkkkkkkk..",
+];
+
 export const SPRITES = {
   controller: CONTROLLER,
   camera: CAMERA,
@@ -1378,6 +1424,9 @@ export const SPRITES = {
   kagee: KAGEE,
   neko: NEKO,
   tejina: TEJINA,
+  kane: KANE,
+  torii: TORII,
+  kadomatsu: KADOMATSU,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

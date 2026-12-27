@@ -7,11 +7,14 @@
  * - 行事の日に来ると、ひみつ「行事の日」（gyoji）。クリスマス（secret-xmas.tsx）・大みそかの日も数える
  * - うけとった日は、その端末の localStorage（muchu-gyoji。「2027-setsubun」の形）にだけ残す。1 つの行事で 1 回
  * - エイプリルフール（4/1）だけは、はじめは「くろ」の札（押すと、たねあかし）
+ * v0.54.0：お正月（1/1〜3）と 鏡びらき（1/11）は、お正月モードの 札（oshogatsu-panel.tsx）が 出るので、ここでは 出さない（つぎの 行事だけ）。
+ *   見本（/?oshogatsu=…）の あいだは その 日に あわせる（コインも、ひみつも、うけとった しるしも のこさない）
  * 手元（next dev）だけ：?hsDay=2027-02-03 で出る（todayKey）
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Pixels } from "@/components/pixel/sprites";
+import { useNy } from "./oshogatsu-core";
 import { gyojiOf, nextGyoji, type Gyoji } from "./secret-gyoji-data";
 import { goTo } from "./secret-later-core";
 import { useDay } from "./secret-day";
@@ -46,23 +49,26 @@ const makeBits = (c: readonly string[]): Bit[] => Array.from({ length: FALL_N },
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function SecretGyoji() {
-  const day = useDay();
+  const mine = useDay();
+  const ny = useNy();
+  const demo = ny.preview !== null;
+  const day = mine && demo ? ny.day : mine;
   if (!day) return <div className="hs-gy is-wait" aria-hidden="true" />;
-  return <Day key={day} day={day} />;
+  return <Day key={day} day={day} demo={demo} />;
 }
 
-function Day({ day }: { day: string }) {
+function Day({ day, demo }: { day: string; demo: boolean }) {
   const g = gyojiOf(day);
   const today = g !== null;
 
   // 行事の日に来た（知らせは、演出が終わるまで待って出る＝secret-toast.tsx）
   useEffect(() => {
-    if (!today) return;
+    if (!today || demo) return;
     const t = window.setTimeout(() => unlock("gyoji"), 2600);
     return () => window.clearTimeout(t);
-  }, [today]);
+  }, [today, demo]);
 
-  if (g && !g.own) return <Card g={g} id={`${day.slice(0, 4)}-${g.id}`} day={day} />;
+  if (g && !g.own) return <Card g={g} id={`${day.slice(0, 4)}-${g.id}`} day={day} demo={demo} />;
   return <Next day={day} />;
 }
 
@@ -87,13 +93,13 @@ function Next({ day }: { day: string }) {
 }
 
 /** 行事の日の札 */
-function Card({ g, id, day }: { g: Gyoji; id: string; day: string }) {
+function Card({ g, id, day, demo }: { g: Gyoji; id: string; day: string; demo: boolean }) {
   const [got, setGot] = useState<string[] | null>(null);
   const [bits, setBits] = useState<Bit[] | null>(null);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const list = useSyncExternalStore(noSub, readOnce, () => EMPTY);
-  const mine = got ?? list;
+  const mine = got ?? (demo ? EMPTY : list);
   const done = mine.includes(id);
   const n = nextGyoji(day);
   // エイプリルフール：はじめは「くろ」
@@ -103,10 +109,12 @@ function Card({ g, id, day }: { g: Gyoji; id: string; day: string }) {
     if (done) return;
     primeAudio();
     const next = [...mine, id];
-    cache = next;
-    writeGot(next);
     setGot(next);
-    addCoins(g.gift);
+    if (!demo) {
+      cache = next;
+      writeGot(next);
+      addCoins(g.gift);
+    }
     if (getSaved().sound) [0, 4, 7, 12, 16].forEach((x, i) => playNote({ n: x, kind: "bell", v: 0.4 }, undefined, undefined, i * 0.09));
     if (reduced()) return;
     setBits(makeBits(g.fall.c));
